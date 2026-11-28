@@ -1,0 +1,2468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TissClick — Inteligência em Faturamento XML TISS</title>
+
+    <!-- Fontes: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        navy: {
+                            950: '#07132B',
+                            900: '#0B1F44',
+                            800: '#123066',
+                            700: '#1A428A'
+                        },
+                        gold: {
+                            300: '#F3D88B',
+                            400: '#E5BD4B',
+                            500: '#D4AF37',
+                            600: '#B89225'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Bibliotecas Estáveis via jsDelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+        .hero-bg {
+            background-color: #07132B;
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.34), transparent 44%),
+                radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.22), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(18, 48, 102, 0.65), transparent 55%),
+                linear-gradient(135deg, #07132B 0%, #0B1F44 48%, #123066 100%);
+        }
+        .tech-grid {
+            position: relative;
+        }
+        .tech-grid::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .tech-grid > * {
+            position: relative;
+            z-index: 1;
+        }
+        .gold-btn {
+            background: linear-gradient(135deg, #F3D88B 0%, #E5BD4B 45%, #C99D2B 100%);
+            color: #07132B;
+            box-shadow: 0 10px 24px -6px rgba(212, 175, 55, 0.45);
+        }
+        .gold-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .glass-card {
+            background: rgba(11, 31, 68, 0.72);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(229, 189, 75, 0.28);
+        }
+        .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 9999px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #64748B; }
+    </style>
+</head>
+<body class="bg-[#F4F7FC] text-slate-800 min-h-screen w-full overflow-x-hidden antialiased">
+
+    <!-- ============================================================ -->
+    <!-- TOAST DE NOTIFICAÇÕES                                        -->
+    <!-- ============================================================ -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ============================================================ -->
+    <!-- 1. LANDING PAGE (TELA INICIAL 100% TELA)                     -->
+    <!-- ============================================================ -->
+    <div id="landing-view" class="w-full min-h-screen flex flex-col">
+
+        <!-- Navbar Superior -->
+        <header class="sticky top-0 z-40 w-full bg-[#07132B]/90 backdrop-blur-md border-b border-gold-500/20">
+            <div class="w-full px-5 sm:px-10 lg:px-14 h-20 flex items-center justify-between">
+                <!-- Logo -->
+                <a href="#inicio" class="flex items-center gap-3 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-800 to-navy-950 border border-gold-400/60 flex items-center justify-center shadow-lg">
+                        <i data-lucide="file-code-2" class="w-5 h-5 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-white">Tiss<span class="text-gold-400">Click</span></span>
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-blue-200/70 -mt-1">Faturamento TISS</p>
+                    </div>
+                </a>
+
+                <!-- Links de Navegação -->
+                <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-blue-100/85">
+                    <a href="#inicio" class="hover:text-gold-400 transition">Início</a>
+                    <a href="#como-funciona" class="hover:text-gold-400 transition">Como funciona</a>
+                    <a href="#recursos" class="hover:text-gold-400 transition">Recursos</a>
+                    <a href="#sobre" class="hover:text-gold-400 transition">Sobre</a>
+                    <a href="#contato" class="hover:text-gold-400 transition">Contato</a>
+                </nav>
+
+                <!-- Botão Entrar -->
+                <div class="flex items-center gap-3">
+                    <button id="btn-nav-login" type="button" onclick="window.openAuthModal('login')"
+                        class="gold-btn px-6 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Entrar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Hero Section (Azul Marinho + Azul Royal + Dourado) -->
+        <section id="inicio" class="hero-bg tech-grid relative w-full flex-1 flex items-center py-14 lg:py-20 px-5 sm:px-10 lg:px-14 overflow-hidden">
+            <div class="w-full max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+
+                <!-- Coluna Esquerda -->
+                <div class="lg:col-span-7 space-y-7">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-gold-400/35 text-gold-300 text-xs font-semibold tracking-wider uppercase">
+                        <span class="w-2 h-2 rounded-full bg-gold-400 animate-pulse"></span>
+                        TissClick • Inteligência em Faturamento TISS
+                    </div>
+
+                    <h1 class="text-4xl sm:text-5xl xl:text-[56px] font-extrabold text-white leading-[1.1] tracking-tight">
+                        Gere seu <span class="text-gold-400">XML TISS</span> em segundos
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-blue-100/85 max-w-2xl leading-relaxed">
+                        Transforme relatórios CSV e Excel de qualquer convênio em lotes <strong class="text-white">SP/SADT</strong> validados no padrão <strong class="text-gold-300">ANS 4.03.00</strong> — com cálculo automático de Hash MD5, divisão de 100 guias por lote e zero redigitação.
+                    </p>
+
+                    <!-- Botões Principais -->
+                    <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 pt-1">
+                        <button id="btn-hero-start" type="button" onclick="window.openAuthModal('register')"
+                            class="gold-btn px-7 py-4 rounded-xl font-bold text-base transition cursor-pointer flex items-center justify-center gap-2.5">
+                            <span>Começar agora</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                        </button>
+
+                        <button id="btn-hero-demo" type="button" onclick="window.enterDemoMode()"
+                            class="px-7 py-4 rounded-xl font-semibold text-base text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 hover:border-gold-400/60 transition cursor-pointer flex items-center justify-center gap-2.5">
+                            <i data-lucide="play-circle" class="w-5 h-5 text-gold-400"></i>
+                            <span>Testar gratuitamente com clínica demonstração</span>
+                        </button>
+                    </div>
+
+                    <!-- Selos e Métricas -->
+                    <div class="grid grid-cols-3 gap-4 pt-4 max-w-xl">
+                        <div class="rounded-xl bg-navy-950/60 border border-blue-400/20 p-4">
+                            <p class="text-xl sm:text-2xl font-extrabold text-gold-400 font-mono">4.03.00</p>
+                            <p class="text-xs text-blue-200/80 mt-0.5">Padrão ANS oficial</p>
+                        </div>
+                        <div class="rounded-xl bg-navy-950/60 border border-blue-400/20 p-4">
+                            <p class="text-xl sm:text-2xl font-extrabold text-white font-mono">100 / lote</p>
+                            <p class="text-xs text-blue-200/80 mt-0.5">Divisão automática</p>
+                        </div>
+                        <div class="rounded-xl bg-navy-950/60 border border-blue-400/20 p-4">
+                            <p class="text-xl sm:text-2xl font-extrabold text-emerald-400 font-mono">100% LGPD</p>
+                            <p class="text-xs text-blue-200/80 mt-0.5">Só na memória</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Coluna Direita: Central de Conversão -->
+                <div class="lg:col-span-5">
+                    <div class="glass-card rounded-2xl p-6 sm:p-7 shadow-2xl relative overflow-hidden">
+                        <div class="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-gold-500 via-gold-300 to-blue-400"></div>
+
+                        <div class="flex items-center justify-between pb-5 border-b border-blue-300/15">
+                            <div class="flex items-center gap-2.5">
+                                <i data-lucide="layers" class="w-5 h-5 text-gold-400"></i>
+                                <span class="text-xs font-bold uppercase tracking-widest text-blue-100">Central de Conversão</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                XSD Validado
+                            </span>
+                        </div>
+
+                        <div class="mt-5 mb-6">
+                            <h2 class="text-xl font-bold text-white">Da planilha ao lote pronto</h2>
+                            <p class="text-sm text-blue-200/75 mt-1">Processamento inteligente multi-convênio</p>
+                        </div>
+
+                        <div class="space-y-3.5">
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-navy-950/70 border border-blue-400/20 hover:border-gold-400/40 transition">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-sm font-mono font-bold text-gold-400">01</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-white">Importar relatório</p>
+                                        <p class="text-xs text-blue-200/70">CSV, XLSX ou XLS sem ordem fixa</p>
+                                    </div>
+                                </div>
+                                <i data-lucide="file-spreadsheet" class="w-5 h-5 text-gold-400/90"></i>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-navy-950/70 border border-blue-400/20 hover:border-gold-400/40 transition">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-sm font-mono font-bold text-gold-400">02</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-white">Conferir e deduplicar guias</p>
+                                        <p class="text-xs text-blue-200/70">Mapeamento automático e filtro de status</p>
+                                    </div>
+                                </div>
+                                <i data-lucide="list-checks" class="w-5 h-5 text-gold-400/90"></i>
+                            </div>
+
+                            <div class="flex items-center justify-between p-4 rounded-xl bg-navy-950/70 border border-blue-400/20 hover:border-gold-400/40 transition">
+                                <div class="flex items-center gap-4">
+                                    <span class="text-sm font-mono font-bold text-gold-400">03</span>
+                                    <div>
+                                        <p class="text-sm font-bold text-white">Exportar lotes XML</p>
+                                        <p class="text-xs text-blue-200/70">Individual com selo "Feito" ou pacote ZIP</p>
+                                    </div>
+                                </div>
+                                <i data-lucide="file-code" class="w-5 h-5 text-gold-400/90"></i>
+                            </div>
+                        </div>
+
+                        <!-- Rodapé ilustrativo do Card -->
+                        <div class="mt-6 pt-4 border-t border-blue-300/15 flex items-center justify-between text-[11px] font-mono text-blue-200/75">
+                            <span>ISO-8859-1</span>
+                            <span class="text-gold-300">MD5 • Até 100 guias / lote</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Faixa de Operadoras Compatíveis -->
+        <div class="w-full bg-navy-950 border-y border-gold-500/20 py-5 px-5 sm:px-10 lg:px-14">
+            <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
+                <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Compatível com portais TISS:</span>
+                <div class="flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-blue-100/80">
+                    <span>Prevent Senior</span>
+                    <span class="text-gold-500/40">•</span>
+                    <span>Bradesco Saúde</span>
+                    <span class="text-gold-500/40">•</span>
+                    <span>SulAmérica</span>
+                    <span class="text-gold-500/40">•</span>
+                    <span>Amil</span>
+                    <span class="text-gold-500/40">•</span>
+                    <span>NotreDame Intermédica</span>
+                    <span class="text-gold-500/40">•</span>
+                    <span>Hapvida</span>
+                    <span class="text-gold-500/40">•</span>
+                    <span>Unimed</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Seção Como Funciona (Fundo Claro para Contraste) -->
+        <section id="como-funciona" class="w-full bg-[#F4F7FC] py-20 px-5 sm:px-10 lg:px-14">
+            <div class="max-w-[1440px] mx-auto">
+                <div class="max-w-2xl">
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Fluxo Simplificado</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">Como funciona o TissClick</h2>
+                    <p class="text-slate-600 mt-3">Configure os dados da sua clínica apenas uma vez e transforme relatórios pesados em XML TISS pronto para protocolo em menos de 1 minuto.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                    <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">01</div>
+                        <h3 class="text-lg font-bold text-navy-900">Cadastre sua Clínica 1 vez</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">Informe CNPJ, CNES, Profissional Solicitante e padrões da guia SP/SADT. Qualquer campo ausente na planilha é preenchido automaticamente.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">02</div>
+                        <h3 class="text-lg font-bold text-navy-900">Suba o CSV ou Excel</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">O sistema identifica colunas por sinônimos, remove guias canceladas/glosadas e agrupa procedimentos da mesma guia automaticamente.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm hover:shadow-md transition">
+                        <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">03</div>
+                        <h3 class="text-lg font-bold text-navy-900">Baixe os Lotes Validados</h3>
+                        <p class="text-sm text-slate-600 mt-2 leading-relaxed">Geração oficial ANS 4.03.00 com Hash MD5 e divisão automática a cada 100 guias, marcando cada lote baixado como <strong class="text-emerald-600">Feito</strong>.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Recursos -->
+        <section id="recursos" class="w-full bg-white py-20 px-5 sm:px-10 lg:px-14 border-t border-slate-200">
+            <div class="max-w-[1440px] mx-auto">
+                <div class="text-center max-w-2xl mx-auto">
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Recursos Profissionais</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">Feito para zerar glosas técnicas</h2>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+                    <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                        <i data-lucide="shield-check" class="w-7 h-7 text-navy-800 mb-4"></i>
+                        <h3 class="font-bold text-navy-900">Privacidade LGPD Total</h3>
+                        <p class="text-sm text-slate-600 mt-2">As planilhas e dados de pacientes são processados 100% na memória do seu navegador — nada é enviado ao servidor.</p>
+                    </div>
+                    <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                        <i data-lucide="hash" class="w-7 h-7 text-navy-800 mb-4"></i>
+                        <h3 class="font-bold text-navy-900">Hash MD5 Oficial ANS</h3>
+                        <p class="text-sm text-slate-600 mt-2">Cálculo exato em ISO-8859-1 com sanitização de acentos e totalizadores obrigatórios para aprovação imediata no portal.</p>
+                    </div>
+                    <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                        <i data-lucide="git-merge" class="w-7 h-7 text-navy-800 mb-4"></i>
+                        <h3 class="font-bold text-navy-900">Deduplicação Inteligente</h3>
+                        <p class="text-sm text-slate-600 mt-2">Agrupa múltiplos procedimentos sob o mesmo número de guia (sequencialItem 1, 2, 3...) sem criar lotes extras.</p>
+                    </div>
+                    <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                        <i data-lucide="package-check" class="w-7 h-7 text-navy-800 mb-4"></i>
+                        <h3 class="font-bold text-navy-900">Controle de Lotes "Feito"</h3>
+                        <p class="text-sm text-slate-600 mt-2">Baixe 1 por 1 ou em pacote ZIP. Cada arquivo baixado desce para a área "Feito" para você nunca enviar lote repetido.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Seção Sobre & Contato -->
+        <section id="sobre" class="hero-bg w-full py-20 px-5 sm:px-10 lg:px-14 text-white">
+            <div id="contato" class="max-w-[1440px] mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Sobre o TissClick</span>
+                    <h2 class="text-3xl sm:text-4xl font-extrabold mt-2">Agilidade e precisão para o faturamento da sua clínica</h2>
+                    <p class="text-blue-100/85 mt-4 leading-relaxed">
+                        Desenvolvido para clínicas de psicologia, fisioterapia, fonoaudiologia, terapias multidisciplinares e consultórios médicos que precisam faturar dezenas ou centenas de guias SP/SADT todos os meses sem perder horas digitando no portal do convênio.
+                    </p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+                    <div>
+                        <p class="text-xs font-bold uppercase tracking-widest text-gold-400">Atendimento Comercial</p>
+                        <h3 class="text-xl font-bold text-white mt-1">Fale com nossa equipe no WhatsApp</h3>
+                        <p class="text-sm text-blue-200/80 mt-1">(11) 94042-1706 • Tire dúvidas ou solicite liberação</p>
+                    </div>
+                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Quero%20informa%C3%A7%C3%B5es%20sobre%20o%20TissClick" target="_blank" rel="noopener noreferrer"
+                        class="gold-btn px-6 py-3.5 rounded-xl font-bold text-sm transition flex items-center gap-2 whitespace-nowrap">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Chamar no WhatsApp</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rodapé -->
+        <footer class="w-full bg-navy-950 text-blue-200/70 py-6 px-5 sm:px-10 lg:px-14 border-t border-gold-500/15 text-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© 2026 <strong class="text-white">TissClick</strong>. Todos os direitos reservados.</p>
+            <p>Padrão ANS TISS 4.03.00 • Processamento 100% em memória (LGPD)</p>
+        </footer>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- 2. ÁREA LOGADA (APP — CLÍNICA, DEMO E ADMINISTRADOR)         -->
+    <!-- ============================================================ -->
+    <div id="app-view" class="hidden w-full min-h-screen flex flex-col bg-[#F4F7FC]">
+
+        <!-- Barra Superior do App -->
+        <header class="sticky top-0 z-40 w-full bg-navy-900 border-b border-gold-500/25 shadow-md">
+            <div class="w-full px-4 sm:px-8 h-16 flex items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-navy-950 border border-gold-400/60 flex items-center justify-center">
+                        <i data-lucide="file-code-2" class="w-5 h-5 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg font-extrabold text-white tracking-tight">Tiss<span class="text-gold-400">Click</span></span>
+                            <span id="app-mode-badge" class="hidden px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-gold-400/20 text-gold-300 border border-gold-400/40">Demo</span>
+                        </div>
+                        <p id="app-clinic-subtitle" class="text-[11px] text-blue-200/80 truncate max-w-[200px] sm:max-w-xs">Minha Clínica</p>
+                    </div>
+                </div>
+
+                <!-- Abas de Navegação -->
+                <nav id="app-nav-tabs" class="hidden md:flex items-center gap-1.5 bg-navy-950/60 p-1 rounded-xl border border-blue-400/15">
+                    <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')"
+                        class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
+                        <i data-lucide="file-code" class="w-4 h-4"></i>
+                        <span>Conversor XML</span>
+                    </button>
+                    <button type="button" data-tab="clinic" onclick="window.switchAppTab('clinic')"
+                        class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
+                        <i data-lucide="building-2" class="w-4 h-4"></i>
+                        <span>Minha Clínica</span>
+                    </button>
+                    <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')"
+                        class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
+                        <i data-lucide="receipt" class="w-4 h-4"></i>
+                        <span>Boletos</span>
+                    </button>
+                    <button id="tab-btn-admin" type="button" data-tab="admin" onclick="window.switchAppTab('admin')"
+                        class="hidden app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-gold-300 hover:text-gold-200">
+                        <i data-lucide="shield" class="w-4 h-4"></i>
+                        <span>Painel Admin</span>
+                    </button>
+                </nav>
+
+                <!-- Controles Direita -->
+                <div class="flex items-center gap-3">
+                    <div class="hidden sm:flex items-center gap-2 bg-navy-950/70 border border-gold-400/30 rounded-lg px-2.5 py-1.5">
+                        <span class="text-[11px] font-semibold text-gold-300">TISS</span>
+                        <select id="select-tiss-top" onchange="window.syncTissVersion(this.value)"
+                            class="bg-transparent text-xs font-mono font-bold text-white focus:outline-none cursor-pointer">
+                            <option value="4.03.00" class="text-slate-900">4.03.00</option>
+                            <option value="4.02.00" class="text-slate-900">4.02.00</option>
+                            <option value="4.01.00" class="text-slate-900">4.01.00</option>
+                            <option value="4.00.01" class="text-slate-900">4.00.01</option>
+                            <option value="3.05.00" class="text-slate-900">3.05.00</option>
+                        </select>
+                    </div>
+
+                    <button id="btn-logout" type="button" onclick="window.handleLogout()"
+                        class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-red-500/20 text-blue-100 hover:text-red-200 border border-white/10 text-xs font-semibold transition cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="log-out" class="w-4 h-4"></i>
+                        <span class="hidden sm:inline">Sair</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Menu Mobile -->
+            <div class="flex md:hidden items-center gap-1 px-4 pb-2.5 overflow-x-auto">
+                <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Conversor XML</button>
+                <button type="button" data-tab="clinic" onclick="window.switchAppTab('clinic')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Minha Clínica</button>
+                <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Boletos</button>
+                <button id="tab-btn-admin-mobile" type="button" data-tab="admin" onclick="window.switchAppTab('admin')" class="hidden app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gold-300 whitespace-nowrap">Painel Admin</button>
+            </div>
+        </header>
+
+        <!-- Faixa de Aviso (Modo Demo ou Acesso Pendente) -->
+        <div id="app-status-banner" class="hidden w-full px-4 sm:px-8 py-3 bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <i data-lucide="alert-triangle" class="w-4 h-4 text-amber-600 shrink-0"></i>
+                <span id="app-status-banner-text">Modo Demonstração ativo.</span>
+            </div>
+            <button id="app-status-banner-cta" type="button" onclick="window.openAuthModal('register')"
+                class="px-3.5 py-1.5 rounded-lg bg-navy-900 text-gold-300 font-bold text-xs hover:bg-navy-800 transition cursor-pointer">
+                Criar minha conta agora
+            </button>
+        </div>
+
+        <!-- Conteúdo Principal -->
+        <main class="flex-1 w-full px-4 sm:px-8 py-6 max-w-[1600px] mx-auto">
+
+            <!-- ==================================================== -->
+            <!-- ABA 1: CONVERSOR XML TISS                            -->
+            <!-- ==================================================== -->
+            <section id="panel-converter" class="space-y-6">
+
+                <!-- Barra de Etapas -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-4 shadow-sm">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-4">
+                        <div id="step-pill-1" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold">
+                            <span class="font-mono">01</span> Importar Planilha
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden sm:block"></i>
+                        <div id="step-pill-2" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">
+                            <span class="font-mono">02</span> Mapear e Filtrar
+                        </div>
+                        <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 hidden sm:block"></i>
+                        <div id="step-pill-3" class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold">
+                            <span class="font-mono">03</span> Conferir e Baixar XML
+                        </div>
+                    </div>
+
+                    <button id="btn-new-file" type="button" onclick="window.resetConverter()"
+                        class="hidden px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                        <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                        <span>Novo Arquivo</span>
+                    </button>
+                </div>
+
+                <!-- ETAPA 1: UPLOAD -->
+                <div id="converter-step-1" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm">
+                    <div id="dropzone" onclick="document.getElementById('file-input').click()"
+                        class="border-2 border-dashed border-slate-300 hover:border-navy-700 hover:bg-blue-50/40 rounded-2xl p-10 sm:p-14 text-center transition cursor-pointer">
+                        <div class="w-16 h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center mx-auto mb-5 shadow-lg">
+                            <i data-lucide="file-spreadsheet" class="w-8 h-8"></i>
+                        </div>
+                        <h2 class="text-xl font-extrabold text-navy-900">Arraste seu relatório CSV ou Excel aqui</h2>
+                        <p class="text-sm text-slate-500 mt-2 max-w-lg mx-auto">
+                            Compatível com arquivos <strong>.CSV</strong> (ponto e vírgula, vírgula ou Tab), <strong>.XLSX</strong> e <strong>.XLS</strong> de qualquer operadora. Processamento 100% na memória (LGPD).
+                        </p>
+                        <input id="file-input" type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="window.handleFileSelect(event)">
+                        <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+                            <span class="gold-btn px-6 py-3 rounded-xl font-bold text-sm inline-flex items-center gap-2">
+                                <i data-lucide="folder-open" class="w-4 h-4"></i>
+                                Selecionar Planilha
+                            </span>
+                            <button type="button" onclick="event.stopPropagation(); window.loadSampleSpreadsheet()"
+                                class="px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 font-semibold text-sm transition cursor-pointer inline-flex items-center gap-2">
+                                <i data-lucide="sparkles" class="w-4 h-4 text-gold-600"></i>
+                                Testar com planilha fictícia
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ETAPA 2: MAPEAMENTO E PARÂMETROS -->
+                <div id="converter-step-2" class="hidden space-y-6">
+                    <!-- Parâmetros do Lote -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base font-extrabold text-navy-900">Parâmetros do Lote TISS</h3>
+                                <p id="file-meta-info" class="text-xs text-slate-500 mt-0.5">Arquivo carregado</p>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <label class="text-xs font-semibold text-slate-600">Atalho Operadora:</label>
+                                <select id="select-operadora-shortcut" onchange="window.applyOperadoraShortcut(this.value)"
+                                    class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-navy-700">
+                                    <option value="">Selecionar convênio...</option>
+                                    <option value="302147">Prevent Senior (302147)</option>
+                                    <option value="005711">Bradesco Saúde (005711)</option>
+                                    <option value="006246">SulAmérica (006246)</option>
+                                    <option value="326305">Amil (326305)</option>
+                                    <option value="359017">NotreDame Intermédica (359017)</option>
+                                    <option value="368253">Hapvida (368253)</option>
+                                    <option value="000582">Porto Seguro (000582)</option>
+                                    <option value="339679">Unimed (339679)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Registro ANS Operadora (6 dígitos) *</label>
+                                <input id="param-ans" type="text" maxlength="6" placeholder="Ex: 302147"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nº Inicial do Lote *</label>
+                                <input id="param-lote" type="number" min="1" value="1"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Versão TISS</label>
+                                <select id="param-tiss-version" onchange="window.syncTissVersion(this.value)"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm bg-white focus:outline-none focus:border-navy-700">
+                                    <option value="4.03.00">4.03.00 (Oficial Atual)</option>
+                                    <option value="4.02.00">4.02.00</option>
+                                    <option value="4.01.00">4.01.00</option>
+                                    <option value="4.00.01">4.00.01</option>
+                                    <option value="3.05.00">3.05.00</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nº de Guia Repetido</label>
+                                <select id="param-dedup-mode"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-navy-700">
+                                    <option value="group">Agrupar procedimentos na mesma guia (Padrão)</option>
+                                    <option value="unique">Manter apenas a 1ª linha da guia</option>
+                                    <option value="all">Manter todas as linhas separadas</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mapeamento de Colunas -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base font-extrabold text-navy-900">Mapeamento de Colunas</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Relacione as colunas da sua planilha. Campos vazios serão completados com os dados de <strong>Minha Clínica</strong>.</p>
+                            </div>
+                        </div>
+                        <div id="mapping-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5"></div>
+                    </div>
+
+                    <!-- Filtro de Status -->
+                    <div id="status-filter-card" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <h3 class="text-base font-extrabold text-navy-900">Filtro de Status da Guia</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Status não faturáveis (Cancelada, Glosada, Negada...) já foram desmarcados automaticamente.</p>
+                        <div id="status-filter-list" class="flex flex-wrap gap-2.5 mt-4"></div>
+                    </div>
+
+                    <div class="flex items-center justify-end gap-3">
+                        <button type="button" onclick="window.resetConverter()"
+                            class="px-5 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm transition cursor-pointer">
+                            Voltar
+                        </button>
+                        <button type="button" onclick="window.processAndBuildLots()"
+                            class="gold-btn px-7 py-3 rounded-xl font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                            <span>Validar e Gerar Lotes XML</span>
+                            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- ETAPA 3: CONFERÊNCIA E DOWNLOAD -->
+                <div id="converter-step-3" class="hidden space-y-6">
+
+                    <!-- KPIs -->
+                    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Guias Válidas</p>
+                            <p id="kpi-valid-guias" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Valor Total do Lote</p>
+                            <p id="kpi-total-value" class="text-2xl font-extrabold text-emerald-600 font-mono mt-1">R$ 0,00</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Pendências / Erros</p>
+                            <p id="kpi-error-count" class="text-2xl font-extrabold text-amber-600 font-mono mt-1">0</p>
+                        </div>
+                        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                            <p class="text-xs font-semibold text-slate-500 uppercase">Lotes Gerados</p>
+                            <p id="kpi-lots-count" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Painel de Downloads (Pendentes + Feito) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+                        <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                            <div>
+                                <h3 class="text-base font-extrabold text-navy-900">Arquivos XML TISS Prontos (Máx. 100 guias/lote)</h3>
+                                <p id="download-progress-text" class="text-xs text-slate-500 mt-0.5">0 / 0 feitos</p>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-2.5">
+                                <button type="button" onclick="window.backToStep2()"
+                                    class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition cursor-pointer">
+                                    Ajustar Mapeamento
+                                </button>
+                                <button type="button" onclick="window.downloadAllZip()"
+                                    class="gold-btn px-5 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer flex items-center gap-2">
+                                    <i data-lucide="archive" class="w-4 h-4"></i>
+                                    <span>Baixar Todos (.ZIP)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Lotes Pendentes -->
+                        <div>
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Pendentes de Download</h4>
+                            <div id="lots-pending-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        </div>
+
+                        <!-- Lotes Concluídos (Feito) -->
+                        <div id="lots-done-wrapper" class="hidden pt-4 border-t border-slate-100">
+                            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-700 mb-3 flex items-center gap-1.5">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                Downloads Concluídos (Feito)
+                            </h4>
+                            <div id="lots-done-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabela de Conferência Paginada -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <h3 class="text-base font-extrabold text-navy-900">Conferência de Guias</h3>
+                            <div class="flex flex-wrap items-center gap-3">
+                                <input id="table-search" type="text" placeholder="Buscar guia, paciente ou carteirinha..." oninput="window.renderGuiasTable(1)"
+                                    class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs w-64 focus:outline-none focus:border-navy-700">
+                                <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                                    <input id="filter-only-errors" type="checkbox" onchange="window.renderGuiasTable(1)" class="rounded text-navy-900">
+                                    Apenas erros
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto custom-scroll border border-slate-200 rounded-xl">
+                            <table class="w-full text-left text-xs">
+                                <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                                    <tr>
+                                        <th class="px-4 py-3">Nº Guia</th>
+                                        <th class="px-4 py-3">Carteirinha</th>
+                                        <th class="px-4 py-3">Beneficiário</th>
+                                        <th class="px-4 py-3">Data</th>
+                                        <th class="px-4 py-3">Itens</th>
+                                        <th class="px-4 py-3 text-right">Valor Total</th>
+                                        <th class="px-4 py-3">Validação</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="guias-table-body" class="divide-y divide-slate-100"></tbody>
+                            </table>
+                        </div>
+                        <div id="guias-pagination" class="flex items-center justify-between text-xs text-slate-600"></div>
+                    </div>
+
+                    <!-- Inspetor XML Compacto (1 Guia de Exemplo) -->
+                    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-3">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-navy-900">Inspetor XML Compacto (Prévia da 1ª Guia)</h3>
+                                <p class="text-[11px] text-slate-500">Confira estrutura ANS e Hash MD5 antes do envio ao portal.</p>
+                            </div>
+                            <button type="button" onclick="window.copyXmlPreview()"
+                                class="px-3.5 py-2 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-bold transition cursor-pointer flex items-center gap-1.5">
+                                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                                Copiar XML
+                            </button>
+                        </div>
+                        <pre id="xml-preview-code" class="bg-navy-950 text-blue-100 font-mono text-[11px] p-4 rounded-xl overflow-x-auto max-h-72 custom-scroll"></pre>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================================================== -->
+            <!-- ABA 2: MINHA CLÍNICA                                 -->
+            <!-- ==================================================== -->
+            <section id="panel-clinic" class="hidden space-y-6">
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-xl font-extrabold text-navy-900">Dados da Minha Clínica</h2>
+                            <p id="clinic-form-subtitle" class="text-xs text-slate-500 mt-1">Preencha uma única vez. Qualquer campo ausente nas planilhas será completado automaticamente com estas informações.</p>
+                        </div>
+                        <button type="button" onclick="window.saveClinicConfig()"
+                            class="gold-btn px-6 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                            <i data-lucide="save" class="w-4 h-4"></i>
+                            <span>Salvar Configurações</span>
+                        </button>
+                    </div>
+
+                    <div class="space-y-7 mt-6">
+                        <!-- Bloco 1: Clínica -->
+                        <div>
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 mb-4">1. Identificação do Prestador</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Razão Social / Nome Contratado *</label>
+                                    <input id="cfg-razaoSocial" type="text" placeholder="Adicione os dados de sua clínica aqui"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ (somente números ou formatado) *</label>
+                                    <input id="cfg-cnpj" type="text" placeholder="00.000.000/0001-00"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">CNES (7 dígitos)</label>
+                                    <input id="cfg-cnes" type="text" maxlength="7" placeholder="9999999"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Registro ANS Padrão (6 dígitos)</label>
+                                    <input id="cfg-registroANS" type="text" maxlength="6" placeholder="Opcional (ex: 302147)"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Próximo Nº de Lote</label>
+                                    <input id="cfg-nextLote" type="number" min="1" value="1"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 2: Profissional Solicitante -->
+                        <div class="pt-5 border-t border-slate-100">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 mb-4">2. Profissional Solicitante Padrão</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nome do Profissional</label>
+                                    <input id="cfg-profNome" type="text" placeholder="Nome completo"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Conselho</label>
+                                    <select id="cfg-conselho" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-navy-700">
+                                        <option value="09">09 - CRP</option>
+                                        <option value="06">06 - CRM</option>
+                                        <option value="05">05 - CREFITO</option>
+                                        <option value="04">04 - CRFA</option>
+                                        <option value="07">07 - CRN</option>
+                                        <option value="08">08 - CRO</option>
+                                        <option value="02">02 - COREN</option>
+                                        <option value="10">10 - OUTROS</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Nº Conselho</label>
+                                    <input id="cfg-numConselho" type="text" placeholder="Ex: 123456"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">UF IBGE</label>
+                                        <input id="cfg-uf" type="text" maxlength="2" value="35" placeholder="35"
+                                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-slate-700 mb-1">CBO-S</label>
+                                        <input id="cfg-cbos" type="text" maxlength="6" value="999999" placeholder="999999"
+                                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Bloco 3: Complemento SP/SADT -->
+                        <div class="pt-5 border-t border-slate-100">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-navy-800 mb-4">3. Regras de Complemento da Guia SP/SADT</h3>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Indicação Clínica Padrão</label>
+                                    <input id="cfg-indicacaoClinica" type="text"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Descrição Padrão do Procedimento</label>
+                                    <input id="cfg-descProcedimento" type="text"
+                                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Caráter Atendimento</label>
+                                    <select id="cfg-caraterAtendimento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                        <option value="1">1 - Eletiva</option>
+                                        <option value="2">2 - Urgência/Emergência</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Tipo Atendimento</label>
+                                    <select id="cfg-tipoAtendimento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                        <option value="03">03 - Outras Terapias</option>
+                                        <option value="04">04 - Consulta</option>
+                                        <option value="05">05 - Exame</option>
+                                        <option value="23">23 - Exame Ambulatorial</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Regime Atendimento</label>
+                                    <select id="cfg-regimeAtendimento" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                        <option value="01">01 - Ambulatorial</option>
+                                        <option value="05">05 - Telessaúde</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-700 mb-1">Indicação Acidente</label>
+                                    <select id="cfg-indicacaoAcidente" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white">
+                                        <option value="9">9 - Não Acidente</option>
+                                        <option value="0">0 - Trabalho</option>
+                                        <option value="1">1 - Trânsito</option>
+                                        <option value="2">2 - Outros</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================================================== -->
+            <!-- ABA 3: BOLETOS / ASSINATURA                          -->
+            <!-- ==================================================== -->
+            <section id="panel-billing" class="hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md border border-gold-500/30">
+                        <p class="text-xs uppercase tracking-wider text-gold-300 font-bold">Plano Atual</p>
+                        <h3 class="text-xl font-extrabold mt-1">TissClick Pro</h3>
+                        <p id="billing-price-label" class="text-2xl font-mono font-bold text-gold-400 mt-3">R$ 149,90/mês</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
+                        <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Status da Assinatura</p>
+                        <p id="billing-status-label" class="text-xl font-extrabold text-amber-600 mt-2">Aguardando Liberação</p>
+                        <p class="text-xs text-slate-500 mt-1">A liberação ocorre automaticamente após compensação do Pix/Boleto.</p>
+                    </div>
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Nova Cobrança (Asaas)</p>
+                            <p class="text-xs text-slate-500 mt-1">Gere seu boleto registrado com Pix Copia e Cola.</p>
+                        </div>
+                        <button id="btn-generate-boleto" type="button" onclick="window.generateAsaasCharge()"
+                            class="mt-4 gold-btn px-5 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            <span>Gerar Boleto / Pix</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-base font-extrabold text-navy-900">Histórico de Boletos e Faturas</h3>
+                        <button type="button" onclick="window.loadInvoices()"
+                            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">
+                            Atualizar
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Competência</th>
+                                    <th class="px-4 py-3">Vencimento</th>
+                                    <th class="px-4 py-3">Valor</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="invoices-table-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================================================== -->
+            <!-- ABA 4: PAINEL DO ADMINISTRADOR                       -->
+            <!-- ==================================================== -->
+            <section id="panel-admin" class="hidden space-y-6">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase text-slate-500">Total de Clínicas</p>
+                        <p id="admin-kpi-total" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase text-slate-500">Acessos Liberados</p>
+                        <p id="admin-kpi-active" class="text-2xl font-extrabold text-emerald-600 font-mono mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase text-slate-500">Pendentes / Bloqueados</p>
+                        <p id="admin-kpi-pending" class="text-2xl font-extrabold text-amber-600 font-mono mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase text-slate-500">Receita Mensal Estimada</p>
+                        <p id="admin-kpi-mrr" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">R$ 0,00</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
+                        <div>
+                            <h3 class="text-base font-extrabold text-navy-900">Gestão de Clínicas Cadastradas</h3>
+                            <p class="text-xs text-slate-500">Libere ou bloqueie acessos e ajuste mensalidades em tempo real.</p>
+                        </div>
+                        <button type="button" onclick="window.loadAdminClinics()"
+                            class="px-4 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">
+                            Atualizar Lista
+                        </button>
+                    </div>
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-left text-xs">
+                            <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
+                                <tr>
+                                    <th class="px-4 py-3">Clínica / E-mail</th>
+                                    <th class="px-4 py-3">CNPJ</th>
+                                    <th class="px-4 py-3">Mensalidade</th>
+                                    <th class="px-4 py-3">E-mail</th>
+                                    <th class="px-4 py-3">Acesso</th>
+                                    <th class="px-4 py-3 text-right">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-clinics-body" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL 1: AUTENTICAÇÃO UNIFICADA (LOGIN / CADASTRO)           -->
+    <!-- ============================================================ -->
+    <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 px-6 py-5 flex items-center justify-between border-b border-gold-500/30">
+                <div>
+                    <h3 id="auth-modal-title" class="text-lg font-extrabold text-white">Acessar TissClick</h3>
+                    <p id="auth-modal-subtitle" class="text-xs text-blue-200/80 mt-0.5">Entre com suas credenciais</p>
+                </div>
+                <button type="button" onclick="window.closeAuthModal()" class="text-blue-200 hover:text-white p-1 cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Abas Login / Criar Conta -->
+            <div class="grid grid-cols-2 bg-slate-100 p-1.5 mx-6 mt-5 rounded-xl">
+                <button id="auth-tab-login" type="button" onclick="window.switchAuthMode('login')"
+                    class="py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-navy-900 shadow-sm">
+                    Entrar
+                </button>
+                <button id="auth-tab-register" type="button" onclick="window.switchAuthMode('register')"
+                    class="py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600">
+                    Criar Conta Clínica
+                </button>
+            </div>
+
+            <!-- Mensagem de Erro / Sucesso no Modal -->
+            <div id="auth-feedback" class="hidden mx-6 mt-4 p-3 rounded-xl text-xs font-medium"></div>
+
+            <!-- Formulário de Login -->
+            <form id="form-login" onsubmit="window.handleLoginSubmit(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">E-mail</label>
+                    <input id="login-email" type="email" required placeholder="contato@suaclinica.com.br"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Senha</label>
+                    <input id="login-password" type="password" required placeholder="••••••••"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                </div>
+                <button id="btn-submit-login" type="submit"
+                    class="w-full gold-btn py-3 rounded-xl font-bold text-sm transition cursor-pointer">
+                    Entrar na Plataforma
+                </button>
+            </form>
+
+            <!-- Formulário de Cadastro -->
+            <form id="form-register" onsubmit="window.handleRegisterSubmit(event)" class="hidden p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Clínica *</label>
+                    <input id="reg-name" type="text" required placeholder="Ex: Clínica Vida Plena"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">CNPJ *</label>
+                    <input id="reg-cnpj" type="text" required placeholder="00.000.000/0001-00"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">E-mail Corporativo *</label>
+                    <input id="reg-email" type="email" required placeholder="faturamento@suaclinica.com.br"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Senha (mínimo 6 caracteres) *</label>
+                    <input id="reg-password" type="password" required minlength="6" placeholder="Crie uma senha segura"
+                        class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                </div>
+                <button id="btn-submit-register" type="submit"
+                    class="w-full gold-btn py-3 rounded-xl font-bold text-sm transition cursor-pointer">
+                    Criar Conta e Enviar Ativação
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL 2: BLOQUEIO DE DOWNLOAD NO MODO DEMONSTRAÇÃO           -->
+    <!-- ============================================================ -->
+    <div id="demo-block-modal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 px-6 py-5 flex items-center justify-between border-b border-gold-500/30">
+                <div class="flex items-center gap-2.5">
+                    <i data-lucide="lock" class="w-5 h-5 text-gold-400"></i>
+                    <h3 class="text-base font-extrabold text-white">Download Exclusivo para Assinantes</h3>
+                </div>
+                <button type="button" onclick="window.closeDemoBlockModal()" class="text-blue-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-6 text-center space-y-5">
+                <p class="text-base font-bold text-navy-900">
+                    Para acessar o download, entre em contato ou crie sua conta agora
+                </p>
+                <div class="space-y-3">
+                    <button type="button" onclick="window.closeDemoBlockModal(); window.openAuthModal('register')"
+                        class="w-full gold-btn py-3.5 rounded-xl font-bold text-sm transition cursor-pointer">
+                        Criar minha conta agora
+                    </button>
+                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Testei%20o%20TissClick%20e%20quero%20informa%C3%A7%C3%B5es%20sobre%20valores%20da%20ferramenta"
+                        target="_blank" rel="noopener noreferrer"
+                        class="w-full py-3.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center gap-2">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span>Entrar em contato (WhatsApp)</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- MODAL 3: VISUALIZAR BOLETO / PIX                             -->
+    <!-- ============================================================ -->
+    <div id="boleto-modal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl w-full max-w-lg shadow-2xl overflow-hidden border border-slate-200">
+            <div class="bg-navy-900 px-6 py-5 flex items-center justify-between border-b border-gold-500/30">
+                <h3 class="text-base font-extrabold text-white">Boleto / Pix — TissClick</h3>
+                <button type="button" onclick="window.closeBoletoModal()" class="text-blue-200 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="boleto-modal-body" class="p-6 space-y-4 text-sm"></div>
+        </div>
+    </div>
+
+    <!-- ============================================================ -->
+    <!-- JAVASCRIPT PRINCIPAL (100% COMPLETO E BLINDADO)              -->
+    <!-- ============================================================ -->
+    <script>
+        // ============================================================
+        // 1. CONFIGURAÇÃO SUPABASE (MODO PRODUÇÃO)
+        // ============================================================
+        const SUPABASE_URL = 'https://bswhndioaonvsasnyxfx.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_fPCfgR3BBHsOaBQot9mZbg_CsJwaKnd';
+
+        let supabaseClient = null;
+        try {
+            if (window.supabase && SUPABASE_URL && SUPABASE_ANON_KEY) {
+                supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            }
+        } catch (err) {
+            console.error('Erro ao inicializar Supabase:', err);
+        }
+
+        // ============================================================
+        // 2. CONSTANTES E ESTADO GLOBAL
+        // ============================================================
+        const MAX_GUIAS_POR_LOTE = 100;
+        const PAGE_SIZE = 25;
+
+        const DEFAULT_CLINIC_CONFIG = {
+            razaoSocial: '',
+            cnpj: '',
+            cnes: '9999999',
+            registroANS: '',
+            tissVersion: '4.03.00',
+            nextLote: 1,
+            profNome: '',
+            conselho: '09',
+            numConselho: '',
+            uf: '35',
+            cbos: '999999',
+            indicacaoClinica: 'Paciente necessita de acompanhamento psicoterapeutico',
+            descProcedimento: 'Sessao de psicoterapia individual por psicologo',
+            caraterAtendimento: '1',
+            tipoAtendimento: '03',
+            regimeAtendimento: '01',
+            indicacaoAcidente: '9'
+        };
+
+        const MAPPING_FIELDS = [
+            { key: 'numeroGuia', label: 'Nº da Guia *', synonyms: ['numero guia', 'num guia', 'guia', 'numero_guia', 'guia prestador', 'n guia'] },
+            { key: 'carteirinha', label: 'Carteirinha / Matrícula *', synonyms: ['matricula', 'carteirinha', 'carteira', 'numero carteira', 'beneficiario codigo', 'codigo beneficiario'] },
+            { key: 'paciente', label: 'Nome do Beneficiário', synonyms: ['beneficiario', 'paciente', 'nome paciente', 'nome beneficiario', 'cliente'] },
+            { key: 'dataExecucao', label: 'Data de Execução *', synonyms: ['data', 'data execucao', 'data atendimento', 'dt atendimento', 'data realizacao'] },
+            { key: 'codigoProcedimento', label: 'Código Procedimento *', synonyms: ['codigo', 'codigo procedimento', 'cod procedimento', 'tuss', 'procedimento codigo'] },
+            { key: 'descricaoProcedimento', label: 'Descrição Procedimento', synonyms: ['procedimento', 'descricao', 'descricao procedimento', 'servico'] },
+            { key: 'quantidade', label: 'Quantidade', synonyms: ['qtd', 'quantidade', 'qtde', 'sessoes'] },
+            { key: 'valorUnitario', label: 'Valor Unitário / Autorizado *', synonyms: ['valor autorizado', 'valor', 'valor unitario', 'vlr', 'valor total', 'preco'] },
+            { key: 'status', label: 'Status da Guia', synonyms: ['status', 'situacao', 'estado'] }
+        ];
+
+        const NON_BILLABLE_STATUS = ['cancelad', 'glosad', 'negad', 'recusad', 'estornad', 'excluid', 'rejeitad', 'inativ'];
+
+        const state = {
+            currentUser: null,
+            activeTab: 'converter',
+            rawHeaders: [],
+            rawRows: [],
+            fileName: '',
+            columnMap: {},
+            allowedStatuses: new Set(),
+            processedGuias: [],
+            generatedLots: [],
+            currentPage: 1,
+            invoices: [],
+            adminClinics: []
+        };
+
+        // ============================================================
+        // 3. UTILITÁRIOS SEGUROS
+        // ============================================================
+        function $(id) {
+            return document.getElementById(id);
+        }
+
+        function safeIcons() {
+            try {
+                if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                    window.lucide.createIcons();
+                }
+            } catch (e) {
+                // Ignora falhas de ícone para nunca travar a UI
+            }
+        }
+
+        function showToast(message, type = 'info') {
+            const container = $('toast-container');
+            if (!container) return;
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-red-600 text-white',
+                warning: 'bg-amber-500 text-navy-950',
+                info: 'bg-navy-900 text-white border border-gold-400/40'
+            };
+            const el = document.createElement('div');
+            el.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-bold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+            el.textContent = message;
+            container.appendChild(el);
+            setTimeout(() => el.remove(), 4200);
+        }
+
+        function copyTextSafe(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copiado para a área de transferência!', 'success');
+            } catch (e) {
+                showToast('Não foi possível copiar automaticamente.', 'error');
+            }
+            document.body.removeChild(ta);
+        }
+
+        function formatBRL(value) {
+            return Number(value || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        }
+
+        function onlyDigits(str) {
+            return String(str || '').replace(/\D/g, '');
+        }
+
+        function sanitizeXmlText(str) {
+            return String(str || '')
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '')
+                .trim();
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ============================================================
+        // 4. MODAL DE AUTENTICAÇÃO (LOGIN / CADASTRO)
+        // ============================================================
+        window.openAuthModal = function(mode = 'login') {
+            const modal = $('auth-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            window.switchAuthMode(mode);
+            safeIcons();
+        };
+
+        window.closeAuthModal = function() {
+            const modal = $('auth-modal');
+            if (modal) modal.classList.add('hidden');
+            const fb = $('auth-feedback');
+            if (fb) fb.classList.add('hidden');
+        };
+
+        window.switchAuthMode = function(mode) {
+            const isLogin = mode === 'login';
+            $('form-login').classList.toggle('hidden', !isLogin);
+            $('form-register').classList.toggle('hidden', isLogin);
+            $('auth-feedback').classList.add('hidden');
+
+            $('auth-modal-title').textContent = isLogin ? 'Acessar TissClick' : 'Criar Conta Clínica';
+            $('auth-modal-subtitle').textContent = isLogin
+                ? 'Entre com seu e-mail e senha'
+                : 'Cadastre sua clínica e ative seu e-mail';
+
+            $('auth-tab-login').className = isLogin
+                ? 'py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-navy-900 shadow-sm'
+                : 'py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600';
+            $('auth-tab-register').className = !isLogin
+                ? 'py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-navy-900 shadow-sm'
+                : 'py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600';
+        };
+
+        function showAuthFeedback(msg, isError = true) {
+            const fb = $('auth-feedback');
+            if (!fb) return;
+            fb.className = isError
+                ? 'mx-6 mt-4 p-3 rounded-xl text-xs font-semibold bg-red-50 text-red-700 border border-red-200'
+                : 'mx-6 mt-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
+            fb.textContent = msg;
+            fb.classList.remove('hidden');
+        }
+
+        async function loadSupabaseUserProfile(userId, fallbackUser = null) {
+            const { data, error } = await supabaseClient
+                .from('profiles')
+                .select('*')
+                .eq('id', userId)
+                .maybeSingle();
+
+            if (error) throw error;
+
+            if (data) {
+                state.currentUser = {
+                    ...data,
+                    clinic_config: { ...DEFAULT_CLINIC_CONFIG, ...(data.clinic_config || {}) },
+                    isDemo: false
+                };
+                return;
+            }
+
+            const meta = fallbackUser?.user_metadata || {};
+            const email = fallbackUser?.email || '';
+            const name = meta.name || email.split('@')[0] || 'Minha Clínica';
+            state.currentUser = {
+                id: userId,
+                role: 'clinic',
+                email,
+                name,
+                email_verified: true,
+                access_granted: false,
+                monthly_price: 149.90,
+                clinic_config: { ...DEFAULT_CLINIC_CONFIG, razaoSocial: name, cnpj: meta.cnpj || '' },
+                isDemo: false
+            };
+        }
+
+        window.handleLoginSubmit = async function(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                showAuthFeedback('Serviço de autenticação indisponível no momento. Recarregue a página.');
+                return;
+            }
+            const email = $('login-email').value.trim();
+            const password = $('login-password').value;
+            const btn = $('btn-submit-login');
+            btn.disabled = true;
+            btn.textContent = 'Entrando...';
+
+            try {
+                const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                if (error) {
+                    const msg = error.message.includes('Email not confirmed')
+                        ? 'Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada ou spam.'
+                        : error.message.includes('Invalid login credentials')
+                            ? 'E-mail ou senha incorretos.'
+                            : error.message;
+                    showAuthFeedback(msg, true);
+                    return;
+                }
+                await loadSupabaseUserProfile(data.user.id, data.user);
+                window.closeAuthModal();
+                enterApp();
+                showToast('Login realizado com sucesso!', 'success');
+            } catch (err) {
+                showAuthFeedback('Erro ao fazer login: ' + (err.message || err), true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Entrar na Plataforma';
+            }
+        };
+
+        window.handleRegisterSubmit = async function(e) {
+            e.preventDefault();
+            if (!supabaseClient) {
+                showAuthFeedback('Serviço de cadastro indisponível no momento.');
+                return;
+            }
+            const name = $('reg-name').value.trim();
+            const cnpj = $('reg-cnpj').value.trim();
+            const email = $('reg-email').value.trim();
+            const password = $('reg-password').value;
+            const btn = $('btn-submit-register');
+            btn.disabled = true;
+            btn.textContent = 'Criando conta...';
+
+            try {
+                const { data, error } = await supabaseClient.auth.signUp({
+                    email,
+                    password,
+                    options: {
+                        data: { name, cnpj },
+                        emailRedirectTo: window.location.origin
+                    }
+                });
+                if (error) {
+                    showAuthFeedback(error.message, true);
+                    return;
+                }
+                if (data.session && data.user) {
+                    await loadSupabaseUserProfile(data.user.id, data.user);
+                    window.closeAuthModal();
+                    enterApp();
+                    showToast('Conta criada com sucesso!', 'success');
+                } else {
+                    showAuthFeedback('Conta criada! Enviamos um link de ativação para ' + email + '. Confirme o e-mail para entrar.', false);
+                    $('form-register').reset();
+                }
+            } catch (err) {
+                showAuthFeedback('Erro ao cadastrar: ' + (err.message || err), true);
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Criar Conta e Enviar Ativação';
+            }
+        };
+
+        window.handleLogout = async function() {
+            try {
+                if (supabaseClient && state.currentUser && !state.currentUser.isDemo) {
+                    await supabaseClient.auth.signOut();
+                }
+            } catch (e) {}
+            state.currentUser = null;
+            window.resetConverter();
+            $('app-view').classList.add('hidden');
+            $('landing-view').classList.remove('hidden');
+            showToast('Sessão encerrada.', 'info');
+            safeIcons();
+        };
+
+        // ============================================================
+        // 5. MODO DEMONSTRAÇÃO E ENTRADA NO APP
+        // ============================================================
+        window.enterDemoMode = function() {
+            state.currentUser = {
+                id: 'demo',
+                role: 'clinic',
+                email: 'demonstracao@tissclick.com.br',
+                name: 'Adicione os dados de sua clínica aqui',
+                email_verified: true,
+                access_granted: false,
+                monthly_price: 149.90,
+                clinic_config: { ...DEFAULT_CLINIC_CONFIG },
+                isDemo: true
+            };
+            enterApp();
+            showToast('Modo demonstração ativado! Teste livremente o conversor.', 'info');
+        };
+
+        function enterApp() {
+            const u = state.currentUser;
+            if (!u) return;
+
+            $('landing-view').classList.add('hidden');
+            $('app-view').classList.remove('hidden');
+
+            const isAdmin = u.role === 'admin';
+            const isDemo = Boolean(u.isDemo);
+
+            $('app-clinic-subtitle').textContent = isDemo
+                ? 'Adicione os dados de sua clínica aqui'
+                : (u.clinic_config?.razaoSocial || u.name || u.email);
+
+            const badge = $('app-mode-badge');
+            if (isDemo) {
+                badge.textContent = 'Demonstração';
+                badge.classList.remove('hidden');
+            } else if (isAdmin) {
+                badge.textContent = 'Admin';
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+
+            $('tab-btn-admin').classList.toggle('hidden', !isAdmin);
+            $('tab-btn-admin-mobile').classList.toggle('hidden', !isAdmin);
+
+            // Faixa de aviso
+            const banner = $('app-status-banner');
+            if (isDemo) {
+                $('app-status-banner-text').textContent = 'Modo Demonstração: adicione os dados de sua clínica na aba Minha Clínica e teste o conversor. O download de XML requer conta ativa.';
+                $('app-status-banner-cta').textContent = 'Criar minha conta agora';
+                $('app-status-banner-cta').onclick = () => window.openAuthModal('register');
+                banner.classList.remove('hidden');
+            } else if (!isAdmin && !u.access_granted) {
+                $('app-status-banner-text').textContent = 'Sua conta está aguardando pagamento ou liberação do administrador para liberar os downloads de XML.';
+                $('app-status-banner-cta').textContent = 'Ver Boletos / Pix';
+                $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
+                banner.classList.remove('hidden');
+            } else {
+                banner.classList.add('hidden');
+            }
+
+            populateClinicForm();
+            window.syncTissVersion(u.clinic_config?.tissVersion || '4.03.00');
+            window.switchAppTab(isAdmin ? 'admin' : 'converter');
+            safeIcons();
+        }
+
+        window.switchAppTab = function(tab) {
+            state.activeTab = tab;
+            ['converter', 'clinic', 'billing', 'admin'].forEach(t => {
+                const panel = $('panel-' + t);
+                if (panel) panel.classList.toggle('hidden', t !== tab);
+            });
+
+            document.querySelectorAll('.app-tab-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-tab') === tab;
+                btn.classList.toggle('bg-gold-400', isActive);
+                btn.classList.toggle('text-navy-950', isActive);
+                btn.classList.toggle('text-blue-100', !isActive);
+            });
+
+            if (tab === 'billing') window.loadInvoices();
+            if (tab === 'admin') window.loadAdminClinics();
+            safeIcons();
+        };
+
+        window.syncTissVersion = function(version) {
+            if ($('select-tiss-top')) $('select-tiss-top').value = version;
+            if ($('param-tiss-version')) $('param-tiss-version').value = version;
+            if (state.currentUser?.clinic_config) {
+                state.currentUser.clinic_config.tissVersion = version;
+            }
+        };
+
+        // ============================================================
+        // 6. MINHA CLÍNICA (SALVAR E CARREGAR)
+        // ============================================================
+        function populateClinicForm() {
+            const cfg = state.currentUser?.clinic_config || DEFAULT_CLINIC_CONFIG;
+            const fields = [
+                'razaoSocial', 'cnpj', 'cnes', 'registroANS', 'nextLote',
+                'profNome', 'conselho', 'numConselho', 'uf', 'cbos',
+                'indicacaoClinica', 'descProcedimento', 'caraterAtendimento',
+                'tipoAtendimento', 'regimeAtendimento', 'indicacaoAcidente'
+            ];
+            fields.forEach(f => {
+                const el = $('cfg-' + f);
+                if (el) el.value = cfg[f] ?? DEFAULT_CLINIC_CONFIG[f] ?? '';
+            });
+            if ($('param-ans') && cfg.registroANS) $('param-ans').value = cfg.registroANS;
+            if ($('param-lote') && cfg.nextLote) $('param-lote').value = cfg.nextLote;
+        }
+
+        window.saveClinicConfig = async function() {
+            if (!state.currentUser) return;
+            const cfg = {
+                ...state.currentUser.clinic_config,
+                razaoSocial: $('cfg-razaoSocial').value.trim(),
+                cnpj: $('cfg-cnpj').value.trim(),
+                cnes: onlyDigits($('cfg-cnes').value) || '9999999',
+                registroANS: onlyDigits($('cfg-registroANS').value).slice(0, 6),
+                nextLote: Math.max(1, parseInt($('cfg-nextLote').value, 10) || 1),
+                profNome: $('cfg-profNome').value.trim(),
+                conselho: $('cfg-conselho').value,
+                numConselho: $('cfg-numConselho').value.trim(),
+                uf: onlyDigits($('cfg-uf').value) || '35',
+                cbos: onlyDigits($('cfg-cbos').value) || '999999',
+                indicacaoClinica: $('cfg-indicacaoClinica').value.trim() || DEFAULT_CLINIC_CONFIG.indicacaoClinica,
+                descProcedimento: $('cfg-descProcedimento').value.trim() || DEFAULT_CLINIC_CONFIG.descProcedimento,
+                caraterAtendimento: $('cfg-caraterAtendimento').value,
+                tipoAtendimento: $('cfg-tipoAtendimento').value,
+                regimeAtendimento: $('cfg-regimeAtendimento').value,
+                indicacaoAcidente: $('cfg-indicacaoAcidente').value,
+                tissVersion: $('select-tiss-top').value || '4.03.00'
+            };
+
+            state.currentUser.clinic_config = cfg;
+            $('app-clinic-subtitle').textContent = cfg.razaoSocial || state.currentUser.name;
+
+            if (state.currentUser.isDemo) {
+                showToast('Dados aplicados na demonstração atual!', 'success');
+                return;
+            }
+
+            try {
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({
+                        name: cfg.razaoSocial || state.currentUser.name,
+                        clinic_config: cfg,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', state.currentUser.id);
+
+                if (error) throw error;
+                showToast('Configurações da clínica salvas com sucesso!', 'success');
+            } catch (err) {
+                showToast('Erro ao salvar no banco: ' + (err.message || err), 'error');
+            }
+        };
+
+        // ============================================================
+        // 7. CONVERSOR MULTI-CONVÊNIO & XML TISS 4.03.00
+        // ============================================================
+        window.resetConverter = function() {
+            state.rawHeaders = [];
+            state.rawRows = [];
+            state.fileName = '';
+            state.processedGuias = [];
+            state.generatedLots = [];
+            if ($('file-input')) $('file-input').value = '';
+            setConverterStep(1);
+        };
+
+        window.backToStep2 = function() {
+            setConverterStep(2);
+        };
+
+        function setConverterStep(step) {
+            [1, 2, 3].forEach(s => {
+                const el = $('converter-step-' + s);
+                if (el) el.classList.toggle('hidden', s !== step);
+                const pill = $('step-pill-' + s);
+                if (pill) {
+                    pill.className = s === step
+                        ? 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold'
+                        : s < step
+                            ? 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold'
+                            : 'flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-100 text-slate-500 text-xs font-bold';
+                }
+            });
+            $('btn-new-file').classList.toggle('hidden', step === 1);
+            safeIcons();
+        }
+
+        window.applyOperadoraShortcut = function(ans) {
+            if (ans) $('param-ans').value = ans;
+        };
+
+        window.loadSampleSpreadsheet = function() {
+            state.fileName = 'relatorio_exemplo_ficticio.csv';
+            state.rawHeaders = ['NUMERO GUIA', 'MATRICULA', 'BENEFICIARIO', 'DATA', 'CODIGO', 'PROCEDIMENTO', 'QTD', 'VALOR AUTORIZADO', 'STATUS'];
+            state.rawRows = [
+                { 'NUMERO GUIA': '2026000101', 'MATRICULA': '00123456789001', 'BENEFICIARIO': 'PACIENTE EXEMPLO 01', 'DATA': '10/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA INDIVIDUAL', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '2026000101', 'MATRICULA': '00123456789001', 'BENEFICIARIO': 'PACIENTE EXEMPLO 01', 'DATA': '17/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA INDIVIDUAL', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '2026000102', 'MATRICULA': '00987654321002', 'BENEFICIARIO': 'PACIENTE EXEMPLO 02', 'DATA': '12/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA INDIVIDUAL', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '2026000103', 'MATRICULA': '00555666777003', 'BENEFICIARIO': 'PACIENTE EXEMPLO 03', 'DATA': '15/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA INDIVIDUAL', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Cancelada' }
+            ];
+            prepareStep2();
+            showToast('Planilha fictícia carregada para teste!', 'success');
+        };
+
+        window.handleFileSelect = function(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            state.fileName = file.name;
+            const ext = file.name.split('.').pop().toLowerCase();
+
+            const reader = new FileReader();
+            if (ext === 'csv') {
+                reader.onload = (e) => {
+                    try {
+                        const buf = new Uint8Array(e.target.result);
+                        let text = new TextDecoder('utf-8').decode(buf);
+                        if (text.includes('\uFFFD')) {
+                            text = new TextDecoder('windows-1252').decode(buf);
+                        }
+                        parseCsvText(text);
+                    } catch (err) {
+                        showToast('Erro ao ler CSV: ' + err.message, 'error');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            } else {
+                reader.onload = (e) => {
+                    try {
+                        const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+                        const sheet = wb.Sheets[wb.SheetNames[0]];
+                        const json = XLSX.utils.sheet_to_json(sheet, { defval: '', raw: false });
+                        if (!json.length) {
+                            showToast('A planilha está vazia.', 'warning');
+                            return;
+                        }
+                        state.rawHeaders = Object.keys(json[0]);
+                        state.rawRows = json;
+                        prepareStep2();
+                    } catch (err) {
+                        showToast('Erro ao ler Excel: ' + err.message, 'error');
+                    }
+                };
+                reader.readAsArrayBuffer(file);
+            }
+        };
+
+        function parseCsvText(text) {
+            const lines = text.split(/\r?\n/).filter(l => l.trim().length > 0);
+            if (lines.length < 2) {
+                showToast('O CSV precisa ter cabeçalho e ao menos 1 linha de dados.', 'warning');
+                return;
+            }
+            const firstLine = lines[0];
+            const sep = firstLine.includes(';') ? ';' : firstLine.includes('\t') ? '\t' : ',';
+            const splitRow = (line) => {
+                const res = [];
+                let cur = '';
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if (ch === '"') { inQuotes = !inQuotes; continue; }
+                    if (ch === sep && !inQuotes) { res.push(cur.trim()); cur = ''; continue; }
+                    cur += ch;
+                }
+                res.push(cur.trim());
+                return res;
+            };
+
+            const headers = splitRow(lines[0]).map((h, idx) => h || `Coluna_${idx + 1}`);
+            const rows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const vals = splitRow(lines[i]);
+                if (vals.every(v => !v)) continue;
+                const obj = {};
+                headers.forEach((h, idx) => { obj[h] = vals[idx] || ''; });
+                rows.push(obj);
+            }
+            state.rawHeaders = headers;
+            state.rawRows = rows;
+            prepareStep2();
+        }
+
+        function prepareStep2() {
+            $('file-meta-info').textContent = `${state.fileName} • ${state.rawRows.length} linhas encontradas`;
+            const cfg = state.currentUser?.clinic_config || DEFAULT_CLINIC_CONFIG;
+            if (!$('param-ans').value && cfg.registroANS) $('param-ans').value = cfg.registroANS;
+            $('param-lote').value = cfg.nextLote || 1;
+
+            // Auto-mapeamento por sinônimos
+            const norm = (s) => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').trim();
+            state.columnMap = {};
+
+            MAPPING_FIELDS.forEach(field => {
+                let matched = '';
+                for (const h of state.rawHeaders) {
+                    const nh = norm(h);
+                    if (field.synonyms.some(syn => nh === syn || nh.includes(syn))) {
+                        matched = h;
+                        break;
+                    }
+                }
+                state.columnMap[field.key] = matched;
+            });
+
+            // Renderiza selects de mapeamento
+            const grid = $('mapping-grid');
+            grid.innerHTML = MAPPING_FIELDS.map(f => `
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">${f.label}</label>
+                    <select id="map-${f.key}" onchange="window.onMapChange('${f.key}', this.value)"
+                        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-navy-700">
+                        <option value="">-- Não mapeado --</option>
+                        ${state.rawHeaders.map(h => `<option value="${escapeHtml(h)}" ${state.columnMap[f.key] === h ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
+                    </select>
+                </div>
+            `).join('');
+
+            renderStatusFilter();
+            setConverterStep(2);
+        }
+
+        window.onMapChange = function(key, value) {
+            state.columnMap[key] = value;
+            if (key === 'status') renderStatusFilter();
+        };
+
+        function renderStatusFilter() {
+            const col = state.columnMap.status;
+            const card = $('status-filter-card');
+            if (!col) {
+                card.classList.add('hidden');
+                state.allowedStatuses = new Set();
+                return;
+            }
+            const counts = {};
+            state.rawRows.forEach(r => {
+                const st = String(r[col] || '(Em branco)').trim() || '(Em branco)';
+                counts[st] = (counts[st] || 0) + 1;
+            });
+
+            state.allowedStatuses = new Set();
+            const list = $('status-filter-list');
+            list.innerHTML = Object.entries(counts).map(([st, count]) => {
+                const normSt = st.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                const isBad = NON_BILLABLE_STATUS.some(p => normSt.includes(p));
+                if (!isBad) state.allowedStatuses.add(st);
+                return `
+                    <label class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer ${isBad ? 'bg-red-50 border-red-200 text-red-700' : 'bg-emerald-50 border-emerald-200 text-emerald-800'}">
+                        <input type="checkbox" ${!isBad ? 'checked' : ''} onchange="window.toggleAllowedStatus('${escapeHtml(st)}', this.checked)">
+                        <span>${escapeHtml(st)}</span>
+                        <span class="px-1.5 py-0.5 rounded-md bg-white/80 font-mono text-[10px]">${count}</span>
+                    </label>
+                `;
+            }).join('');
+            card.classList.remove('hidden');
+        }
+
+        window.toggleAllowedStatus = function(statusText, checked) {
+            if (checked) state.allowedStatuses.add(statusText);
+            else state.allowedStatuses.delete(statusText);
+        };
+
+        function parseDateToISO(raw) {
+            const s = String(raw || '').trim();
+            if (!s) return new Date().toISOString().slice(0, 10);
+            if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+            const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{2,4})/);
+            if (m) {
+                const dd = m[1].padStart(2, '0');
+                const mm = m[2].padStart(2, '0');
+                const yyyy = m[3].length === 2 ? '20' + m[3] : m[3];
+                return `${yyyy}-${mm}-${dd}`;
+            }
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function parseCurrency(raw) {
+            let s = String(raw || '0').replace(/[R$\s]/g, '').trim();
+            if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+            else if (s.includes(',')) s = s.replace(',', '.');
+            const n = parseFloat(s);
+            return isNaN(n) ? 0 : n;
+        }
+
+        window.processAndBuildLots = function() {
+            const ans = onlyDigits($('param-ans').value);
+            if (ans.length !== 6) {
+                showToast('Informe um Registro ANS válido com 6 dígitos.', 'warning');
+                $('param-ans').focus();
+                return;
+            }
+            const loteInicial = Math.max(1, parseInt($('param-lote').value, 10) || 1);
+            const dedupMode = $('param-dedup-mode').value;
+            const cfg = state.currentUser?.clinic_config || DEFAULT_CLINIC_CONFIG;
+            const map = state.columnMap;
+
+            // Filtra status permitidos
+            const filtered = state.rawRows.filter(r => {
+                if (!map.status) return true;
+                const st = String(r[map.status] || '(Em branco)').trim() || '(Em branco)';
+                return state.allowedStatuses.has(st);
+            });
+
+            if (!filtered.length) {
+                showToast('Nenhuma guia restante após o filtro de status.', 'warning');
+                return;
+            }
+
+            // Agrupa ou mantém linhas
+            const guiasMap = new Map();
+            const guiasList = [];
+
+            filtered.forEach((row, idx) => {
+                const numGuia = onlyDigits(row[map.numeroGuia]) || String(row[map.numeroGuia] || '').trim() || `G${idx + 1}`;
+                const carteirinha = onlyDigits(row[map.carteirinha]) || String(row[map.carteirinha] || '').trim();
+                const paciente = String(row[map.paciente] || '').trim() || 'BENEFICIARIO';
+                const dataISO = parseDateToISO(row[map.dataExecucao]);
+                const codProc = onlyDigits(row[map.codigoProcedimento]) || '50000470';
+                const descProc = String(row[map.descricaoProcedimento] || '').trim() || cfg.descProcedimento;
+                const qtd = Math.max(1, parseInt(row[map.quantidade], 10) || 1);
+                const valUnit = parseCurrency(row[map.valorUnitario]);
+                const valTotal = Number((qtd * valUnit).toFixed(2));
+
+                const procItem = { dataExecucao: dataISO, codigoProcedimento: codProc, descricaoProcedimento: descProc, quantidade: qtd, valorUnitario: valUnit, valorTotal: valTotal };
+
+                const errors = [];
+                if (!numGuia) errors.push('Sem Nº Guia');
+                if (!carteirinha) errors.push('Sem Carteirinha');
+                if (valUnit <= 0) errors.push('Valor zerado');
+
+                if (dedupMode === 'group') {
+                    if (!guiasMap.has(numGuia)) {
+                        const g = { numeroGuia: numGuia, carteirinha, paciente, dataSolicitacao: dataISO, procedimentos: [procItem], errors, total: valTotal };
+                        guiasMap.set(numGuia, g);
+                        guiasList.push(g);
+                    } else {
+                        const g = guiasMap.get(numGuia);
+                        const dupExact = g.procedimentos.some(p => p.dataExecucao === procItem.dataExecucao && p.codigoProcedimento === procItem.codigoProcedimento && p.valorTotal === procItem.valorTotal);
+                        if (!dupExact) {
+                            g.procedimentos.push(procItem);
+                            g.total = Number((g.total + valTotal).toFixed(2));
+                        }
+                    }
+                } else if (dedupMode === 'unique') {
+                    if (!guiasMap.has(numGuia)) {
+                        const g = { numeroGuia: numGuia, carteirinha, paciente, dataSolicitacao: dataISO, procedimentos: [procItem], errors, total: valTotal };
+                        guiasMap.set(numGuia, g);
+                        guiasList.push(g);
+                    }
+                } else {
+                    guiasList.push({ numeroGuia: numGuia, carteirinha, paciente, dataSolicitacao: dataISO, procedimentos: [procItem], errors, total: valTotal });
+                }
+            });
+
+            state.processedGuias = guiasList;
+
+            // Divide em lotes de até 100 guias
+            const tissVersion = $('param-tiss-version').value || '4.03.00';
+            const lots = [];
+            for (let i = 0; i < guiasList.length; i += MAX_GUIAS_POR_LOTE) {
+                const slice = guiasList.slice(i, i + MAX_GUIAS_POR_LOTE);
+                const loteNum = loteInicial + lots.length;
+                const xml = buildTissXml(slice, { ans, loteNum, tissVersion, cfg });
+                const totalValue = slice.reduce((acc, g) => acc + g.total, 0);
+                lots.push({
+                    loteNum,
+                    ans,
+                    tissVersion,
+                    fileName: `lote_tiss_${loteNum}_ans${ans}_v${tissVersion.replace(/\./g, '_')}.xml`,
+                    guiasCount: slice.length,
+                    totalValue,
+                    xml,
+                    done: false
+                });
+            }
+
+            state.generatedLots = lots;
+
+            // Atualiza KPIs
+            const totalGeral = guiasList.reduce((a, g) => a + g.total, 0);
+            const totalErrors = guiasList.filter(g => g.errors.length > 0).length;
+            $('kpi-valid-guias').textContent = guiasList.length;
+            $('kpi-total-value').textContent = formatBRL(totalGeral);
+            $('kpi-error-count').textContent = totalErrors;
+            $('kpi-lots-count').textContent = lots.length;
+
+            // Inspetor compacto (1ª guia)
+            const previewXml = buildTissXml(guiasList.slice(0, 1), { ans, loteNum: loteInicial, tissVersion, cfg });
+            $('xml-preview-code').textContent = previewXml;
+
+            renderLotsSection();
+            window.renderGuiasTable(1);
+            setConverterStep(3);
+            showToast(`${lots.length} lote(s) XML TISS ${tissVersion} gerado(s) com sucesso!`, 'success');
+        };
+
+        // ============================================================
+        // 8. GERADOR OFICIAL XML TISS 4.03.00 + HASH MD5 ISO-8859-1
+        // ============================================================
+        function md5ISO88591(str) {
+            const bytes = [];
+            for (let i = 0; i < str.length; i++) {
+                const c = str.charCodeAt(i);
+                bytes.push(c < 256 ? c : 63);
+            }
+            const len = bytes.length;
+            const words = [];
+            for (let i = 0; i < len; i++) {
+                words[i >> 2] |= bytes[i] << ((i % 4) * 8);
+            }
+            words[len >> 2] |= 0x80 << ((len % 4) * 8);
+            const bitLen = len * 8;
+            const nWords = (((len + 8) >> 6) + 1) * 16;
+            while (words.length < nWords) words.push(0);
+            words[nWords - 2] = bitLen & 0xffffffff;
+            words[nWords - 1] = Math.floor(bitLen / 0x100000000);
+
+            const S = [7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+            const K = [];
+            for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 0x100000000) >>> 0;
+
+            let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+            const add = (x, y) => (x + y) >>> 0;
+            const rot = (x, n) => ((x << n) | (x >>> (32 - n))) >>> 0;
+
+            for (let i = 0; i < words.length; i += 16) {
+                let A = a0, B = b0, C = c0, D = d0;
+                for (let j = 0; j < 64; j++) {
+                    let F, g;
+                    if (j < 16) { F = (B & C) | (~B & D); g = j; }
+                    else if (j < 32) { F = (D & B) | (~D & C); g = (5 * j + 1) % 16; }
+                    else if (j < 48) { F = B ^ C ^ D; g = (3 * j + 5) % 16; }
+                    else { F = C ^ (B | ~D); g = (7 * j) % 16; }
+                    const shift = S[Math.floor(j / 16) * 4 + (j % 4)];
+                    const temp = D;
+                    D = C;
+                    C = B;
+                    B = add(B, rot(add(add(A, F >>> 0), add(K[j], words[i + g] >>> 0)), shift));
+                    A = temp;
+                }
+                a0 = add(a0, A); b0 = add(b0, B); c0 = add(c0, C); d0 = add(d0, D);
+            }
+
+            const toHex = (n) => {
+                let h = '';
+                for (let i = 0; i < 4; i++) h += ((n >>> (i * 8)) & 0xff).toString(16).padStart(2, '0');
+                return h;
+            };
+            return toHex(a0) + toHex(b0) + toHex(c0) + toHex(d0);
+        }
+
+        function buildTissXml(guias, { ans, loteNum, tissVersion, cfg }) {
+            const now = new Date();
+            const dataRegistro = now.toISOString().slice(0, 10);
+            const horaRegistro = now.toTimeString().slice(0, 8);
+            const cnpj = onlyDigits(cfg.cnpj).padStart(14, '0').slice(0, 14);
+            const cnes = onlyDigits(cfg.cnes).padStart(7, '9').slice(0, 7);
+            const razao = sanitizeXmlText(cfg.razaoSocial || 'CLINICA PRESTADORA');
+            const profNome = sanitizeXmlText(cfg.profNome || 'PROFISSIONAL SOLICITANTE');
+            const numCons = sanitizeXmlText(cfg.numConselho || '000000');
+            const indicacao = sanitizeXmlText(cfg.indicacaoClinica || DEFAULT_CLINIC_CONFIG.indicacaoClinica);
+            const xsdVersion = tissVersion.replace(/\./g, '_');
+
+            const guiasXml = guias.map(g => {
+                const procsXml = g.procedimentos.map((p, idx) => `
+          <ans:procedimentoExecutado>
+            <ans:sequencialItem>${idx + 1}</ans:sequencialItem>
+            <ans:dataExecucao>${p.dataExecucao}</ans:dataExecucao>
+            <ans:horaInicial>00:00:00</ans:horaInicial>
+            <ans:horaFinal>00:00:00</ans:horaFinal>
+            <ans:procedimento>
+              <ans:codigoTabela>22</ans:codigoTabela>
+              <ans:codigoProcedimento>${sanitizeXmlText(p.codigoProcedimento)}</ans:codigoProcedimento>
+              <ans:descricaoProcedimento>${sanitizeXmlText(p.descricaoProcedimento)}</ans:descricaoProcedimento>
+            </ans:procedimento>
+            <ans:quantidadeExecutada>${p.quantidade}</ans:quantidadeExecutada>
+            <ans:reducaoAcrescimo>1</ans:reducaoAcrescimo>
+            <ans:valorUnitario>${p.valorUnitario.toFixed(2)}</ans:valorUnitario>
+            <ans:valorTotal>${p.valorTotal.toFixed(2)}</ans:valorTotal>
+          </ans:procedimentoExecutado>`).join('');
+
+                return `
+      <ans:guiaSP-SADT>
+        <ans:cabecalhoGuia>
+          <ans:registroANS>${ans}</ans:registroANS>
+          <ans:numeroGuiaPrestador>${sanitizeXmlText(g.numeroGuia)}</ans:numeroGuiaPrestador>
+        </ans:cabecalhoGuia>
+        <ans:dadosBeneficiario>
+          <ans:numeroCarteira>${sanitizeXmlText(g.carteirinha)}</ans:numeroCarteira>
+          <ans:atendimentoRN>N</ans:atendimentoRN>
+        </ans:dadosBeneficiario>
+        <ans:dadosSolicitante>
+          <ans:contratadoSolicitante>
+            <ans:cnpjContratado>${cnpj}</ans:cnpjContratado>
+          </ans:contratadoSolicitante>
+          <ans:nomeContratadoSolicitante>${razao}</ans:nomeContratadoSolicitante>
+          <ans:profissionalSolicitante>
+            <ans:nomeProfissional>${profNome}</ans:nomeProfissional>
+            <ans:conselhoProfissional>${cfg.conselho || '09'}</ans:conselhoProfissional>
+            <ans:numeroConselhoProfissional>${numCons}</ans:numeroConselhoProfissional>
+            <ans:UF>${cfg.uf || '35'}</ans:UF>
+            <ans:CBOS>${cfg.cbos || '999999'}</ans:CBOS>
+          </ans:profissionalSolicitante>
+        </ans:dadosSolicitante>
+        <ans:dadosSolicitacao>
+          <ans:dataSolicitacao>${g.dataSolicitacao}</ans:dataSolicitacao>
+          <ans:caraterAtendimento>${cfg.caraterAtendimento || '1'}</ans:caraterAtendimento>
+          <ans:indicacaoClinica>${indicacao}</ans:indicacaoClinica>
+        </ans:dadosSolicitacao>
+        <ans:dadosExecutante>
+          <ans:contratadoExecutante>
+            <ans:cnpjContratado>${cnpj}</ans:cnpjContratado>
+          </ans:contratadoExecutante>
+          <ans:CNES>${cnes}</ans:CNES>
+        </ans:dadosExecutante>
+        <ans:dadosAtendimento>
+          <ans:tipoAtendimento>${cfg.tipoAtendimento || '03'}</ans:tipoAtendimento>
+          <ans:indicacaoAcidente>${cfg.indicacaoAcidente || '9'}</ans:indicacaoAcidente>
+          <ans:regimeAtendimento>${cfg.regimeAtendimento || '01'}</ans:regimeAtendimento>
+        </ans:dadosAtendimento>
+        <ans:procedimentosExecutados>${procsXml}
+        </ans:procedimentosExecutados>
+        <ans:valorTotal>
+          <ans:valorProcedimentos>${g.total.toFixed(2)}</ans:valorProcedimentos>
+          <ans:valorDiarias>0.00</ans:valorDiarias>
+          <ans:valorTaxasAlugueis>0.00</ans:valorTaxasAlugueis>
+          <ans:valorMateriais>0.00</ans:valorMateriais>
+          <ans:valorMedicamentos>0.00</ans:valorMedicamentos>
+          <ans:valorOPME>0.00</ans:valorOPME>
+          <ans:valorGasesMedicinais>0.00</ans:valorGasesMedicinais>
+          <ans:valorTotalGeral>${g.total.toFixed(2)}</ans:valorTotalGeral>
+        </ans:valorTotal>
+      </ans:guiaSP-SADT>`;
+            }).join('');
+
+            const bodyWithoutEpilogo = `  <ans:cabecalho>
+    <ans:identificacaoTransacao>
+      <ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao>
+      <ans:sequencialTransacao>${loteNum}</ans:sequencialTransacao>
+      <ans:dataRegistroTransacao>${dataRegistro}</ans:dataRegistroTransacao>
+      <ans:horaRegistroTransacao>${horaRegistro}</ans:horaRegistroTransacao>
+    </ans:identificacaoTransacao>
+    <ans:origem>
+      <ans:identificacaoPrestador>
+        <ans:CNPJ>${cnpj}</ans:CNPJ>
+      </ans:identificacaoPrestador>
+    </ans:origem>
+    <ans:destino>
+      <ans:registroANS>${ans}</ans:registroANS>
+    </ans:destino>
+    <ans:Padrao>${tissVersion}</ans:Padrao>
+  </ans:cabecalho>
+  <ans:prestadorParaOperadora>
+    <ans:loteGuias>
+      <ans:numeroLote>${loteNum}</ans:numeroLote>
+      <ans:guiasTISS>${guiasXml}
+      </ans:guiasTISS>
+    </ans:loteGuias>
+  </ans:prestadorParaOperadora>`;
+
+            // Hash MD5 calculado sobre todos os valores de texto concatenados
+            const hashInput = bodyWithoutEpilogo.replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+            const hash = md5ISO88591(hashInput);
+
+            return `<?xml version="1.0" encoding="ISO-8859-1"?>
+<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/tissV${xsdVersion}.xsd">
+${bodyWithoutEpilogo}
+  <ans:epilogo>
+    <ans:hash>${hash}</ans:hash>
+  </ans:epilogo>
+</ans:mensagemTISS>`;
+        }
+
+        // ============================================================
+        // 9. CONTROLE DE DOWNLOADS ("FEITO") E BLOQUEIO DEMO/PENDENTE
+        // ============================================================
+        function canDownloadXml() {
+            const u = state.currentUser;
+            if (!u) return false;
+            if (u.isDemo) {
+                $('demo-block-modal').classList.remove('hidden');
+                safeIcons();
+                return false;
+            }
+            if (u.role !== 'admin' && !u.access_granted) {
+                showToast('Acesso pendente de liberação/pagamento. Regularize na aba Boletos.', 'warning');
+                window.switchAppTab('billing');
+                return false;
+            }
+            return true;
+        }
+
+        window.closeDemoBlockModal = function() {
+            $('demo-block-modal').classList.add('hidden');
+        };
+
+        function triggerBlobDownload(content, fileName, mime = 'application/xml;charset=ISO-8859-1') {
+            const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = fileName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        window.downloadSingleLot = function(index) {
+            if (!canDownloadXml()) return;
+            const lot = state.generatedLots[index];
+            if (!lot) return;
+            triggerBlobDownload(lot.xml, lot.fileName);
+            lot.done = true;
+            renderLotsSection();
+            showToast(`Lote #${lot.loteNum} baixado e marcado como Feito!`, 'success');
+        };
+
+        window.downloadAllZip = async function() {
+            if (!canDownloadXml()) return;
+            if (!window.JSZip) {
+                showToast('Biblioteca ZIP indisponível. Baixe os lotes individualmente.', 'warning');
+                return;
+            }
+            const zip = new JSZip();
+            state.generatedLots.forEach(lot => {
+                zip.file(lot.fileName, lot.xml);
+                lot.done = true;
+            });
+            const blob = await zip.generateAsync({ type: 'blob' });
+            triggerBlobDownload(blob, `tissclick_lotes_${Date.now()}.zip`, 'application/zip');
+            renderLotsSection();
+            showToast('Pacote ZIP baixado! Todos os lotes marcados como Feito.', 'success');
+        };
+
+        window.copyXmlPreview = function() {
+            if (!canDownloadXml()) return;
+            copyTextSafe($('xml-preview-code').textContent);
+        };
+
+        function renderLotsSection() {
+            const pending = state.generatedLots.map((l, i) => ({ l, i })).filter(x => !x.l.done);
+            const done = state.generatedLots.map((l, i) => ({ l, i })).filter(x => x.l.done);
+
+            $('download-progress-text').textContent = `${done.length} / ${state.generatedLots.length} feitos`;
+
+            $('lots-pending-list').innerHTML = pending.length
+                ? pending.map(({ l, i }) => `
+                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum}</p>
+                            <p class="text-[11px] text-slate-500">${l.guiasCount} guias • ${formatBRL(l.totalValue)}</p>
+                        </div>
+                        <button type="button" onclick="window.downloadSingleLot(${i})"
+                            class="px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-bold cursor-pointer shrink-0">
+                            Baixar XML
+                        </button>
+                    </div>
+                `).join('')
+                : '<p class="text-xs text-emerald-700 font-semibold col-span-full">Todos os lotes desta remessa foram baixados!</p>';
+
+            $('lots-done-wrapper').classList.toggle('hidden', done.length === 0);
+            $('lots-done-list').innerHTML = done.map(({ l, i }) => `
+                <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum}</p>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Feito</span>
+                        </div>
+                        <p class="text-[11px] text-slate-600">${l.guiasCount} guias • ${formatBRL(l.totalValue)}</p>
+                    </div>
+                    <button type="button" onclick="window.downloadSingleLot(${i})"
+                        class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer shrink-0">
+                        2ª via
+                    </button>
+                </div>
+            `).join('');
+            safeIcons();
+        }
+
+        window.renderGuiasTable = function(page = 1) {
+            state.currentPage = page;
+            const q = ($('table-search')?.value || '').toLowerCase().trim();
+            const onlyErr = Boolean($('filter-only-errors')?.checked);
+
+            const filtered = state.processedGuias.filter(g => {
+                if (onlyErr && g.errors.length === 0) return false;
+                if (!q) return true;
+                return g.numeroGuia.toLowerCase().includes(q) ||
+                    g.carteirinha.toLowerCase().includes(q) ||
+                    g.paciente.toLowerCase().includes(q);
+            });
+
+            const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+            const curPage = Math.min(page, totalPages);
+            const slice = filtered.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
+
+            $('guias-table-body').innerHTML = slice.length
+                ? slice.map(g => `
+                    <tr class="hover:bg-slate-50">
+                        <td class="px-4 py-3 font-mono font-semibold text-navy-900">${escapeHtml(g.numeroGuia)}</td>
+                        <td class="px-4 py-3 font-mono text-slate-600">${escapeHtml(g.carteirinha)}</td>
+                        <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(g.paciente)}</td>
+                        <td class="px-4 py-3 font-mono text-slate-600">${g.dataSolicitacao}</td>
+                        <td class="px-4 py-3 font-mono">${g.procedimentos.length}</td>
+                        <td class="px-4 py-3 font-mono font-bold text-right text-navy-900">${formatBRL(g.total)}</td>
+                        <td class="px-4 py-3">
+                            ${g.errors.length
+                                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(g.errors.join(', '))}</span>`
+                                : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">OK</span>'}
+                        </td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Nenhuma guia encontrada.</td></tr>';
+
+            $('guias-pagination').innerHTML = `
+                <span>Mostrando ${slice.length} de ${filtered.length} guias</span>
+                <div class="flex items-center gap-2">
+                    <button type="button" ${curPage <= 1 ? 'disabled' : ''} onclick="window.renderGuiasTable(${curPage - 1})"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-40 cursor-pointer">Anterior</button>
+                    <span class="font-mono font-bold">${curPage} / ${totalPages}</span>
+                    <button type="button" ${curPage >= totalPages ? 'disabled' : ''} onclick="window.renderGuiasTable(${curPage + 1})"
+                        class="px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-40 cursor-pointer">Próxima</button>
+                </div>
+            `;
+        };
+
+        // ============================================================
+        // 10. BOLETOS / ASAAS (CLÍNICA)
+        // ============================================================
+        window.loadInvoices = async function() {
+            const u = state.currentUser;
+            if (!u) return;
+
+            $('billing-price-label').textContent = `${formatBRL(u.monthly_price || 149.90)}/mês`;
+            $('billing-status-label').textContent = (u.role === 'admin' || u.access_granted) ? 'Assinatura Ativa' : 'Aguardando Pagamento';
+            $('billing-status-label').className = (u.role === 'admin' || u.access_granted)
+                ? 'text-xl font-extrabold text-emerald-600 mt-2'
+                : 'text-xl font-extrabold text-amber-600 mt-2';
+
+            if (u.isDemo || !supabaseClient) {
+                $('invoices-table-body').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Crie sua conta para gerar boletos e ativar sua assinatura.</td></tr>';
+                return;
+            }
+
+            try {
+                const { data, error } = await supabaseClient
+                    .from('invoices')
+                    .select('*')
+                    .eq('user_id', u.id)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                state.invoices = data || [];
+                $('invoices-table-body').innerHTML = state.invoices.length
+                    ? state.invoices.map((inv, idx) => `
+                        <tr>
+                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${escapeHtml(inv.comp)}</td>
+                            <td class="px-4 py-3 font-mono">${escapeHtml(inv.due_date)}</td>
+                            <td class="px-4 py-3 font-mono font-bold">${formatBRL(inv.value)}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <button type="button" onclick="window.openBoletoModal(${idx})"
+                                    class="px-3 py-1.5 rounded-lg bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">
+                                    Ver Boleto / Pix
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nenhum boleto gerado ainda. Clique em "Gerar Boleto / Pix" acima.</td></tr>';
+            } catch (err) {
+                showToast('Erro ao carregar boletos: ' + (err.message || err), 'error');
+            }
+        };
+
+        window.generateAsaasCharge = async function() {
+            const u = state.currentUser;
+            if (!u || u.isDemo) {
+                window.openAuthModal('register');
+                return;
+            }
+            const btn = $('btn-generate-boleto');
+            btn.disabled = true;
+            btn.innerHTML = '<span>Gerando no Asaas...</span>';
+
+            try {
+                const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', { body: {} });
+                if (error) throw new Error(error.message || 'Erro ao chamar função de cobrança');
+                if (data?.error) throw new Error(data.error);
+                showToast('Boleto / Pix gerado com sucesso!', 'success');
+                await window.loadInvoices();
+            } catch (err) {
+                showToast(err.message || 'Preencha um CNPJ válido na aba Minha Clínica antes de gerar.', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Gerar Boleto / Pix</span>';
+                safeIcons();
+            }
+        };
+
+        window.openBoletoModal = function(idx) {
+            const inv = state.invoices[idx];
+            if (!inv) return;
+            $('boleto-modal-body').innerHTML = `
+                <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
+                    <div>
+                        <p class="text-xs text-slate-500">Competência ${escapeHtml(inv.comp)}</p>
+                        <p class="text-lg font-extrabold text-navy-900 font-mono">${formatBRL(inv.value)}</p>
+                    </div>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
+                </div>
+                ${inv.linha_digitavel ? `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Linha Digitável</label>
+                        <div class="flex gap-2">
+                            <input readonly value="${escapeHtml(inv.linha_digitavel)}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50">
+                            <button type="button" onclick="copyTextSafe('${escapeHtml(inv.linha_digitavel)}')" class="px-3 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">Copiar</button>
+                        </div>
+                    </div>` : ''}
+                ${inv.pix_payload ? `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Pix Copia e Cola</label>
+                        <div class="flex gap-2">
+                            <input readonly value="${escapeHtml(inv.pix_payload)}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50">
+                            <button type="button" onclick="copyTextSafe('${escapeHtml(inv.pix_payload)}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">Copiar Pix</button>
+                        </div>
+                    </div>` : ''}
+                ${inv.bank_slip_url ? `
+                    <a href="${escapeHtml(inv.bank_slip_url)}" target="_blank" rel="noopener noreferrer"
+                        class="w-full gold-btn py-3 rounded-xl font-bold text-xs flex items-center justify-center gap-2">
+                        Abrir Boleto Bancário (PDF)
+                    </a>` : ''}
+            `;
+            $('boleto-modal').classList.remove('hidden');
+            safeIcons();
+        };
+
+        window.closeBoletoModal = function() {
+            $('boleto-modal').classList.add('hidden');
+        };
+
+        // ============================================================
+        // 11. PAINEL DO ADMINISTRADOR
+        // ============================================================
+        window.loadAdminClinics = async function() {
+            if (!supabaseClient || state.currentUser?.role !== 'admin') return;
+            try {
+                const { data, error } = await supabaseClient
+                    .from('profiles')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+                if (error) throw error;
+
+                const clinics = (data || []).filter(p => p.role !== 'admin');
+                state.adminClinics = clinics;
+
+                const activeCount = clinics.filter(c => c.access_granted).length;
+                const mrr = clinics.filter(c => c.access_granted).reduce((s, c) => s + Number(c.monthly_price || 0), 0);
+
+                $('admin-kpi-total').textContent = clinics.length;
+                $('admin-kpi-active').textContent = activeCount;
+                $('admin-kpi-pending').textContent = clinics.length - activeCount;
+                $('admin-kpi-mrr').textContent = formatBRL(mrr);
+
+                $('admin-clinics-body').innerHTML = clinics.length
+                    ? clinics.map(c => `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3">
+                                <p class="font-bold text-navy-900">${escapeHtml(c.name)}</p>
+                                <p class="text-[11px] text-slate-500">${escapeHtml(c.email)}</p>
+                            </td>
+                            <td class="px-4 py-3 font-mono">${escapeHtml(c.clinic_config?.cnpj || '-')}</td>
+                            <td class="px-4 py-3 font-mono font-bold">${formatBRL(c.monthly_price || 149.90)}</td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.email_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${c.email_verified ? 'Ativado' : 'Pendente'}</span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.access_granted ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${c.access_granted ? 'Liberado' : 'Bloqueado'}</span>
+                            </td>
+                            <td class="px-4 py-3 text-right">
+                                <button type="button" onclick="window.toggleClinicAccess('${c.id}', ${!c.access_granted})"
+                                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${c.access_granted ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                                    ${c.access_granted ? 'Bloquear' : 'Liberar Acesso'}
+                                </button>
+                            </td>
+                        </tr>
+                    `).join('')
+                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nenhuma clínica cadastrada ainda.</td></tr>';
+            } catch (err) {
+                showToast('Erro ao carregar clínicas: ' + (err.message || err), 'error');
+            }
+        };
+
+        window.toggleClinicAccess = async function(profileId, newStatus) {
+            try {
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({ access_granted: newStatus, updated_at: new Date().toISOString() })
+                    .eq('id', profileId);
+                if (error) throw error;
+                showToast(newStatus ? 'Acesso da clínica liberado!' : 'Acesso da clínica bloqueado.', 'success');
+                window.loadAdminClinics();
+            } catch (err) {
+                showToast('Erro ao atualizar acesso: ' + (err.message || err), 'error');
+            }
+        };
+
+        // ============================================================
+        // 12. INICIALIZAÇÃO SEGURA
+        // ============================================================
+        async function bootstrapApp() {
+            safeIcons();
+            if (!supabaseClient) return;
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session?.user) {
+                    await loadSupabaseUserProfile(session.user.id, session.user);
+                    enterApp();
+                }
+            } catch (e) {
+                // Permanece na landing page se não houver sessão ativa
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', bootstrapApp);
+        } else {
+            bootstrapApp();
+        }
+    </script>
+</body>
+</html>
