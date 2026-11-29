@@ -2007,8 +2007,8 @@
             const meta = fallbackUser?.user_metadata || {};
 
             if (data) {
-                const resolvedPlan = data.plan_code || 'pro';
-                const resolvedCycle = data.billing_cycle || 'annual';
+                const resolvedPlan = data.plan_code || null;
+                const resolvedCycle = data.billing_cycle || null;
                 const resolvedWhatsapp = data.whatsapp || meta.whatsapp || '';
                 const status = computeAccountStatus(data);
 
