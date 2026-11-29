@@ -6,7 +6,7 @@
 
     <!-- SEO Básico -->
     <title>TissClick — Gerador Automático de XML TISS (ANS 4.03.00)</title>
-    <meta name="description" content="Pare de digitar guias no portal do convênio. Converta CSV e Excel em XML TISS 4.03.00 validado em segundos, com Hash MD5, LGPD e 1º faturamento grátis.">
+    <meta name="description" content="1º faturamento grátis. Converta CSV e Excel em XML TISS (ANS 4.03.00) em segundos, com Hash MD5, divisão de 100 guias/lote e 100% LGPD.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://tissclick.com.br/">
     <link rel="icon" type="image/jpeg" href="https://tissclick.com.br/TISSCLICK-LOGO.jpg">
@@ -15,7 +15,7 @@
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://tissclick.com.br/">
     <meta property="og:title" content="TissClick — Inteligência em Faturamento XML TISS">
-    <meta property="og:description" content="Converta planilhas CSV e Excel de qualquer convênio em lotes XML TISS SP/SADT validados (ANS 4.03.00) em segundos. Teste grátis com clínica demonstração.">
+    <meta property="og:description" content="Converta planilhas CSV e Excel de qualquer convênio em lotes XML TISS SP/SADT validados (ANS 4.03.00) em segundos. 1º faturamento completo grátis.">
     <meta property="og:image" content="https://tissclick.com.br/TISSCLICK-LOGO.jpg">
     <meta property="og:locale" content="pt_BR">
     <meta property="og:site_name" content="TissClick">
@@ -39,11 +39,11 @@
       "inLanguage": "pt-BR",
       "description": "Plataforma web que transforma relatórios CSV e Excel de qualquer convênio em lotes XML TISS SP/SADT validados no padrão ANS 4.03.00, com cálculo automático de Hash MD5, divisão de 100 guias por lote e processamento 100% em memória (LGPD).",
       "offers": {
-        "@type": "Offer",
-        "name": "TissClick Pro",
-        "price": "149.90",
+        "@type": "AggregateOffer",
         "priceCurrency": "BRL",
-        "url": "https://tissclick.com.br/"
+        "lowPrice": "42.41",
+        "highPrice": "399.90",
+        "offerCount": "5"
       }
     }
     </script>
@@ -430,7 +430,7 @@
                 </div>
             </section>
 
-            <!-- ABA: PLANOS E PREÇOS -->
+            <!-- ABA: PLANOS E PREÇOS (LANDING) -->
             <section id="landing-tab-planos" class="landing-tab-panel hidden flex-1 hero-bg tech-grid w-full py-12 lg:py-16 px-5 sm:px-10 lg:px-14 text-white">
                 <div id="landing-pricing-root" class="max-w-[1440px] mx-auto w-full"></div>
             </section>
@@ -526,6 +526,7 @@
                     </div>
                 </div>
 
+                <!-- Abas Logadas: Conversor XML, Minha Clínica, Boletos, Planos (Upgrade), Admin -->
                 <nav id="app-nav-tabs" class="hidden md:flex items-center gap-1.5 bg-navy-950/60 p-1 rounded-xl border border-blue-400/15">
                     <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')"
                         class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
@@ -537,7 +538,11 @@
                     </button>
                     <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')"
                         class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
-                        <i data-lucide="receipt" class="w-4 h-4"></i><span>Planos e Boletos</span>
+                        <i data-lucide="receipt" class="w-4 h-4"></i><span>Boletos</span>
+                    </button>
+                    <button id="tab-btn-plans" type="button" data-tab="plans" onclick="window.switchAppTab('plans')"
+                        class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
+                        <i data-lucide="sparkles" class="w-4 h-4"></i><span>Planos</span>
                     </button>
                     <button id="tab-btn-admin" type="button" data-tab="admin" onclick="window.switchAppTab('admin')"
                         class="hidden app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-gold-300 hover:text-gold-200">
@@ -568,7 +573,8 @@
             <div class="flex md:hidden items-center gap-1 px-4 pb-2.5 overflow-x-auto">
                 <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Conversor XML</button>
                 <button type="button" data-tab="clinic" onclick="window.switchAppTab('clinic')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Minha Clínica</button>
-                <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Planos e Boletos</button>
+                <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Boletos</button>
+                <button id="tab-btn-plans-mobile" type="button" data-tab="plans" onclick="window.switchAppTab('plans')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Planos</button>
                 <button id="tab-btn-admin-mobile" type="button" data-tab="admin" onclick="window.switchAppTab('admin')" class="hidden app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gold-300 whitespace-nowrap">Painel Admin</button>
             </div>
         </header>
@@ -749,15 +755,6 @@
                         </div>
                     </div>
 
-                    <!-- Inspetor XML Compacto (Oculto conforme solicitado) -->
-                    <div class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-3">
-                        <div class="flex items-center justify-between">
-                            <h3 class="text-sm font-extrabold text-navy-900">Inspetor XML Compacto</h3>
-                            <button type="button" onclick="window.copyXmlPreview()" class="px-3 py-1.5 rounded-lg bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">Copiar XML</button>
-                        </div>
-                        <pre id="xml-preview-code" class="bg-navy-950 text-blue-100 p-4 rounded-xl text-[11px] font-mono overflow-x-auto max-h-64 custom-scroll"></pre>
-                    </div>
-
                     <!-- Tabela de Conferência -->
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -887,25 +884,37 @@
             </section>
 
             <!-- ==================================================== -->
-            <!-- ABA 3: PLANOS E BOLETOS / ASSINATURA                 -->
+            <!-- ABA 3: BOLETOS (APENAS BOLETOS, PLANO ATIVO E UPGRADE) -->
             <!-- ==================================================== -->
             <section id="panel-billing" class="hidden space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                    <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md border border-gold-500/30">
-                        <p class="text-xs uppercase tracking-wider text-gold-300 font-bold">Plano Selecionado</p>
-                        <h3 id="billing-plan-name" class="text-xl font-extrabold mt-1">TissClick Pro</h3>
-                        <p id="billing-price-label" class="text-2xl font-mono font-bold text-gold-400 mt-3">R$ 76,42/mês</p>
-                        <p id="billing-cycle-note" class="text-[11px] text-blue-200/80 mt-1">Até 500 guias/mês • Plano Anual</p>
+                    <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md border border-gold-500/30 flex flex-col justify-between">
+                        <div>
+                            <p class="text-xs uppercase tracking-wider text-gold-300 font-bold">Plano Ativo da Clínica</p>
+                            <h3 id="billing-plan-name" class="text-xl font-extrabold mt-1">TissClick Pro</h3>
+                            <p id="billing-charge-amount-label" class="text-2xl font-mono font-bold text-gold-400 mt-3">R$ 916,98</p>
+                            <p id="billing-cycle-note" class="text-[11px] text-blue-200/80 mt-1">Valor do ciclo Anual • Até 500 guias/mês</p>
+                        </div>
+                        <div class="pt-4 mt-4 border-t border-white/10 flex items-center justify-between gap-2">
+                            <span class="text-[11px] text-blue-200/75">Precisa de mais guias?</span>
+                            <button type="button" onclick="window.switchAppTab('plans')"
+                                class="px-3 py-1.5 rounded-lg bg-gold-400/15 hover:bg-gold-400/25 text-gold-300 border border-gold-400/40 text-xs font-bold transition cursor-pointer inline-flex items-center gap-1">
+                                <span>Fazer upgrade</span>
+                                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
                     </div>
+
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
                         <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Status da Assinatura</p>
                         <p id="billing-status-label" class="text-xl font-extrabold text-amber-600 mt-2">1º Lote Grátis Disponível</p>
-                        <p class="text-xs text-slate-500 mt-1">A liberação ocorre automaticamente após compensação do Pix/Boleto.</p>
+                        <p id="billing-status-sub" class="text-xs text-slate-500 mt-1">Contas com boleto/Pix atrasado há 5 dias são inativadas automaticamente.</p>
                     </div>
+
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
                         <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Nova Cobrança (Asaas)</p>
-                            <p class="text-xs text-slate-500 mt-1">Gere seu boleto registrado ou Pix Copia e Cola para o plano selecionado.</p>
+                            <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Gerar Cobrança (Asaas)</p>
+                            <p id="billing-generate-desc" class="text-xs text-slate-500 mt-1">Gera boleto/Pix no valor do ciclo anual ou mensal escolhido.</p>
                         </div>
                         <button id="btn-generate-boleto" type="button" onclick="window.generateAsaasCharge()"
                             class="mt-4 gold-btn px-5 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2">
@@ -915,14 +924,9 @@
                     </div>
                 </div>
 
-                <!-- Seletor Completo de Planos -->
-                <div class="hero-bg tech-grid rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-gold-500/25">
-                    <div id="app-pricing-root" class="w-full"></div>
-                </div>
-
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
-                        <h3 class="text-base font-extrabold text-navy-900">Histórico de Boletos e Faturas</h3>
+                        <h3 class="text-base font-extrabold text-navy-900">Meus Boletos e Faturas</h3>
                         <button type="button" onclick="window.loadInvoices()"
                             class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Atualizar</button>
                     </div>
@@ -944,46 +948,86 @@
             </section>
 
             <!-- ==================================================== -->
-            <!-- ABA 4: PAINEL DO ADMINISTRADOR                       -->
+            <!-- ABA 4: PLANOS E UPGRADE (ÁREA LOGADA)                  -->
+            <!-- ==================================================== -->
+            <section id="panel-plans" class="hidden space-y-6">
+                <div class="hero-bg tech-grid rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-gold-500/25">
+                    <div id="app-pricing-root" class="w-full"></div>
+                </div>
+            </section>
+
+            <!-- ==================================================== -->
+            <!-- ABA 5: PAINEL DO ADMINISTRADOR                       -->
             <!-- ==================================================== -->
             <section id="panel-admin" class="hidden space-y-6">
-                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                         <p class="text-xs font-bold uppercase text-slate-500">Total de Clínicas</p>
                         <p id="admin-kpi-total" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">0</p>
                     </div>
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <p class="text-xs font-bold uppercase text-slate-500">Acessos Liberados</p>
+                        <p class="text-xs font-bold uppercase text-slate-500">Ativos (Pagantes)</p>
                         <p id="admin-kpi-active" class="text-2xl font-extrabold text-emerald-600 font-mono mt-1">0</p>
                     </div>
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <p class="text-xs font-bold uppercase text-slate-500">Pendentes / Bloqueados</p>
-                        <p id="admin-kpi-pending" class="text-2xl font-extrabold text-amber-600 font-mono mt-1">0</p>
+                        <p class="text-xs font-bold uppercase text-slate-500">Em Teste Grátis</p>
+                        <p id="admin-kpi-trial" class="text-2xl font-extrabold text-blue-700 font-mono mt-1">0</p>
                     </div>
                     <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                        <p class="text-xs font-bold uppercase text-slate-500">Receita Mensal Estimada</p>
+                        <p class="text-xs font-bold uppercase text-slate-500">Inativos</p>
+                        <p id="admin-kpi-inactive" class="text-2xl font-extrabold text-amber-600 font-mono mt-1">0</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+                        <p class="text-xs font-bold uppercase text-slate-500">MRR Estimado</p>
                         <p id="admin-kpi-mrr" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">R$ 0,00</p>
                     </div>
+                </div>
+
+                <!-- Resumo de Motivos de Inatividade + Alerta 30+ Dias -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+                    <div id="admin-inactive-breakdown" class="flex flex-wrap items-center gap-2 text-xs"></div>
+                    <button type="button" onclick="window.runAdminLifecycleSweep(true)"
+                        class="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-bold cursor-pointer inline-flex items-center gap-2">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Checar Atrasos (5d) e Inativos (30d)</span>
+                    </button>
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                     <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
                         <div>
-                            <h3 class="text-base font-extrabold text-navy-900">Gestão de Clínicas Cadastradas</h3>
-                            <p class="text-xs text-slate-500">Libere ou bloqueie acessos e acompanhe assinaturas em tempo real.</p>
+                            <h3 class="text-base font-extrabold text-navy-900">Gestão de Clínicas, Status e Motivos</h3>
+                            <p class="text-xs text-slate-500">Ative ou inative conforme pagamento, veja o motivo de inatividade e acione clientes parados há 30+ dias no WhatsApp.</p>
                         </div>
-                        <button type="button" onclick="window.loadAdminClinics()"
-                            class="px-4 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">Atualizar Lista</button>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="admin-filter-status" onchange="window.renderAdminClinicsTable()"
+                                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                <option value="all">Todos os Status</option>
+                                <option value="active">Ativos Pagantes</option>
+                                <option value="trial">Em Teste Grátis</option>
+                                <option value="inactive">Inativos</option>
+                            </select>
+                            <select id="admin-filter-reason" onchange="window.renderAdminClinicsTable()"
+                                class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold bg-white">
+                                <option value="all">Todos os Motivos</option>
+                                <option value="payment_overdue">Boleto/Pix atrasado (+5 dias)</option>
+                                <option value="trial_not_converted">Testou 1º lote grátis e não assinou</option>
+                                <option value="never_tested">Nunca importou planilha</option>
+                                <option value="blocked_by_admin">Inativado manualmente</option>
+                            </select>
+                            <button type="button" onclick="window.loadAdminClinics()"
+                                class="px-4 py-2 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">Atualizar Lista</button>
+                        </div>
                     </div>
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
                                 <tr>
-                                    <th class="px-4 py-3">Clínica / E-mail</th>
-                                    <th class="px-4 py-3">CNPJ</th>
-                                    <th class="px-4 py-3">Plano</th>
-                                    <th class="px-4 py-3">E-mail</th>
-                                    <th class="px-4 py-3">Acesso</th>
+                                    <th class="px-4 py-3">Clínica / Contato</th>
+                                    <th class="px-4 py-3">CNPJ / CPF</th>
+                                    <th class="px-4 py-3">Plano / Ciclo</th>
+                                    <th class="px-4 py-3">Status e Motivo</th>
+                                    <th class="px-4 py-3">Tempo / Atividade</th>
                                     <th class="px-4 py-3 text-right">Ações</th>
                                 </tr>
                             </thead>
@@ -996,7 +1040,7 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- MODAL 1: AUTENTICAÇÃO UNIFICADA (LOGIN / CADASTRO)           -->
+    <!-- MODAL 1: AUTENTICAÇÃO UNIFICADA (SEM PLANO NA INSCRIÇÃO)     -->
     <!-- ============================================================ -->
     <div id="auth-modal" class="hidden fixed inset-0 z-50 bg-navy-950/75 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden border border-slate-200 my-auto">
@@ -1014,7 +1058,7 @@
                 <button id="auth-tab-login" type="button" onclick="window.switchAuthMode('login')"
                     class="py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-navy-900 shadow-sm">Entrar</button>
                 <button id="auth-tab-register" type="button" onclick="window.switchAuthMode('register')"
-                    class="py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600">Criar Conta Clínica</button>
+                    class="py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600">Criar Conta Grátis</button>
             </div>
 
             <div id="auth-feedback" class="hidden mx-6 mt-4 p-3 rounded-xl text-xs font-medium"></div>
@@ -1037,7 +1081,7 @@
 
             <form id="form-register" onsubmit="window.handleRegisterSubmit(event)" class="hidden p-6 space-y-3.5">
                 <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium">
-                    <strong class="text-navy-900">1º Faturamento Completo Grátis:</strong> válido 1 vez por CNPJ/CPF cadastrado mediante WhatsApp válido.
+                    <strong class="text-navy-900">1º Faturamento Completo Grátis:</strong> teste livremente e escolha seu plano depois, quando precisar gerar novos lotes.
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">Nome da Clínica / Profissional *</label>
@@ -1055,33 +1099,6 @@
                         <input id="reg-whatsapp" type="tel" required placeholder="(11) 99999-9999"
                             class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
                     </div>
-                </div>
-                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                        <div>
-                            <label class="block text-[11px] font-bold text-navy-900 mb-1">Plano Desejado *</label>
-                            <select id="reg-plan" onchange="window.updateRegPlanSummary()"
-                                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-navy-700">
-                                <option value="start">Start — Até 120 guias</option>
-                                <option value="pro" selected>Pro — Até 500 guias ★</option>
-                                <option value="escala">Escala — Até 2.000 guias</option>
-                                <option value="master">Master — Até 5.000 guias</option>
-                                <option value="enterprise">Enterprise — Até 10.000 guias</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-bold text-navy-900 mb-1">Periodicidade *</label>
-                            <select id="reg-cycle" onchange="window.updateRegPlanSummary()"
-                                class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs font-semibold bg-white focus:outline-none focus:border-navy-700">
-                                <option value="annual" selected>Anual (15% OFF)</option>
-                                <option value="monthly">Mensal (Sem fidelidade)</option>
-                            </select>
-                        </div>
-                    </div>
-                    <p id="reg-plan-summary" class="text-[11px] font-semibold text-navy-800 flex items-center justify-between gap-2 pt-0.5">
-                        <span>1º lote grátis • Depois R$ 76,42/mês</span>
-                        <span class="text-emerald-700 font-mono">Anual R$ 916,98</span>
-                    </p>
                 </div>
                 <div>
                     <label class="block text-xs font-bold text-slate-700 mb-1">E-mail Corporativo *</label>
@@ -1106,7 +1123,7 @@
             <div class="bg-navy-900 px-6 py-5 flex items-center justify-between border-b border-gold-500/30">
                 <div class="flex items-center gap-2.5">
                     <i data-lucide="lock" class="w-5 h-5 text-gold-400"></i>
-                    <h3 class="text-base font-extrabold text-white">Download Exclusivo para Assinantes</h3>
+                    <h3 class="text-base font-extrabold text-white">Crie sua Conta para Baixar</h3>
                 </div>
                 <button type="button" onclick="window.closeDemoBlockModal()" class="text-blue-200 hover:text-white cursor-pointer">
                     <i data-lucide="x" class="w-5 h-5"></i>
@@ -1114,14 +1131,14 @@
             </div>
             <div class="p-6 text-center space-y-5">
                 <p class="text-base font-bold text-navy-900">
-                    Para acessar o download, entre em contato ou crie sua conta agora
+                    Crie sua conta gratuita para baixar seu 1º faturamento completo sem custo
                 </p>
                 <div class="space-y-3">
                     <button type="button" onclick="window.closeDemoBlockModal(); window.openAuthModal('register')"
                         class="w-full gold-btn py-3.5 rounded-xl font-bold text-sm transition cursor-pointer">
-                        Criar minha conta agora
+                        Criar conta grátis agora
                     </button>
-                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Testei%20o%20TissClick%20e%20quero%20informa%C3%A7%C3%B5es%20sobre%20valores%20da%20ferramenta"
+                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Testei%20o%20TissClick%20e%20quero%20informa%C3%A7%C3%B5es%20sobre%20a%20ferramenta"
                         target="_blank" rel="noopener noreferrer"
                         class="w-full py-3.5 rounded-xl font-bold text-sm bg-emerald-600 hover:bg-emerald-700 text-white transition flex items-center justify-center gap-2">
                         <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -1146,12 +1163,9 @@
     </div>
 
     <!-- ============================================================ -->
-    <!-- JAVASCRIPT PRINCIPAL (100% COMPLETO E BLINDADO)              -->
+    <!-- JAVASCRIPT PRINCIPAL                                         -->
     <!-- ============================================================ -->
     <script>
-        // ============================================================
-        // 1. CONFIGURAÇÃO SUPABASE E CONSTANTES
-        // ============================================================
         const SUPABASE_URL = 'https://bswhndioaonvsasnyxfx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_fPCfgR3BBHsOaBQot9mZbg_CsJwaKnd';
 
@@ -1166,6 +1180,8 @@
 
         const MAX_GUIAS_POR_LOTE = 100;
         const PAGE_SIZE = 25;
+        const OVERDUE_GRACE_DAYS = 5;
+        const INACTIVE_RECOVERY_DAYS = 30;
 
         const DEFAULT_CLINIC_CONFIG = {
             razaoSocial: '',
@@ -1301,26 +1317,31 @@
 
         const PRICING_FAQS = [
             {
-                q: 'E se eu passar do limite de guias no meio do mês?',
-                a: 'Você faz o upgrade na hora pagando apenas a diferença proporcional, sem perder o lote nem precisar reimportar a planilha.'
-            },
-            {
-                q: 'Minha clínica tem vários profissionais, mas fatura num único CRP/CNPJ. Qual plano escolho?',
-                a: 'Escolha apenas pelo volume total de guias por mês — os planos Start e Pro atendem 1 CNPJ/CPF independentemente de quantos profissionais atendam na clínica.'
-            },
-            {
-                q: 'Preciso trocar meu sistema de prontuário atual?',
-                a: 'Não. Basta exportar o relatório do seu sistema atual (CSV ou Excel) ou preencher nossa planilha-modelo e subir diretamente no TissClick.'
-            },
-            {
                 q: 'Como funciona o 1º faturamento grátis?',
-                a: 'Após o cadastro com CNPJ/CPF e WhatsApp, seu primeiro faturamento completo é convertido e liberado gratuitamente (1 vez por CNPJ/CPF) para você validar direto no portal do convênio antes de assinar.'
+                a: 'Você cria sua conta sem precisar escolher plano na entrada. Seu primeiro faturamento completo é convertido e liberado gratuitamente (1 vez por CNPJ/CPF) para você validar direto no portal do convênio antes de assinar.'
+            },
+            {
+                q: 'Qual a diferença entre o boleto Mensal e o Anual?',
+                a: 'No ciclo Mensal, o boleto/Pix é gerado no valor mensal do plano escolhido (sem fidelidade). No ciclo Anual (15% OFF), o boleto/Pix é gerado no valor total anual com desconto.'
+            },
+            {
+                q: 'E se eu passar do limite de guias ou quiser mudar de plano?',
+                a: 'Você pode acessar a aba Planos a qualquer momento para fazer upgrade para uma faixa maior de guias ou mudar de ciclo.'
+            },
+            {
+                q: 'O que acontece se um boleto atrasar?',
+                a: 'Após 5 dias de atraso no pagamento, o acesso da conta é inativado automaticamente até a compensação do boleto ou Pix.'
             }
         ];
 
-        // ============================================================
-        // 2. ESTADO GLOBAL
-        // ============================================================
+        const INACTIVE_REASON_LABELS = {
+            payment_overdue: 'Boleto/Pix atrasado (+5 dias)',
+            trial_not_converted: 'Testou 1º lote grátis e não assinou',
+            never_tested: 'Nunca importou planilha',
+            blocked_by_admin: 'Inativado manualmente pelo admin',
+            canceled_by_user: 'Cancelado pelo usuário'
+        };
+
         const state = {
             currentUser: null,
             activeTab: 'converter',
@@ -1341,12 +1362,7 @@
             currentBatchAuthorizedFree: false
         };
 
-        // ============================================================
-        // 3. FUNÇÕES AUXILIARES E MD5 ISO-8859-1 (ANS)
-        // ============================================================
-        function $(id) {
-            return document.getElementById(id);
-        }
+        function $(id) { return document.getElementById(id); }
 
         function safeIcons() {
             try {
@@ -1356,9 +1372,7 @@
             } catch (e) {}
         }
 
-        function onlyDigits(val) {
-            return String(val || '').replace(/\D/g, '');
-        }
+        function onlyDigits(val) { return String(val || '').replace(/\D/g, ''); }
 
         function normalizeText(str) {
             return String(str || '')
@@ -1396,11 +1410,8 @@
             if (typeof val === 'number') return val;
             let s = String(val || '').replace(/[R$\s]/g, '').trim();
             if (!s) return 0;
-            if (s.includes(',') && s.includes('.')) {
-                s = s.replace(/\./g, '').replace(',', '.');
-            } else if (s.includes(',')) {
-                s = s.replace(',', '.');
-            }
+            if (s.includes(',') && s.includes('.')) s = s.replace(/\./g, '').replace(',', '.');
+            else if (s.includes(',')) s = s.replace(',', '.');
             const n = parseFloat(s);
             return isNaN(n) ? 0 : n;
         }
@@ -1418,10 +1429,20 @@
                 return `${y}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}`;
             }
             const iso = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
-            if (iso) {
-                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
-            }
+            if (iso) return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
             return new Date().toISOString().slice(0, 10);
+        }
+
+        function daysSince(dateStr) {
+            if (!dateStr) return 999;
+            const d = new Date(dateStr);
+            if (isNaN(d.getTime())) return 999;
+            return Math.floor((Date.now() - d.getTime()) / (1000 * 60 * 60 * 24));
+        }
+
+        function getPlanChargeAmount(plan, cycle) {
+            const p = plan || PRICING_PLANS[1];
+            return cycle === 'monthly' ? Number(p.monthlyPrice) : Number(p.annualTotal);
         }
 
         function showToast(msg, type = 'info') {
@@ -1457,7 +1478,6 @@
             }
         };
 
-        // Implementação pura de MD5 para cálculo oficial ANS
         function md5(str) {
             function rl(v, s) { return (v << s) | (v >>> (32 - s)); }
             function add(x, y) {
@@ -1472,9 +1492,7 @@
 
             const n = str.length;
             const words = [];
-            for (let i = 0; i < n; i++) {
-                words[i >> 2] |= (str.charCodeAt(i) & 0xFF) << ((i % 4) * 8);
-            }
+            for (let i = 0; i < n; i++) words[i >> 2] |= (str.charCodeAt(i) & 0xFF) << ((i % 4) * 8);
             words[n >> 2] |= 0x80 << ((n % 4) * 8);
             const totalWords = (((n + 8) >>> 6) + 1) * 16;
             while (words.length < totalWords) words.push(0);
@@ -1530,7 +1548,7 @@
         }
 
         // ============================================================
-        // 4. NAVEGAÇÃO DE ABAS DA LANDING, PLANOS E AUTENTICAÇÃO
+        // PLANOS, CICLO MENSAL / ANUAL E UPGRADE
         // ============================================================
         const SLIDER_STOPS = [50, 120, 500, 2000, 5000, 10500];
 
@@ -1560,11 +1578,10 @@
 
         function getRecommendedPlan(volume) {
             const v = Number(volume) || 0;
-            if (v > 10000) return { code: 'custom', name: 'Sob Consulta (10.000+)', maxGuias: v, monthlyPrice: null, annualMonthlyEquiv: null };
+            if (v > 10000) return { code: 'custom', name: 'Sob Consulta (10.000+)', maxGuias: v, monthlyPrice: null, annualMonthlyEquiv: null, annualTotal: null };
             return PRICING_PLANS.find(p => v <= p.maxGuias) || PRICING_PLANS[PRICING_PLANS.length - 1];
         }
 
-        // Atualiza números, trilha dourada e destaque dos cards SEM recriar o slider (permite arrastar suavemente!)
         function syncPricingVolumeUI(sourceEl = null) {
             const isAnnual = state.pricingCycle === 'annual';
             const vol = state.pricingVolume;
@@ -1627,6 +1644,10 @@
 
         window.setPricingCycle = function(cycle) {
             state.pricingCycle = cycle === 'monthly' ? 'monthly' : 'annual';
+            if (state.currentUser && !state.currentUser.isDemo) {
+                state.currentUser.billing_cycle = state.pricingCycle;
+                updateBillingHeaderSummary();
+            }
             renderAllPricingSections();
         };
 
@@ -1646,32 +1667,17 @@
             renderAllPricingSections();
         };
 
-        window.updateRegPlanSummary = function() {
-            const planEl = $('reg-plan');
-            const cycleEl = $('reg-cycle');
-            const sumEl = $('reg-plan-summary');
-            if (!planEl || !cycleEl || !sumEl) return;
-
-            const plan = PRICING_PLANS.find(p => p.code === planEl.value) || PRICING_PLANS[1];
-            const isAnnual = cycleEl.value === 'annual';
-            state.selectedPlanCode = plan.code;
-            state.pricingCycle = cycleEl.value;
-
-            sumEl.innerHTML = isAnnual
-                ? `<span>1º lote grátis • Depois <strong>${formatBRL(plan.annualMonthlyEquiv)}/mês</strong></span><span class="text-emerald-700 font-mono font-bold">Anual ${formatBRL(plan.annualTotal)}</span>`
-                : `<span>1º lote grátis • Depois <strong>${formatBRL(plan.monthlyPrice)}/mês</strong></span><span class="text-slate-500 font-mono">Sem fidelidade</span>`;
-        };
-
+        // Se optar pelo plano anual, gera boleto do valor anual; se selecionar mensal, gera do mês
         window.selectPlanForCheckout = async function(planCode) {
             const plan = PRICING_PLANS.find(p => p.code === planCode);
             if (!plan) return;
             state.selectedPlanCode = plan.code;
 
             const isAnnual = state.pricingCycle === 'annual';
-            const chargeValue = isAnnual ? plan.annualTotal : plan.monthlyPrice;
+            const chargeValue = getPlanChargeAmount(plan, state.pricingCycle);
 
             if (!state.currentUser || state.currentUser.isDemo) {
-                showToast(`Plano ${plan.name} (${isAnnual ? 'Anual 15% OFF' : 'Mensal'}) pré-selecionado no cadastro!`, 'info');
+                showToast(`Plano ${plan.name} (${isAnnual ? 'Anual: ' + formatBRL(chargeValue) : 'Mensal: ' + formatBRL(chargeValue)}) selecionado! Crie sua conta para testar grátis ou assinar.`, 'info');
                 window.openAuthModal('register');
                 return;
             }
@@ -1695,7 +1701,8 @@
             } catch (e) {}
 
             updateBillingHeaderSummary();
-            showToast(`Plano ${plan.name} selecionado! Gerando cobrança no Asaas...`, 'success');
+            window.switchAppTab('billing');
+            showToast(`Plano ${plan.name} (${isAnnual ? 'Anual' : 'Mensal'}) definido! Gerando boleto de ${formatBRL(chargeValue)}...`, 'success');
             await window.generateAsaasCharge(plan.code, state.pricingCycle, chargeValue);
         };
 
@@ -1705,7 +1712,9 @@
             const sliderPos = volumeToSliderPos(vol);
             const sliderPct = (sliderPos / 500) * 100;
             const rec = getRecommendedPlan(vol);
-            const lastBatch = state.currentUser && !state.currentUser.isDemo ? Number(state.currentUser.last_batch_guias || 0) : 0;
+            const isLoggedInUser = Boolean(state.currentUser && !state.currentUser.isDemo);
+            const currentUserPlan = isLoggedInUser ? (state.currentUser.plan_code || 'pro') : null;
+            const lastBatch = isLoggedInUser ? Number(state.currentUser.last_batch_guias || 0) : 0;
 
             const unitCost = rec.code !== 'custom'
                 ? ((isAnnual ? rec.annualMonthlyEquiv : rec.monthlyPrice) / Math.max(1, vol))
@@ -1716,8 +1725,13 @@
 
             const renderPlanCard = (plan, isWide = false) => {
                 const isRec = rec.code === plan.code;
-                const displayPrice = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
-                const priceParts = displayPrice.toFixed(2).split('.');
+                const isCurrent = isLoggedInUser && currentUserPlan === plan.code;
+                const displayMonthly = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
+                const chargeAmount = getPlanChargeAmount(plan, state.pricingCycle);
+                const priceParts = displayMonthly.toFixed(2).split('.');
+                const ctaLabel = isCurrent
+                    ? `Plano Atual • Gerar Boleto (${formatBRL(chargeAmount)})`
+                    : (isLoggedInUser ? `Upgrade para ${plan.name} (${isAnnual ? 'Anual' : 'Mensal'})` : `Assinar ${plan.name}`);
 
                 return `
                     <div data-plan-card="${plan.code}" class="relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 ${isRec ? 'plan-card-recommended bg-navy-900/95 border-2 border-gold-400' : 'bg-navy-950/75 border border-blue-400/20 hover:border-gold-400/50'}">
@@ -1746,8 +1760,8 @@
                                         <span class="text-xs text-blue-200/80">/mês</span>
                                     </div>
                                     ${isAnnual
-                                        ? `<p class="text-xs text-emerald-300 font-semibold mt-1">Total anual ${formatBRL(plan.annualTotal)} • Economize ${formatBRL(plan.annualSavings)}/ano</p>`
-                                        : `<p class="text-xs text-blue-200/70 mt-1">Sem fidelidade • Ou ${formatBRL(plan.annualMonthlyEquiv)}/mês no anual</p>`}
+                                        ? `<p class="text-xs text-emerald-300 font-semibold mt-1">Boleto Anual: ${formatBRL(plan.annualTotal)} • Economize ${formatBRL(plan.annualSavings)}/ano</p>`
+                                        : `<p class="text-xs text-gold-300 font-semibold mt-1">Boleto Mensal: ${formatBRL(plan.monthlyPrice)} • Sem fidelidade</p>`}
                                 </div>
                             </div>
 
@@ -1762,9 +1776,9 @@
 
                             <div class="${isWide ? 'lg:col-span-3' : 'pt-6'}">
                                 <button data-plan-cta type="button" onclick="window.selectPlanForCheckout('${plan.code}')"
-                                    class="w-full py-3.5 px-5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2 ${isRec || plan.code === 'pro' ? 'gold-btn' : 'bg-white/10 hover:bg-gold-400 hover:text-navy-950 text-white border border-gold-400/35'}">
-                                    <span>Assinar ${plan.name}</span>
-                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                    class="w-full py-3.5 px-4 rounded-xl font-bold text-xs sm:text-sm transition cursor-pointer flex items-center justify-center gap-2 ${isRec || plan.code === 'pro' ? 'gold-btn' : 'bg-white/10 hover:bg-gold-400 hover:text-navy-950 text-white border border-gold-400/35'}">
+                                    <span>${ctaLabel}</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4 shrink-0"></i>
                                 </button>
                             </div>
                         </div>
@@ -1780,23 +1794,23 @@
                             <span>1º Faturamento Completo 100% Grátis (1x por CNPJ/CPF)</span>
                         </div>
                         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
-                            Escolha o plano ideal para o seu volume de faturamento
+                            ${isLoggedInUser ? 'Upgrade e Planos da sua Clínica' : 'Escolha o plano ideal para o seu volume de faturamento'}
                         </h2>
                         <p class="text-sm sm:text-base text-blue-100/85">
-                            Seu 1º faturamento é 100% grátis. Sem fidelidade no mensal ou <strong class="text-gold-300">15% OFF</strong> no anual.
+                            No <strong>Anual (15% OFF)</strong> o boleto sai no valor anual; no <strong>Mensal</strong> o boleto sai no valor do mês.
                         </p>
 
                         <div class="pt-3 flex justify-center">
                             <div class="inline-flex items-center p-1.5 rounded-2xl bg-navy-950/90 border border-gold-400/35 shadow-xl gap-1">
                                 <button type="button" onclick="window.setPricingCycle('monthly')"
                                     class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${!isAnnual ? 'bg-white text-navy-950 shadow-md' : 'text-blue-200 hover:text-white'}">
-                                    Mensal
+                                    Mensal (Boleto do Mês)
                                 </button>
                                 <button type="button" onclick="window.setPricingCycle('annual')"
                                     class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 ${isAnnual ? 'gold-btn' : 'text-blue-200 hover:text-white'}">
                                     <span>Anual — Economize 15%</span>
                                     <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isAnnual ? 'bg-navy-950 text-gold-300' : 'bg-gold-400/20 text-gold-300 border border-gold-400/40'}">
-                                        Quase 2 meses grátis
+                                        Boleto Anual
                                     </span>
                                 </button>
                             </div>
@@ -1866,51 +1880,6 @@
                                 ${highVolumePlans.map(p => renderPlanCard(p, true)).join('')}
                             </div>
                         </div>
-
-                        <div class="rounded-2xl bg-navy-950/80 border border-gold-400/30 px-6 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div class="flex items-center gap-3 text-center sm:text-left">
-                                <i data-lucide="building-2" class="w-5 h-5 text-gold-400 shrink-0 hidden sm:block"></i>
-                                <p class="text-xs sm:text-sm text-blue-100">
-                                    <strong class="text-white">Fatura mais de 10.000 guias/mês?</strong> Fale no WhatsApp para plano corporativo Sob Consulta.
-                                </p>
-                            </div>
-                            <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Fatura%20mais%20de%2010.000%20guias%2Fm%C3%AAs%20e%20quero%20um%20plano%20Sob%20Consulta%20no%20TissClick"
-                                target="_blank" rel="noopener noreferrer"
-                                class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs transition inline-flex items-center gap-2 shrink-0">
-                                <i data-lucide="message-circle" class="w-4 h-4"></i>
-                                <span>Falar no WhatsApp</span>
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-                        <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
-                            <div class="w-11 h-11 rounded-xl bg-gold-400/15 border border-gold-400/40 flex items-center justify-center shrink-0">
-                                <i data-lucide="file-check-2" class="w-5 h-5 text-gold-400"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-white">Validação Padrão ANS</p>
-                                <p class="text-xs text-blue-200/80">XML TISS 4.03.00 + Hash MD5 oficial</p>
-                            </div>
-                        </div>
-                        <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
-                            <div class="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/40 flex items-center justify-center shrink-0">
-                                <i data-lucide="shield-check" class="w-5 h-5 text-emerald-400"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-white">Dados protegidos (LGPD)</p>
-                                <p class="text-xs text-blue-200/80">Conversão 100% na memória do navegador</p>
-                            </div>
-                        </div>
-                        <div class="glass-card rounded-2xl p-5 flex items-center gap-4">
-                            <div class="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/40 flex items-center justify-center shrink-0">
-                                <i data-lucide="zap" class="w-5 h-5 text-gold-300"></i>
-                            </div>
-                            <div>
-                                <p class="text-sm font-bold text-white">Liberação automática</p>
-                                <p class="text-xs text-blue-200/80">Via Pix, Boleto ou Cartão (Asaas)</p>
-                            </div>
-                        </div>
                     </div>
 
                     <div class="max-w-4xl mx-auto space-y-4 pt-4">
@@ -1965,6 +1934,9 @@
             safeIcons();
         };
 
+        // ============================================================
+        // AUTENTICAÇÃO (CADASTRO SIMPLIFICADO SEM PLANO NA ENTRADA)
+        // ============================================================
         window.openAuthModal = function(mode = 'login') {
             const modal = $('auth-modal');
             if (!modal) return;
@@ -1986,10 +1958,10 @@
             $('form-register').classList.toggle('hidden', isLogin);
             $('auth-feedback').classList.add('hidden');
 
-            $('auth-modal-title').textContent = isLogin ? 'Acessar TissClick' : 'Criar Conta Clínica';
+            $('auth-modal-title').textContent = isLogin ? 'Acessar TissClick' : 'Criar Conta Grátis';
             $('auth-modal-subtitle').textContent = isLogin
-                ? 'Entre com seu e-mail e senha'
-                : 'Escolha seu plano e libere seu 1º lote grátis';
+                ? 'Entre com suas credenciais'
+                : 'Cadastre-se e libere seu 1º faturamento completo grátis';
 
             $('auth-tab-login').className = isLogin
                 ? 'py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-navy-900 shadow-sm'
@@ -1997,12 +1969,6 @@
             $('auth-tab-register').className = !isLogin
                 ? 'py-2 rounded-lg text-xs font-bold transition cursor-pointer bg-white text-navy-900 shadow-sm'
                 : 'py-2 rounded-lg text-xs font-bold transition cursor-pointer text-slate-600';
-
-            if (!isLogin) {
-                if ($('reg-plan')) $('reg-plan').value = state.selectedPlanCode || 'pro';
-                if ($('reg-cycle')) $('reg-cycle').value = state.pricingCycle || 'annual';
-                window.updateRegPlanSummary();
-            }
         };
 
         function showAuthFeedback(msg, isError = true) {
@@ -2013,6 +1979,20 @@
                 : 'mx-6 mt-4 p-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
             fb.textContent = msg;
             fb.classList.remove('hidden');
+        }
+
+        function computeAccountStatus(profile) {
+            if (!profile) return 'trial';
+            if (profile.access_granted) return 'active';
+            if (profile.account_status === 'inactive') return 'inactive';
+            return 'trial';
+        }
+
+        function computeInactiveReason(profile) {
+            if (profile.inactive_reason) return profile.inactive_reason;
+            if (profile.payment_overdue) return 'payment_overdue';
+            if (profile.first_batch_used) return 'trial_not_converted';
+            return 'never_tested';
         }
 
         async function loadSupabaseUserProfile(userId, fallbackUser = null) {
@@ -2027,27 +2007,27 @@
             const meta = fallbackUser?.user_metadata || {};
 
             if (data) {
-                const resolvedPlan = data.plan_code || meta.plan_code || 'pro';
-                const resolvedCycle = data.billing_cycle || meta.billing_cycle || 'annual';
+                const resolvedPlan = data.plan_code || 'pro';
+                const resolvedCycle = data.billing_cycle || 'annual';
                 const resolvedWhatsapp = data.whatsapp || meta.whatsapp || '';
+                const status = computeAccountStatus(data);
 
                 state.currentUser = {
                     ...data,
                     plan_code: resolvedPlan,
                     billing_cycle: resolvedCycle,
                     whatsapp: resolvedWhatsapp,
+                    account_status: status,
+                    inactive_reason: status === 'inactive' ? computeInactiveReason(data) : null,
                     clinic_config: { ...DEFAULT_CLINIC_CONFIG, ...(data.clinic_config || {}) },
                     isDemo: false
                 };
 
-                // Sincroniza metadados do cadastro na tabela profiles caso ainda não tenham sido gravados
-                if ((meta.plan_code && data.plan_code !== meta.plan_code && !data.access_granted) || (meta.whatsapp && !data.whatsapp)) {
+                if (meta.whatsapp && !data.whatsapp) {
                     try {
                         await supabaseClient.from('profiles').update({
-                            plan_code: resolvedPlan,
-                            billing_cycle: resolvedCycle,
-                            whatsapp: resolvedWhatsapp,
-                            monthly_price: meta.monthly_price || data.monthly_price
+                            whatsapp: meta.whatsapp,
+                            last_activity_at: new Date().toISOString()
                         }).eq('id', userId);
                     } catch (e) {}
                 }
@@ -2062,9 +2042,7 @@
 
             const email = fallbackUser?.email || '';
             const name = meta.name || email.split('@')[0] || 'Minha Clínica';
-            const planCode = meta.plan_code || state.selectedPlanCode || 'pro';
-            const billingCycle = meta.billing_cycle || state.pricingCycle || 'annual';
-            const plan = PRICING_PLANS.find(p => p.code === planCode) || PRICING_PLANS[1];
+            const plan = PRICING_PLANS[1];
 
             state.currentUser = {
                 id: userId,
@@ -2074,16 +2052,17 @@
                 whatsapp: meta.whatsapp || '',
                 email_verified: true,
                 access_granted: false,
+                account_status: 'trial',
+                inactive_reason: null,
                 first_batch_used: false,
                 last_batch_guias: 0,
-                plan_code: planCode,
-                billing_cycle: billingCycle,
-                monthly_price: billingCycle === 'annual' ? plan.annualTotal : plan.monthlyPrice,
+                last_activity_at: new Date().toISOString(),
+                plan_code: plan.code,
+                billing_cycle: 'annual',
+                monthly_price: plan.annualTotal,
                 clinic_config: { ...DEFAULT_CLINIC_CONFIG, razaoSocial: name, cnpj: meta.cnpj || '' },
                 isDemo: false
             };
-            state.selectedPlanCode = planCode;
-            state.pricingCycle = billingCycle;
         }
 
         window.handleLoginSubmit = async function(e) {
@@ -2121,6 +2100,7 @@
             }
         };
 
+        // Cadastro sem escolha de plano na inscrição: foco em testar o 1º lote grátis
         window.handleRegisterSubmit = async function(e) {
             e.preventDefault();
             if (!supabaseClient) {
@@ -2130,8 +2110,6 @@
             const name = $('reg-name').value.trim();
             const cnpj = $('reg-cnpj').value.trim();
             const whatsapp = $('reg-whatsapp').value.trim();
-            const planCode = $('reg-plan')?.value || 'pro';
-            const billingCycle = $('reg-cycle')?.value || 'annual';
             const email = $('reg-email').value.trim();
             const password = $('reg-password').value;
 
@@ -2146,9 +2124,6 @@
                 return;
             }
 
-            const chosenPlan = PRICING_PLANS.find(p => p.code === planCode) || PRICING_PLANS[1];
-            const chargeValue = billingCycle === 'annual' ? chosenPlan.annualTotal : chosenPlan.monthlyPrice;
-
             const btn = $('btn-submit-register');
             btn.disabled = true;
             btn.textContent = 'Criando conta...';
@@ -2158,14 +2133,7 @@
                     email,
                     password,
                     options: {
-                        data: {
-                            name,
-                            cnpj,
-                            whatsapp,
-                            plan_code: planCode,
-                            billing_cycle: billingCycle,
-                            monthly_price: chargeValue
-                        },
+                        data: { name, cnpj, whatsapp },
                         emailRedirectTo: window.location.origin
                     }
                 });
@@ -2177,9 +2145,8 @@
                     try {
                         await supabaseClient.from('profiles').update({
                             whatsapp,
-                            plan_code: planCode,
-                            billing_cycle: billingCycle,
-                            monthly_price: chargeValue,
+                            account_status: 'trial',
+                            last_activity_at: new Date().toISOString(),
                             updated_at: new Date().toISOString()
                         }).eq('id', data.user.id);
                     } catch (e) {}
@@ -2187,13 +2154,10 @@
                     await loadSupabaseUserProfile(data.user.id, data.user);
                     window.closeAuthModal();
                     enterApp();
-                    showToast(`Conta criada no plano ${chosenPlan.name}! Seu 1º faturamento grátis está liberado.`, 'success');
+                    showToast('Conta criada! Seu 1º faturamento completo grátis está liberado.', 'success');
                 } else {
-                    showAuthFeedback(`Conta criada (Plano ${chosenPlan.name})! Enviamos um link de ativação para ${email}. Confirme o e-mail para liberar seu 1º lote grátis.`, false);
+                    showAuthFeedback('Conta criada! Enviamos um link de ativação para ' + email + '. Confirme o e-mail para liberar seu 1º lote grátis.', false);
                     $('form-register').reset();
-                    if ($('reg-plan')) $('reg-plan').value = planCode;
-                    if ($('reg-cycle')) $('reg-cycle').value = billingCycle;
-                    window.updateRegPlanSummary();
                 }
             } catch (err) {
                 showAuthFeedback('Erro ao cadastrar: ' + (err.message || err), true);
@@ -2219,7 +2183,7 @@
         };
 
         // ============================================================
-        // 5. MODO DEMONSTRAÇÃO, ENTRADA NO APP E MINHA CLÍNICA
+        // MODO DEMONSTRAÇÃO, ENTRADA NO APP E MINHA CLÍNICA
         // ============================================================
         window.enterDemoMode = function() {
             state.currentUser = {
@@ -2229,11 +2193,12 @@
                 name: 'Adicione os dados de sua clínica aqui',
                 email_verified: true,
                 access_granted: false,
+                account_status: 'trial',
                 first_batch_used: false,
                 last_batch_guias: 0,
                 plan_code: 'pro',
                 billing_cycle: 'annual',
-                monthly_price: 89.90,
+                monthly_price: 916.98,
                 clinic_config: { ...DEFAULT_CLINIC_CONFIG },
                 isDemo: true
             };
@@ -2275,15 +2240,20 @@
                 $('app-status-banner-cta').textContent = 'Ganhar 1º lote grátis';
                 $('app-status-banner-cta').onclick = () => window.openAuthModal('register');
                 banner.classList.remove('hidden');
+            } else if (!isAdmin && u.account_status === 'inactive' && u.inactive_reason === 'payment_overdue') {
+                $('app-status-banner-text').textContent = 'Sua conta foi inativada após 5 dias de atraso no boleto/Pix. Regularize na aba Boletos para reativar.';
+                $('app-status-banner-cta').textContent = 'Ver Boletos';
+                $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
+                banner.classList.remove('hidden');
             } else if (!isAdmin && !u.access_granted && !u.first_batch_used) {
                 $('app-status-banner-text').textContent = 'Você tem direito ao 1º Faturamento Completo Grátis (1x por CNPJ/CPF)! Importe sua planilha e baixe seu primeiro lote para validar no portal do convênio.';
                 $('app-status-banner-cta').textContent = 'Ver Planos';
-                $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
+                $('app-status-banner-cta').onclick = () => window.switchAppTab('plans');
                 banner.classList.remove('hidden');
             } else if (!isAdmin && !u.access_granted && u.first_batch_used) {
-                $('app-status-banner-text').textContent = 'Seu 1º faturamento grátis já foi utilizado! Escolha um plano para continuar baixando seus lotes XML TISS.';
+                $('app-status-banner-text').textContent = 'Seu 1º faturamento grátis já foi utilizado! Escolha um plano na aba Planos para continuar baixando seus lotes XML TISS.';
                 $('app-status-banner-cta').textContent = 'Escolher Plano';
-                $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
+                $('app-status-banner-cta').onclick = () => window.switchAppTab('plans');
                 banner.classList.remove('hidden');
             } else {
                 banner.classList.add('hidden');
@@ -2297,7 +2267,7 @@
 
         window.switchAppTab = function(tab) {
             state.activeTab = tab;
-            ['converter', 'clinic', 'billing', 'admin'].forEach(t => {
+            ['converter', 'clinic', 'billing', 'plans', 'admin'].forEach(t => {
                 const panel = $('panel-' + t);
                 if (panel) panel.classList.toggle('hidden', t !== tab);
             });
@@ -2308,6 +2278,7 @@
                 btn.classList.toggle('text-blue-100', !isActive);
             });
             if (tab === 'billing') window.loadInvoices();
+            if (tab === 'plans') renderAllPricingSections();
             if (tab === 'admin') window.loadAdminClinics();
             safeIcons();
         };
@@ -2366,6 +2337,7 @@
                         .update({
                             name: updated.razaoSocial || state.currentUser.name,
                             clinic_config: updated,
+                            last_activity_at: new Date().toISOString(),
                             updated_at: new Date().toISOString()
                         })
                         .eq('id', state.currentUser.id);
@@ -2380,7 +2352,7 @@
         };
 
         // ============================================================
-        // 6. UPLOAD, LEITURA CSV/XLSX E MAPEAMENTO
+        // UPLOAD, MAPEAMENTO E GERAÇÃO XML TISS 4.03.00
         // ============================================================
         window.resetConverter = function() {
             state.rawHeaders = [];
@@ -2418,14 +2390,9 @@
 
             reader.onload = function(e) {
                 try {
-                    let workbook;
-                    if (isCsv) {
-                        const text = e.target.result;
-                        workbook = XLSX.read(text, { type: 'string', raw: false });
-                    } else {
-                        const data = new Uint8Array(e.target.result);
-                        workbook = XLSX.read(data, { type: 'array' });
-                    }
+                    const workbook = isCsv
+                        ? XLSX.read(e.target.result, { type: 'string', raw: false })
+                        : XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
                     const sheet = workbook.Sheets[workbook.SheetNames[0]];
                     const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
                     if (!matrix || matrix.length < 2) {
@@ -2511,8 +2478,7 @@
             const entries = Object.entries(counts);
             entries.forEach(([st]) => {
                 const norm = normalizeText(st).toLowerCase();
-                const isBlocked = NON_BILLABLE_STATUS.some(p => norm.includes(p));
-                if (!isBlocked) state.allowedStatuses.add(st);
+                if (!NON_BILLABLE_STATUS.some(p => norm.includes(p))) state.allowedStatuses.add(st);
             });
 
             list.innerHTML = entries.map(([st, count]) => {
@@ -2532,9 +2498,6 @@
             else state.allowedStatuses.delete(st);
         };
 
-        // ============================================================
-        // 7. PROCESSAMENTO E GERAÇÃO OFICIAL XML TISS 4.03.00
-        // ============================================================
         window.processAndGenerateLots = function() {
             const ans = onlyDigits($('param-registro-ans').value);
             if (ans.length !== 6) {
@@ -2574,13 +2537,8 @@
                 if (dedupMode === 'group') {
                     if (!guiasMap.has(numGuia)) {
                         guiasMap.set(numGuia, {
-                            numeroGuia: numGuia,
-                            carteirinha,
-                            paciente,
-                            dataSolicitacao: dataExec,
-                            procedimentos: [procItem],
-                            total: vlrTotal,
-                            errors
+                            numeroGuia: numGuia, carteirinha, paciente, dataSolicitacao: dataExec,
+                            procedimentos: [procItem], total: vlrTotal, errors
                         });
                     } else {
                         const existing = guiasMap.get(numGuia);
@@ -2593,24 +2551,14 @@
                 } else if (dedupMode === 'unique') {
                     if (!guiasMap.has(numGuia)) {
                         guiasMap.set(numGuia, {
-                            numeroGuia: numGuia,
-                            carteirinha,
-                            paciente,
-                            dataSolicitacao: dataExec,
-                            procedimentos: [procItem],
-                            total: vlrTotal,
-                            errors
+                            numeroGuia: numGuia, carteirinha, paciente, dataSolicitacao: dataExec,
+                            procedimentos: [procItem], total: vlrTotal, errors
                         });
                     }
                 } else {
                     guiasMap.set(`${numGuia}_${seqCounter++}`, {
-                        numeroGuia: numGuia,
-                        carteirinha,
-                        paciente,
-                        dataSolicitacao: dataExec,
-                        procedimentos: [procItem],
-                        total: vlrTotal,
-                        errors
+                        numeroGuia: numGuia, carteirinha, paciente, dataSolicitacao: dataExec,
+                        procedimentos: [procItem], total: vlrTotal, errors
                     });
                 }
             });
@@ -2647,10 +2595,6 @@
             $('kpi-valor').textContent = formatBRL(grandTotal);
             $('kpi-lotes').textContent = state.generatedLots.length;
             $('kpi-erros').textContent = totalErrors;
-
-            if ($('xml-preview-code') && state.generatedLots[0]) {
-                $('xml-preview-code').textContent = state.generatedLots[0].xml.slice(0, 4000);
-            }
 
             renderLotsSection();
             window.renderGuiasTable(1);
@@ -2777,7 +2721,7 @@
         }
 
         // ============================================================
-        // 8. CONTROLE DE DOWNLOADS ("FEITO") E TRAVA 1º LOTE GRÁTIS
+        // CONTROLE DE DOWNLOADS ("FEITO") E 1º LOTE GRÁTIS
         // ============================================================
         async function verifyDownloadPermission() {
             const u = state.currentUser;
@@ -2786,6 +2730,12 @@
             if (u.isDemo) {
                 $('demo-block-modal').classList.remove('hidden');
                 safeIcons();
+                return { allowed: false };
+            }
+
+            if (u.account_status === 'inactive') {
+                showToast('Sua conta está inativa. Acesse Boletos ou Planos para regularizar.', 'warning');
+                window.switchAppTab('billing');
                 return { allowed: false };
             }
 
@@ -2819,7 +2769,9 @@
 
                     if (existingTrial) {
                         u.first_batch_used = true;
-                        redirectToPlansWithVolume('Este CNPJ/CPF já utilizou o 1º faturamento grátis. Escolha seu plano ideal abaixo!');
+                        u.account_status = 'inactive';
+                        u.inactive_reason = 'trial_not_converted';
+                        redirectToPlansWithVolume('Este CNPJ/CPF já utilizou o 1º faturamento grátis. Escolha seu plano ideal!');
                         return { allowed: false };
                     }
                 } catch (e) {}
@@ -2835,7 +2787,7 @@
                 if (state.currentUser) state.currentUser.last_batch_guias = lastVol;
             }
             showToast(msg, 'warning');
-            window.switchAppTab('billing');
+            window.switchAppTab('plans');
         }
 
         async function consumeFirstFreeBatch(cnpjDigits) {
@@ -2843,9 +2795,11 @@
             if (!u || state.currentBatchAuthorizedFree) return;
 
             const guiasCount = state.processedGuias.length || 1;
+            const nowIso = new Date().toISOString();
             state.currentBatchAuthorizedFree = true;
             u.first_batch_used = true;
             u.last_batch_guias = guiasCount;
+            u.last_activity_at = nowIso;
             state.pricingVolume = guiasCount;
 
             if (supabaseClient) {
@@ -2860,15 +2814,14 @@
                     await supabaseClient.from('profiles').update({
                         first_batch_used: true,
                         last_batch_guias: guiasCount,
-                        updated_at: new Date().toISOString()
+                        last_activity_at: nowIso,
+                        updated_at: nowIso
                     }).eq('id', u.id);
                 } catch (e) {}
             }
         }
 
-        window.closeDemoBlockModal = function() {
-            $('demo-block-modal').classList.add('hidden');
-        };
+        window.closeDemoBlockModal = function() { $('demo-block-modal').classList.add('hidden'); };
 
         function triggerBlobDownload(content, fileName, mime = 'application/xml;charset=ISO-8859-1') {
             const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
@@ -2911,12 +2864,6 @@
             triggerBlobDownload(blob, `tissclick_lotes_${Date.now()}.zip`, 'application/zip');
             renderLotsSection();
             showToast('Pacote ZIP baixado! Todos os lotes marcados como Feito.', 'success');
-        };
-
-        window.copyXmlPreview = async function() {
-            const perm = await verifyDownloadPermission();
-            if (!perm.allowed) return;
-            window.copyTextSafe($('xml-preview-code').textContent);
         };
 
         function renderLotsSection() {
@@ -3007,31 +2954,39 @@
         };
 
         // ============================================================
-        // 9. PLANOS E BOLETOS / ASAAS
+        // ABA BOLETOS (PLANO ATIVO, VALOR ANUAL/MENSAL E FATURAS)
         // ============================================================
         function updateBillingHeaderSummary() {
             const u = state.currentUser;
             if (!u) return;
+            const cycle = u.billing_cycle || state.pricingCycle || 'annual';
+            const isAnnual = cycle === 'annual';
             const plan = PRICING_PLANS.find(p => p.code === (u.plan_code || state.selectedPlanCode)) || PRICING_PLANS[1];
-            const isAnnual = (u.billing_cycle || state.pricingCycle) === 'annual';
-            const displayPrice = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
+            const chargeAmount = getPlanChargeAmount(plan, cycle);
 
             if ($('billing-plan-name')) $('billing-plan-name').textContent = `TissClick ${plan.name}`;
-            if ($('billing-price-label')) $('billing-price-label').textContent = `${formatBRL(displayPrice)}/mês`;
+            if ($('billing-charge-amount-label')) $('billing-charge-amount-label').textContent = formatBRL(chargeAmount);
             if ($('billing-cycle-note')) {
                 $('billing-cycle-note').textContent = isAnnual
-                    ? `${plan.limitLabel} • Plano Anual (${formatBRL(plan.annualTotal)}/ano)`
-                    : `${plan.limitLabel} • Cobrança Mensal`;
+                    ? `Boleto Anual (15% OFF • ${formatBRL(plan.annualMonthlyEquiv)}/mês) • ${plan.limitLabel}`
+                    : `Boleto Mensal (Sem fidelidade) • ${plan.limitLabel}`;
             }
 
-            $('billing-status-label').textContent = (u.role === 'admin' || u.access_granted)
-                ? 'Assinatura Ativa'
-                : (!u.first_batch_used && !u.isDemo)
-                    ? '1º Lote Grátis Disponível'
-                    : 'Aguardando Assinatura';
-            $('billing-status-label').className = (u.role === 'admin' || u.access_granted)
-                ? 'text-xl font-extrabold text-emerald-600 mt-2'
-                : 'text-xl font-extrabold text-amber-600 mt-2';
+            if ($('billing-status-label')) {
+                if (u.role === 'admin' || u.access_granted) {
+                    $('billing-status-label').textContent = 'Assinatura Ativa';
+                    $('billing-status-label').className = 'text-xl font-extrabold text-emerald-600 mt-2';
+                } else if (u.account_status === 'inactive' && u.inactive_reason === 'payment_overdue') {
+                    $('billing-status-label').textContent = 'Inativo por Atraso (+5d)';
+                    $('billing-status-label').className = 'text-xl font-extrabold text-red-600 mt-2';
+                } else if (!u.first_batch_used && !u.isDemo) {
+                    $('billing-status-label').textContent = '1º Lote Grátis Disponível';
+                    $('billing-status-label').className = 'text-xl font-extrabold text-amber-600 mt-2';
+                } else {
+                    $('billing-status-label').textContent = 'Aguardando Assinatura';
+                    $('billing-status-label').className = 'text-xl font-extrabold text-amber-600 mt-2';
+                }
+            }
         }
 
         window.loadInvoices = async function() {
@@ -3042,7 +2997,6 @@
                 state.pricingVolume = Number(u.last_batch_guias);
             }
             updateBillingHeaderSummary();
-            renderAllPricingSections();
 
             if (u.isDemo || !supabaseClient) {
                 $('invoices-table-body').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Crie sua conta para gerar boletos e ativar sua assinatura.</td></tr>';
@@ -3081,12 +3035,26 @@
             }
         };
 
+        // Gera cobrança respeitando estritamente o ciclo (anual = valor anual, mensal = valor mensal)
         window.generateAsaasCharge = async function(planCode = null, billingCycle = null, customValue = null) {
             const u = state.currentUser;
             if (!u || u.isDemo) {
                 window.openAuthModal('register');
                 return;
             }
+
+            const cnpjDigits = onlyDigits(u.clinic_config?.cnpj);
+            if (cnpjDigits.length !== 11 && cnpjDigits.length !== 14) {
+                showToast('Preencha um CNPJ ou CPF válido na aba Minha Clínica antes de gerar o boleto.', 'warning');
+                window.switchAppTab('clinic');
+                return;
+            }
+
+            const resolvedPlanCode = planCode || u.plan_code || state.selectedPlanCode || 'pro';
+            const resolvedCycle = billingCycle || u.billing_cycle || state.pricingCycle || 'annual';
+            const planObj = PRICING_PLANS.find(p => p.code === resolvedPlanCode) || PRICING_PLANS[1];
+            const resolvedValue = customValue ?? getPlanChargeAmount(planObj, resolvedCycle);
+
             const btn = $('btn-generate-boleto');
             if (btn) {
                 btn.disabled = true;
@@ -3096,17 +3064,17 @@
             try {
                 const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
                     body: {
-                        plan_code: planCode || u.plan_code || state.selectedPlanCode,
-                        billing_cycle: billingCycle || u.billing_cycle || state.pricingCycle,
-                        value: customValue || undefined
+                        plan_code: resolvedPlanCode,
+                        billing_cycle: resolvedCycle,
+                        value: resolvedValue
                     }
                 });
                 if (error) throw new Error(error.message || 'Erro ao chamar função de cobrança');
                 if (data?.error) throw new Error(data.error);
-                showToast('Boleto / Pix gerado com sucesso!', 'success');
+                showToast(`Boleto (${resolvedCycle === 'annual' ? 'Anual' : 'Mensal'}) de ${formatBRL(resolvedValue)} gerado!`, 'success');
                 await window.loadInvoices();
             } catch (err) {
-                showToast(err.message || 'Preencha um CNPJ válido na aba Minha Clínica antes de gerar.', 'error');
+                showToast(err.message || 'Não foi possível gerar o boleto agora.', 'error');
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -3153,13 +3121,74 @@
             safeIcons();
         };
 
-        window.closeBoletoModal = function() {
-            $('boleto-modal').classList.add('hidden');
-        };
+        window.closeBoletoModal = function() { $('boleto-modal').classList.add('hidden'); };
 
         // ============================================================
-        // 10. PAINEL DO ADMINISTRADOR
+        // PAINEL ADMINISTRADOR (ATIVOS, INATIVOS, MOTIVOS, 5D & 30D)
         // ============================================================
+        function buildRecoveryWhatsappUrl(clinic) {
+            const digits = onlyDigits(clinic.whatsapp);
+            const phone = digits.length <= 11 ? '55' + digits : digits;
+            const reasonLabel = INACTIVE_REASON_LABELS[clinic.inactive_reason] || 'inatividade na plataforma';
+            const msg = `Olá ${clinic.name || 'Clínica'}, tudo bem? Aqui é do TissClick. Vi que sua conta está marcada como inativa (${reasonLabel}). Posso te ajudar a retomar seu faturamento TISS?`;
+            return phone.length >= 12 ? `https://wa.me/${phone}?text=${encodeURIComponent(msg)}` : '';
+        }
+
+        window.runAdminLifecycleSweep = async function(notifyToast = false) {
+            if (!supabaseClient || state.currentUser?.role !== 'admin') return;
+            try {
+                const { data: openInvoices } = await supabaseClient
+                    .from('invoices')
+                    .select('user_id, due_date, status')
+                    .neq('status', 'Pago');
+
+                const overdueUserIds = new Set();
+                (openInvoices || []).forEach(inv => {
+                    if (daysSince(inv.due_date) >= OVERDUE_GRACE_DAYS) {
+                        overdueUserIds.add(inv.user_id);
+                    }
+                });
+
+                let autoInactivated = 0;
+                const stale30Plus = [];
+                const nowIso = new Date().toISOString();
+
+                for (const c of state.adminClinics) {
+                    const isOverdue = overdueUserIds.has(c.id);
+                    if (isOverdue && c.access_granted) {
+                        c.access_granted = false;
+                        c.account_status = 'inactive';
+                        c.inactive_reason = 'payment_overdue';
+                        c.inactive_since = c.inactive_since || nowIso;
+                        autoInactivated++;
+                        await supabaseClient.from('profiles').update({
+                            access_granted: false,
+                            account_status: 'inactive',
+                            inactive_reason: 'payment_overdue',
+                            inactive_since: c.inactive_since,
+                            updated_at: nowIso
+                        }).eq('id', c.id);
+                    }
+
+                    const status = computeAccountStatus(c);
+                    const refDate = c.inactive_since || c.last_activity_at || c.created_at;
+                    if (status === 'inactive' && daysSince(refDate) >= INACTIVE_RECOVERY_DAYS) {
+                        stale30Plus.push(c);
+                    }
+                }
+
+                window.renderAdminClinicsTable();
+                if (notifyToast) {
+                    showToast(
+                        `Varredura concluída: ${autoInactivated} conta(s) inativada(s) por +5 dias de atraso • ${stale30Plus.length} inativa(s) há 30+ dias para recuperação.`,
+                        'info'
+                    );
+                }
+            } catch (err) {
+                console.error('Erro na varredura de ciclo de vida:', err);
+            }
+        };
+
         window.loadAdminClinics = async function() {
             if (!supabaseClient || state.currentUser?.role !== 'admin') return;
             try {
@@ -3169,30 +3198,89 @@
                     .order('created_at', { ascending: false });
                 if (error) throw error;
 
-                const clinics = (data || []).filter(p => p.role !== 'admin');
-                state.adminClinics = clinics;
+                state.adminClinics = (data || [])
+                    .filter(p => p.role !== 'admin')
+                    .map(c => {
+                        const status = computeAccountStatus(c);
+                        return {
+                            ...c,
+                            account_status: status,
+                            inactive_reason: status === 'inactive' ? computeInactiveReason(c) : null
+                        };
+                    });
 
-                const activeCount = clinics.filter(c => c.access_granted).length;
-                const mrr = clinics.filter(c => c.access_granted).reduce((s, c) => {
-                    const p = PRICING_PLANS.find(x => x.code === c.plan_code);
-                    if (p) return s + (c.billing_cycle === 'annual' ? p.annualMonthlyEquiv : p.monthlyPrice);
-                    return s + Number(c.monthly_price || 0);
-                }, 0);
+                await window.runAdminLifecycleSweep(false);
+                window.renderAdminClinicsTable();
+            } catch (err) {
+                showToast('Erro ao carregar clínicas: ' + (err.message || err), 'error');
+            }
+        };
 
-                $('admin-kpi-total').textContent = clinics.length;
-                $('admin-kpi-active').textContent = activeCount;
-                $('admin-kpi-pending').textContent = clinics.length - activeCount;
-                $('admin-kpi-mrr').textContent = formatBRL(mrr);
+        window.renderAdminClinicsTable = function() {
+            const clinics = state.adminClinics || [];
+            const activeClinics = clinics.filter(c => computeAccountStatus(c) === 'active');
+            const trialClinics = clinics.filter(c => computeAccountStatus(c) === 'trial');
+            const inactiveClinics = clinics.filter(c => computeAccountStatus(c) === 'inactive');
 
-                $('admin-clinics-body').innerHTML = clinics.length
-                    ? clinics.map(c => {
-                        const planObj = PRICING_PLANS.find(p => p.code === c.plan_code);
-                        const planLabel = planObj ? planObj.name : 'Pro';
-                        const cycleLabel = c.billing_cycle === 'monthly' ? 'Mensal' : 'Anual';
-                        const displayPrice = planObj
-                            ? (c.billing_cycle === 'monthly' ? planObj.monthlyPrice : planObj.annualMonthlyEquiv)
-                            : Number(c.monthly_price || 89.90);
-                        return `
+            const mrr = activeClinics.reduce((s, c) => {
+                const p = PRICING_PLANS.find(x => x.code === c.plan_code);
+                if (p) return s + (c.billing_cycle === 'monthly' ? p.monthlyPrice : p.annualMonthlyEquiv);
+                return s + Number(c.monthly_price || 0);
+            }, 0);
+
+            if ($('admin-kpi-total')) $('admin-kpi-total').textContent = clinics.length;
+            if ($('admin-kpi-active')) $('admin-kpi-active').textContent = activeClinics.length;
+            if ($('admin-kpi-trial')) $('admin-kpi-trial').textContent = trialClinics.length;
+            if ($('admin-kpi-inactive')) $('admin-kpi-inactive').textContent = inactiveClinics.length;
+            if ($('admin-kpi-mrr')) $('admin-kpi-mrr').textContent = formatBRL(mrr);
+
+            const reasonCounts = {};
+            let stale30Count = 0;
+            inactiveClinics.forEach(c => {
+                const r = computeInactiveReason(c);
+                reasonCounts[r] = (reasonCounts[r] || 0) + 1;
+                const refDate = c.inactive_since || c.last_activity_at || c.created_at;
+                if (daysSince(refDate) >= INACTIVE_RECOVERY_DAYS) stale30Count++;
+            });
+
+            if ($('admin-inactive-breakdown')) {
+                const pills = Object.entries(reasonCounts).map(([key, count]) =>
+                    `<span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-semibold">${escapeHtml(INACTIVE_REASON_LABELS[key] || key)}: <strong>${count}</strong></span>`
+                );
+                pills.push(`<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-bold">30+ dias inativos (recuperação): ${stale30Count}</span>`);
+                $('admin-inactive-breakdown').innerHTML = pills.join('');
+            }
+
+            const statusFilter = $('admin-filter-status')?.value || 'all';
+            const reasonFilter = $('admin-filter-reason')?.value || 'all';
+
+            const filtered = clinics.filter(c => {
+                const st = computeAccountStatus(c);
+                const rs = computeInactiveReason(c);
+                if (statusFilter !== 'all' && st !== statusFilter) return false;
+                if (reasonFilter !== 'all' && (st !== 'inactive' || rs !== reasonFilter)) return false;
+                return true;
+            });
+
+            $('admin-clinics-body').innerHTML = filtered.length
+                ? filtered.map(c => {
+                    const st = computeAccountStatus(c);
+                    const rs = computeInactiveReason(c);
+                    const planObj = PRICING_PLANS.find(p => p.code === c.plan_code);
+                    const planLabel = planObj ? planObj.name : 'Pro';
+                    const cycleLabel = c.billing_cycle === 'monthly' ? 'Mensal' : 'Anual';
+                    const chargeVal = getPlanChargeAmount(planObj, c.billing_cycle);
+                    const refDate = c.inactive_since || c.last_activity_at || c.created_at;
+                    const refDays = daysSince(refDate);
+                    const waUrl = buildRecoveryWhatsappUrl(c);
+
+                    const statusBadge = st === 'active'
+                        ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Ativo (Pago)</span>'
+                        : st === 'trial'
+                            ? '<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-800">Teste Grátis</span>'
+                            : `<span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-800">Inativo</span><p class="text-[10px] text-amber-800 font-semibold mt-0.5">${escapeHtml(INACTIVE_REASON_LABELS[rs] || rs)}</p>`;
+
+                    return `
                         <tr class="hover:bg-slate-50">
                             <td class="px-4 py-3">
                                 <p class="font-bold text-navy-900">${escapeHtml(c.name)}</p>
@@ -3201,45 +3289,63 @@
                             <td class="px-4 py-3 font-mono">${escapeHtml(c.clinic_config?.cnpj || '-')}</td>
                             <td class="px-4 py-3">
                                 <p class="font-bold text-navy-900">${escapeHtml(planLabel)} <span class="text-[10px] font-semibold text-slate-500">(${cycleLabel})</span></p>
-                                <p class="font-mono text-[11px] text-slate-600">${formatBRL(displayPrice)}/mês</p>
+                                <p class="font-mono text-[11px] text-slate-600">${formatBRL(chargeVal)}/${c.billing_cycle === 'monthly' ? 'mês' : 'ano'}</p>
                             </td>
-                            <td class="px-4 py-3">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.email_verified ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600'}">${c.email_verified ? 'Ativado' : 'Pendente'}</span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.access_granted ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${c.access_granted ? 'Liberado' : 'Bloqueado'}</span>
+                            <td class="px-4 py-3">${statusBadge}</td>
+                            <td class="px-4 py-3 text-[11px] text-slate-600 font-mono">
+                                ${refDays < 999 ? `${refDays}d` : '-'}
+                                ${st === 'inactive' && refDays >= INACTIVE_RECOVERY_DAYS ? '<span class="block text-[10px] font-sans font-bold text-amber-700">Acionar recuperação (30d+)</span>' : ''}
                             </td>
                             <td class="px-4 py-3 text-right">
-                                <button type="button" onclick="window.toggleClinicAccess('${c.id}', ${!c.access_granted})"
-                                    class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${c.access_granted ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
-                                    ${c.access_granted ? 'Bloquear' : 'Liberar Acesso'}
-                                </button>
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    ${waUrl ? `<a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-bold">WhatsApp</a>` : ''}
+                                    <button type="button" onclick="window.toggleClinicAccess('${c.id}', ${!c.access_granted})"
+                                        class="px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${c.access_granted ? 'bg-red-50 text-red-700 hover:bg-red-100' : 'bg-emerald-600 text-white hover:bg-emerald-700'}">
+                                        ${c.access_granted ? 'Inativar' : 'Ativar'}
+                                    </button>
+                                </div>
                             </td>
                         </tr>
                     `;
-                    }).join('')
-                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nenhuma clínica cadastrada ainda.</td></tr>';
-            } catch (err) {
-                showToast('Erro ao carregar clínicas: ' + (err.message || err), 'error');
-            }
+                }).join('')
+                : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nenhuma clínica encontrada para o filtro selecionado.</td></tr>';
+            safeIcons();
         };
 
+        // Ativa ou inativa manualmente conforme status de pagamento
         window.toggleClinicAccess = async function(profileId, newStatus) {
+            const nowIso = new Date().toISOString();
+            const payload = newStatus
+                ? {
+                    access_granted: true,
+                    account_status: 'active',
+                    inactive_reason: null,
+                    inactive_since: null,
+                    updated_at: nowIso
+                }
+                : {
+                    access_granted: false,
+                    account_status: 'inactive',
+                    inactive_reason: 'blocked_by_admin',
+                    inactive_since: nowIso,
+                    updated_at: nowIso
+                };
+
             try {
                 const { error } = await supabaseClient
                     .from('profiles')
-                    .update({ access_granted: newStatus, updated_at: new Date().toISOString() })
+                    .update(payload)
                     .eq('id', profileId);
                 if (error) throw error;
-                showToast(newStatus ? 'Acesso da clínica liberado!' : 'Acesso da clínica bloqueado.', 'success');
+                showToast(newStatus ? 'Clínica ativada com sucesso!' : 'Clínica inativada com sucesso.', 'success');
                 window.loadAdminClinics();
             } catch (err) {
-                showToast('Erro ao atualizar acesso: ' + (err.message || err), 'error');
+                showToast('Erro ao atualizar status da clínica: ' + (err.message || err), 'error');
             }
         };
 
         // ============================================================
-        // 11. INICIALIZAÇÃO SEGURA
+        // INICIALIZAÇÃO SEGURA
         // ============================================================
         async function bootstrapApp() {
             renderAllPricingSections();
