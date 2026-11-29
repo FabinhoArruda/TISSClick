@@ -526,7 +526,7 @@
                     </div>
                 </div>
 
-                <!-- Abas Logadas: Conversor XML, Minha Clínica, Boletos, Planos (Upgrade), Admin -->
+                <!-- Abas Logadas: Conversor XML, Minha Clínica, Boletos (só com plano), Planos (clientes), Admin (admin) -->
                 <nav id="app-nav-tabs" class="hidden md:flex items-center gap-1.5 bg-navy-950/60 p-1 rounded-xl border border-blue-400/15">
                     <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')"
                         class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
@@ -536,8 +536,8 @@
                         class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
                         <i data-lucide="building-2" class="w-4 h-4"></i><span>Minha Clínica</span>
                     </button>
-                    <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')"
-                        class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
+                    <button id="tab-btn-billing" type="button" data-tab="billing" onclick="window.switchAppTab('billing')"
+                        class="hidden app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
                         <i data-lucide="receipt" class="w-4 h-4"></i><span>Boletos</span>
                     </button>
                     <button id="tab-btn-plans" type="button" data-tab="plans" onclick="window.switchAppTab('plans')"
@@ -573,7 +573,7 @@
             <div class="flex md:hidden items-center gap-1 px-4 pb-2.5 overflow-x-auto">
                 <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Conversor XML</button>
                 <button type="button" data-tab="clinic" onclick="window.switchAppTab('clinic')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Minha Clínica</button>
-                <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Boletos</button>
+                <button id="tab-btn-billing-mobile" type="button" data-tab="billing" onclick="window.switchAppTab('billing')" class="hidden app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Boletos</button>
                 <button id="tab-btn-plans-mobile" type="button" data-tab="plans" onclick="window.switchAppTab('plans')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Planos</button>
                 <button id="tab-btn-admin-mobile" type="button" data-tab="admin" onclick="window.switchAppTab('admin')" class="hidden app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-gold-300 whitespace-nowrap">Painel Admin</button>
             </div>
@@ -884,16 +884,16 @@
             </section>
 
             <!-- ==================================================== -->
-            <!-- ABA 3: BOLETOS (APENAS BOLETOS, PLANO ATIVO E UPGRADE) -->
+            <!-- ABA 3: BOLETOS (APENAS PARA QUEM JÁ FECHOU PLANO)    -->
             <!-- ==================================================== -->
             <section id="panel-billing" class="hidden space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     <div class="bg-navy-900 text-white rounded-2xl p-6 shadow-md border border-gold-500/30 flex flex-col justify-between">
                         <div>
-                            <p class="text-xs uppercase tracking-wider text-gold-300 font-bold">Plano Ativo da Clínica</p>
-                            <h3 id="billing-plan-name" class="text-xl font-extrabold mt-1">TissClick Pro</h3>
-                            <p id="billing-charge-amount-label" class="text-2xl font-mono font-bold text-gold-400 mt-3">R$ 916,98</p>
-                            <p id="billing-cycle-note" class="text-[11px] text-blue-200/80 mt-1">Valor do ciclo Anual • Até 500 guias/mês</p>
+                            <p class="text-xs uppercase tracking-wider text-gold-300 font-bold">Plano Contratado</p>
+                            <h3 id="billing-plan-name" class="text-xl font-extrabold mt-1">TissClick</h3>
+                            <p id="billing-charge-amount-label" class="text-2xl font-mono font-bold text-gold-400 mt-3">R$ 0,00</p>
+                            <p id="billing-cycle-note" class="text-[11px] text-blue-200/80 mt-1">-</p>
                         </div>
                         <div class="pt-4 mt-4 border-t border-white/10 flex items-center justify-between gap-2">
                             <span class="text-[11px] text-blue-200/75">Precisa de mais guias?</span>
@@ -907,7 +907,7 @@
 
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
                         <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Status da Assinatura</p>
-                        <p id="billing-status-label" class="text-xl font-extrabold text-amber-600 mt-2">1º Lote Grátis Disponível</p>
+                        <p id="billing-status-label" class="text-xl font-extrabold text-amber-600 mt-2">Aguardando Pagamento</p>
                         <p id="billing-status-sub" class="text-xs text-slate-500 mt-1">Contas com boleto/Pix atrasado há 5 dias são inativadas automaticamente.</p>
                     </div>
 
@@ -1357,7 +1357,7 @@
             adminClinics: [],
             pricingCycle: 'annual',
             pricingVolume: 340,
-            selectedPlanCode: 'null',
+            selectedPlanCode: null,
             openFaqIndex: 0,
             currentBatchAuthorizedFree: false
         };
@@ -1441,8 +1441,13 @@
         }
 
         function getPlanChargeAmount(plan, cycle) {
-            const p = plan || PRICING_PLANS[1];
-            return cycle === 'monthly' ? Number(p.monthlyPrice) : Number(p.annualTotal);
+            if (!plan) return 0;
+            return cycle === 'monthly' ? Number(plan.monthlyPrice) : Number(plan.annualTotal);
+        }
+
+        function hasChosenPlan(user) {
+            if (!user || user.isDemo || user.role === 'admin') return false;
+            return Boolean(user.plan_code);
         }
 
         function showToast(msg, type = 'info') {
@@ -1548,7 +1553,7 @@
         }
 
         // ============================================================
-        // PLANOS, CICLO MENSAL / ANUAL E UPGRADE
+        // PLANOS, CICLO MENSAL / ANUAL E VISIBILIDADE DAS ABAS
         // ============================================================
         const SLIDER_STOPS = [50, 120, 500, 2000, 5000, 10500];
 
@@ -1580,6 +1585,24 @@
             const v = Number(volume) || 0;
             if (v > 10000) return { code: 'custom', name: 'Sob Consulta (10.000+)', maxGuias: v, monthlyPrice: null, annualMonthlyEquiv: null, annualTotal: null };
             return PRICING_PLANS.find(p => v <= p.maxGuias) || PRICING_PLANS[PRICING_PLANS.length - 1];
+        }
+
+        function updateAppTabVisibility() {
+            const u = state.currentUser;
+            if (!u) return;
+
+            const isAdmin = u.role === 'admin';
+            const showBilling = !isAdmin && hasChosenPlan(u);
+            const showPlans = !isAdmin;
+
+            $('tab-btn-admin')?.classList.toggle('hidden', !isAdmin);
+            $('tab-btn-admin-mobile')?.classList.toggle('hidden', !isAdmin);
+
+            $('tab-btn-billing')?.classList.toggle('hidden', !showBilling);
+            $('tab-btn-billing-mobile')?.classList.toggle('hidden', !showBilling);
+
+            $('tab-btn-plans')?.classList.toggle('hidden', !showPlans);
+            $('tab-btn-plans-mobile')?.classList.toggle('hidden', !showPlans);
         }
 
         function syncPricingVolumeUI(sourceEl = null) {
@@ -1644,10 +1667,6 @@
 
         window.setPricingCycle = function(cycle) {
             state.pricingCycle = cycle === 'monthly' ? 'monthly' : 'annual';
-            if (state.currentUser && !state.currentUser.isDemo) {
-                state.currentUser.billing_cycle = state.pricingCycle;
-                updateBillingHeaderSummary();
-            }
             renderAllPricingSections();
         };
 
@@ -1667,7 +1686,7 @@
             renderAllPricingSections();
         };
 
-        // Se optar pelo plano anual, gera boleto do valor anual; se selecionar mensal, gera do mês
+        // Somente ao clicar em um plano aqui é que o plano é gravado e a aba Boletos é liberada
         window.selectPlanForCheckout = async function(planCode) {
             const plan = PRICING_PLANS.find(p => p.code === planCode);
             if (!plan) return;
@@ -1677,8 +1696,20 @@
             const chargeValue = getPlanChargeAmount(plan, state.pricingCycle);
 
             if (!state.currentUser || state.currentUser.isDemo) {
-                showToast(`Plano ${plan.name} (${isAnnual ? 'Anual: ' + formatBRL(chargeValue) : 'Mensal: ' + formatBRL(chargeValue)}) selecionado! Crie sua conta para testar grátis ou assinar.`, 'info');
+                showToast(`Plano ${plan.name} (${isAnnual ? 'Anual: ' + formatBRL(chargeValue) : 'Mensal: ' + formatBRL(chargeValue)}) selecionado! Crie sua conta grátis para testar primeiro.`, 'info');
                 window.openAuthModal('register');
+                return;
+            }
+
+            if (state.currentUser.role === 'admin') {
+                showToast('Conta de administrador não precisa assinar planos.', 'info');
+                return;
+            }
+
+            const cnpjDigits = onlyDigits(state.currentUser.clinic_config?.cnpj);
+            if (cnpjDigits.length !== 11 && cnpjDigits.length !== 14) {
+                showToast('Preencha um CNPJ ou CPF válido na aba Minha Clínica antes de fechar o plano.', 'warning');
+                window.switchAppTab('clinic');
                 return;
             }
 
@@ -1700,9 +1731,10 @@
                 }
             } catch (e) {}
 
+            updateAppTabVisibility();
             updateBillingHeaderSummary();
             window.switchAppTab('billing');
-            showToast(`Plano ${plan.name} (${isAnnual ? 'Anual' : 'Mensal'}) definido! Gerando boleto de ${formatBRL(chargeValue)}...`, 'success');
+            showToast(`Plano ${plan.name} (${isAnnual ? 'Anual' : 'Mensal'}) selecionado! Gerando boleto de ${formatBRL(chargeValue)}...`, 'success');
             await window.generateAsaasCharge(plan.code, state.pricingCycle, chargeValue);
         };
 
@@ -1712,8 +1744,8 @@
             const sliderPos = volumeToSliderPos(vol);
             const sliderPct = (sliderPos / 500) * 100;
             const rec = getRecommendedPlan(vol);
-            const isLoggedInUser = Boolean(state.currentUser && !state.currentUser.isDemo);
-            const currentUserPlan = isLoggedInUser ? (state.currentUser.plan_code || 'pro') : null;
+            const isLoggedInUser = Boolean(state.currentUser && !state.currentUser.isDemo && state.currentUser.role !== 'admin');
+            const currentUserPlan = isLoggedInUser ? (state.currentUser.plan_code || null) : null;
             const lastBatch = isLoggedInUser ? Number(state.currentUser.last_batch_guias || 0) : 0;
 
             const unitCost = rec.code !== 'custom'
@@ -1729,9 +1761,17 @@
                 const displayMonthly = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
                 const chargeAmount = getPlanChargeAmount(plan, state.pricingCycle);
                 const priceParts = displayMonthly.toFixed(2).split('.');
-                const ctaLabel = isCurrent
-                    ? `Plano Atual • Gerar Boleto (${formatBRL(chargeAmount)})`
-                    : (isLoggedInUser ? `Upgrade para ${plan.name} (${isAnnual ? 'Anual' : 'Mensal'})` : `Assinar ${plan.name}`);
+
+                let ctaLabel = `Assinar ${plan.name}`;
+                if (isLoggedInUser) {
+                    if (isCurrent) {
+                        ctaLabel = `Plano Atual • Gerar Boleto (${formatBRL(chargeAmount)})`;
+                    } else if (currentUserPlan) {
+                        ctaLabel = `Upgrade para ${plan.name} (${isAnnual ? 'Anual' : 'Mensal'})`;
+                    } else {
+                        ctaLabel = `Escolher ${plan.name} (${formatBRL(chargeAmount)})`;
+                    }
+                }
 
                 return `
                     <div data-plan-card="${plan.code}" class="relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-200 ${isRec ? 'plan-card-recommended bg-navy-900/95 border-2 border-gold-400' : 'bg-navy-950/75 border border-blue-400/20 hover:border-gold-400/50'}">
@@ -1794,7 +1834,7 @@
                             <span>1º Faturamento Completo 100% Grátis (1x por CNPJ/CPF)</span>
                         </div>
                         <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight">
-                            ${isLoggedInUser ? 'Upgrade e Planos da sua Clínica' : 'Escolha o plano ideal para o seu volume de faturamento'}
+                            ${currentUserPlan ? 'Upgrade e Planos da sua Clínica' : 'Escolha o plano ideal para o seu volume de faturamento'}
                         </h2>
                         <p class="text-sm sm:text-base text-blue-100/85">
                             No <strong>Anual (15% OFF)</strong> o boleto sai no valor anual; no <strong>Mensal</strong> o boleto sai no valor do mês.
@@ -2036,13 +2076,12 @@
                     state.pricingVolume = Number(data.last_batch_guias);
                 }
                 state.selectedPlanCode = resolvedPlan;
-                state.pricingCycle = resolvedCycle;
+                state.pricingCycle = resolvedCycle || 'annual';
                 return;
             }
 
             const email = fallbackUser?.email || '';
             const name = meta.name || email.split('@')[0] || 'Minha Clínica';
-            const plan = PRICING_PLANS[1];
 
             state.currentUser = {
                 id: userId,
@@ -2057,12 +2096,14 @@
                 first_batch_used: false,
                 last_batch_guias: 0,
                 last_activity_at: new Date().toISOString(),
-                plan_code: plan.code,
-                billing_cycle: 'annual',
-                monthly_price: plan.annualTotal,
+                plan_code: null,
+                billing_cycle: null,
+                monthly_price: 0,
                 clinic_config: { ...DEFAULT_CLINIC_CONFIG, razaoSocial: name, cnpj: meta.cnpj || '' },
                 isDemo: false
             };
+            state.selectedPlanCode = null;
+            state.pricingCycle = 'annual';
         }
 
         window.handleLoginSubmit = async function(e) {
@@ -2145,6 +2186,8 @@
                     try {
                         await supabaseClient.from('profiles').update({
                             whatsapp,
+                            plan_code: null,
+                            billing_cycle: null,
                             account_status: 'trial',
                             last_activity_at: new Date().toISOString(),
                             updated_at: new Date().toISOString()
@@ -2196,9 +2239,9 @@
                 account_status: 'trial',
                 first_batch_used: false,
                 last_batch_guias: 0,
-                plan_code: 'pro',
-                billing_cycle: 'annual',
-                monthly_price: 916.98,
+                plan_code: null,
+                billing_cycle: null,
+                monthly_price: 0,
                 clinic_config: { ...DEFAULT_CLINIC_CONFIG },
                 isDemo: true
             };
@@ -2231,8 +2274,7 @@
                 badge.classList.add('hidden');
             }
 
-            $('tab-btn-admin').classList.toggle('hidden', !isAdmin);
-            $('tab-btn-admin-mobile').classList.toggle('hidden', !isAdmin);
+            updateAppTabVisibility();
 
             const banner = $('app-status-banner');
             if (isDemo) {
@@ -2241,9 +2283,9 @@
                 $('app-status-banner-cta').onclick = () => window.openAuthModal('register');
                 banner.classList.remove('hidden');
             } else if (!isAdmin && u.account_status === 'inactive' && u.inactive_reason === 'payment_overdue') {
-                $('app-status-banner-text').textContent = 'Sua conta foi inativada após 5 dias de atraso no boleto/Pix. Regularize na aba Boletos para reativar.';
-                $('app-status-banner-cta').textContent = 'Ver Boletos';
-                $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
+                $('app-status-banner-text').textContent = 'Sua conta foi inativada após 5 dias de atraso no boleto/Pix. Regularize para reativar.';
+                $('app-status-banner-cta').textContent = hasChosenPlan(u) ? 'Ver Boletos' : 'Escolher Plano';
+                $('app-status-banner-cta').onclick = () => window.switchAppTab(hasChosenPlan(u) ? 'billing' : 'plans');
                 banner.classList.remove('hidden');
             } else if (!isAdmin && !u.access_granted && !u.first_batch_used) {
                 $('app-status-banner-text').textContent = 'Você tem direito ao 1º Faturamento Completo Grátis (1x por CNPJ/CPF)! Importe sua planilha e baixe seu primeiro lote para validar no portal do convênio.';
@@ -2266,6 +2308,17 @@
         }
 
         window.switchAppTab = function(tab) {
+            const u = state.currentUser;
+            const isAdmin = u?.role === 'admin';
+
+            // Bloqueia acesso direto à aba Boletos se for Admin ou se o cliente ainda não escolheu plano
+            if (tab === 'billing' && (isAdmin || !hasChosenPlan(u))) {
+                tab = isAdmin ? 'admin' : 'plans';
+            }
+            if (tab === 'plans' && isAdmin) {
+                tab = 'admin';
+            }
+
             state.activeTab = tab;
             ['converter', 'clinic', 'billing', 'plans', 'admin'].forEach(t => {
                 const panel = $('panel-' + t);
@@ -2734,8 +2787,9 @@
             }
 
             if (u.account_status === 'inactive') {
-                showToast('Sua conta está inativa. Acesse Boletos ou Planos para regularizar.', 'warning');
-                window.switchAppTab('billing');
+                const targetTab = hasChosenPlan(u) ? 'billing' : 'plans';
+                showToast('Sua conta está inativa. Regularize seu plano para continuar.', 'warning');
+                window.switchAppTab(targetTab);
                 return { allowed: false };
             }
 
@@ -2954,14 +3008,15 @@
         };
 
         // ============================================================
-        // ABA BOLETOS (PLANO ATIVO, VALOR ANUAL/MENSAL E FATURAS)
+        // ABA BOLETOS (PLANO CONTRATADO, VALOR ANUAL/MENSAL E FATURAS)
         // ============================================================
         function updateBillingHeaderSummary() {
             const u = state.currentUser;
-            if (!u) return;
-            const cycle = u.billing_cycle || state.pricingCycle || 'annual';
+            if (!u || !hasChosenPlan(u)) return;
+
+            const cycle = u.billing_cycle || 'annual';
             const isAnnual = cycle === 'annual';
-            const plan = PRICING_PLANS.find(p => p.code === (u.plan_code || state.selectedPlanCode)) || PRICING_PLANS[1];
+            const plan = PRICING_PLANS.find(p => p.code === u.plan_code) || PRICING_PLANS[1];
             const chargeAmount = getPlanChargeAmount(plan, cycle);
 
             if ($('billing-plan-name')) $('billing-plan-name').textContent = `TissClick ${plan.name}`;
@@ -2973,17 +3028,14 @@
             }
 
             if ($('billing-status-label')) {
-                if (u.role === 'admin' || u.access_granted) {
+                if (u.access_granted) {
                     $('billing-status-label').textContent = 'Assinatura Ativa';
                     $('billing-status-label').className = 'text-xl font-extrabold text-emerald-600 mt-2';
                 } else if (u.account_status === 'inactive' && u.inactive_reason === 'payment_overdue') {
                     $('billing-status-label').textContent = 'Inativo por Atraso (+5d)';
                     $('billing-status-label').className = 'text-xl font-extrabold text-red-600 mt-2';
-                } else if (!u.first_batch_used && !u.isDemo) {
-                    $('billing-status-label').textContent = '1º Lote Grátis Disponível';
-                    $('billing-status-label').className = 'text-xl font-extrabold text-amber-600 mt-2';
                 } else {
-                    $('billing-status-label').textContent = 'Aguardando Assinatura';
+                    $('billing-status-label').textContent = 'Aguardando Pagamento';
                     $('billing-status-label').className = 'text-xl font-extrabold text-amber-600 mt-2';
                 }
             }
@@ -2991,17 +3043,14 @@
 
         window.loadInvoices = async function() {
             const u = state.currentUser;
-            if (!u) return;
+            if (!u || !hasChosenPlan(u)) return;
 
             if (u.last_batch_guias && Number(u.last_batch_guias) > 0) {
                 state.pricingVolume = Number(u.last_batch_guias);
             }
             updateBillingHeaderSummary();
 
-            if (u.isDemo || !supabaseClient) {
-                $('invoices-table-body').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Crie sua conta para gerar boletos e ativar sua assinatura.</td></tr>';
-                return;
-            }
+            if (!supabaseClient) return;
 
             try {
                 const { data, error } = await supabaseClient
@@ -3035,11 +3084,18 @@
             }
         };
 
-        // Gera cobrança respeitando estritamente o ciclo (anual = valor anual, mensal = valor mensal)
         window.generateAsaasCharge = async function(planCode = null, billingCycle = null, customValue = null) {
             const u = state.currentUser;
             if (!u || u.isDemo) {
                 window.openAuthModal('register');
+                return;
+            }
+            if (u.role === 'admin') return;
+
+            const resolvedPlanCode = planCode || u.plan_code;
+            if (!resolvedPlanCode) {
+                showToast('Escolha um plano primeiro na aba Planos.', 'warning');
+                window.switchAppTab('plans');
                 return;
             }
 
@@ -3050,8 +3106,7 @@
                 return;
             }
 
-            const resolvedPlanCode = planCode || u.plan_code || state.selectedPlanCode || 'pro';
-            const resolvedCycle = billingCycle || u.billing_cycle || state.pricingCycle || 'annual';
+            const resolvedCycle = billingCycle || u.billing_cycle || 'annual';
             const planObj = PRICING_PLANS.find(p => p.code === resolvedPlanCode) || PRICING_PLANS[1];
             const resolvedValue = customValue ?? getPlanChargeAmount(planObj, resolvedCycle);
 
@@ -3069,12 +3124,12 @@
                         value: resolvedValue
                     }
                 });
-                if (error) throw new Error(error.message || 'Erro ao chamar função de cobrança');
+                if (error) throw new Error(data?.error || data?.message || error.message || 'Erro ao chamar função de cobrança');
                 if (data?.error) throw new Error(data.error);
                 showToast(`Boleto (${resolvedCycle === 'annual' ? 'Anual' : 'Mensal'}) de ${formatBRL(resolvedValue)} gerado!`, 'success');
                 await window.loadInvoices();
             } catch (err) {
-                showToast(err.message || 'Não foi possível gerar o boleto agora.', 'error');
+                showToast(err.message || 'Não foi possível gerar o boleto agora. Verifique se o CNPJ/CPF é válido.', 'error');
             } finally {
                 if (btn) {
                     btn.disabled = false;
@@ -3266,10 +3321,11 @@
                 ? filtered.map(c => {
                     const st = computeAccountStatus(c);
                     const rs = computeInactiveReason(c);
-                    const planObj = PRICING_PLANS.find(p => p.code === c.plan_code);
-                    const planLabel = planObj ? planObj.name : 'Pro';
-                    const cycleLabel = c.billing_cycle === 'monthly' ? 'Mensal' : 'Anual';
-                    const chargeVal = getPlanChargeAmount(planObj, c.billing_cycle);
+                    const planObj = c.plan_code ? PRICING_PLANS.find(p => p.code === c.plan_code) : null;
+                    const planCell = planObj
+                        ? `<p class="font-bold text-navy-900">${escapeHtml(planObj.name)} <span class="text-[10px] font-semibold text-slate-500">(${c.billing_cycle === 'monthly' ? 'Mensal' : 'Anual'})</span></p><p class="font-mono text-[11px] text-slate-600">${formatBRL(getPlanChargeAmount(planObj, c.billing_cycle))}/${c.billing_cycle === 'monthly' ? 'mês' : 'ano'}</p>`
+                        : '<span class="text-[11px] text-slate-400 font-semibold">Sem plano</span>';
+
                     const refDate = c.inactive_since || c.last_activity_at || c.created_at;
                     const refDays = daysSince(refDate);
                     const waUrl = buildRecoveryWhatsappUrl(c);
@@ -3287,10 +3343,7 @@
                                 <p class="text-[11px] text-slate-500">${escapeHtml(c.email)}${c.whatsapp ? ' • ' + escapeHtml(c.whatsapp) : ''}</p>
                             </td>
                             <td class="px-4 py-3 font-mono">${escapeHtml(c.clinic_config?.cnpj || '-')}</td>
-                            <td class="px-4 py-3">
-                                <p class="font-bold text-navy-900">${escapeHtml(planLabel)} <span class="text-[10px] font-semibold text-slate-500">(${cycleLabel})</span></p>
-                                <p class="font-mono text-[11px] text-slate-600">${formatBRL(chargeVal)}/${c.billing_cycle === 'monthly' ? 'mês' : 'ano'}</p>
-                            </td>
+                            <td class="px-4 py-3">${planCell}</td>
                             <td class="px-4 py-3">${statusBadge}</td>
                             <td class="px-4 py-3 text-[11px] text-slate-600 font-mono">
                                 ${refDays < 999 ? `${refDays}d` : '-'}
@@ -3312,7 +3365,6 @@
             safeIcons();
         };
 
-        // Ativa ou inativa manualmente conforme status de pagamento
         window.toggleClinicAccess = async function(profileId, newStatus) {
             const nowIso = new Date().toISOString();
             const payload = newStatus
