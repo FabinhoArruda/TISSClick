@@ -1210,8 +1210,9 @@
                             <p id="billing-charge-helper" class="text-xs text-slate-500 mt-1">Vencimento padrão em 5 dias (ou escolha sua data preferida abaixo).</p>
                         </div>
                         <div id="billing-due-date-wrapper" class="space-y-1">
-                            <label for="billing-due-date-input" class="block text-[11px] font-bold text-navy-900">Data de Vencimento</label>
-                            <input id="billing-due-date-input" type="date"
+                            <label for="billing-due-date-input" class="block text-[11px] font-bold text-navy-900">Data de Vencimento (dd/mm/aaaa)</label>
+                            <input id="billing-due-date-input" type="text" inputmode="numeric" maxlength="10" placeholder="dd/mm/aaaa"
+                                oninput="window.maskDueDateInput(this)"
                                 class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs text-navy-900 bg-slate-50 focus:outline-none focus:border-navy-700">
                         </div>
                         <button id="btn-generate-boleto" type="button" onclick="window.handlePrimaryBillingAction()"
@@ -1758,16 +1759,66 @@
             return `${y}-${m}-${d}`;
         }
 
+        function isoToBrDate(iso) {
+            const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (!m) return '';
+            return `${m[3]}/${m[2]}/${m[1]}`;
+        }
+
+        function formatDisplayDueDate(raw, createdAt = null) {
+            const s = String(raw || '').trim();
+            if (!s) return '';
+            const m = s.slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (m) {
+                const year = m[1];
+                const part1 = parseInt(m[2], 10);
+                const part2 = parseInt(m[3], 10);
+                // Corrige registros legados onde DD/MM foi gravado invertido como MM/DD
+                if (createdAt && part2 <= 12) {
+                    const createdDt = new Date(createdAt);
+                    const asIsDt = new Date(Number(year), part1 - 1, part2);
+                    const swappedDt = new Date(Number(year), part2 - 1, part1);
+                    if (!isNaN(createdDt.getTime()) && asIsDt < createdDt && swappedDt >= createdDt) {
+                        return `${String(part1).padStart(2, '0')}/${String(part2).padStart(2, '0')}/${year}`;
+                    }
+                }
+                return `${m[3]}/${m[2]}/${year}`;
+            }
+            return s;
+        }
+
+        function brToIsoDate(br) {
+            const m = String(br || '').trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+            if (!m) return '';
+            const day = parseInt(m[1], 10);
+            const month = parseInt(m[2], 10);
+            const year = parseInt(m[3], 10);
+            if (month < 1 || month > 12 || day < 1 || day > 31) return '';
+            const dt = new Date(year, month - 1, day);
+            if (dt.getFullYear() !== year || dt.getMonth() !== month - 1 || dt.getDate() !== day) return '';
+            return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        }
+
+        window.maskDueDateInput = function(el) {
+            if (!el) return;
+            const digits = onlyDigits(el.value).slice(0, 8);
+            if (digits.length <= 2) {
+                el.value = digits;
+            } else if (digits.length <= 4) {
+                el.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+            } else {
+                el.value = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+            }
+        };
+
         function initBillingDueDateInput() {
             const input = $('billing-due-date-input');
             if (!input) return;
-            const minIso = getDefaultDueDateIso(1);
-            const maxIso = getDefaultDueDateIso(60);
-            const defaultIso = getDefaultDueDateIso(5);
-            input.min = minIso;
-            input.max = maxIso;
-            if (!input.value || input.value < minIso) {
-                input.value = defaultIso;
+            const defaultBr = isoToBrDate(getDefaultDueDateIso(5));
+            const currentIso = brToIsoDate(input.value);
+            const todayIso = getDefaultDueDateIso(0);
+            if (!currentIso || currentIso < todayIso) {
+                input.value = defaultBr;
             }
         }
 
@@ -4326,10 +4377,11 @@
             }
 
             const isActivePaid = Boolean(u.role === 'admin' || u.access_granted || (Array.isArray(state.invoices) && state.invoices.some(inv => inv.status === 'Pago')));
+            const openInvDueBr = openInv ? formatDisplayDueDate(openInv.due_date, openInv.created_at) : '';
             $('billing-status-label').textContent = isActivePaid
                 ? 'Assinatura Ativa'
                 : openInv
-                    ? `Boleto Disponível (Venc. ${openInv.due_date})`
+                    ? `Boleto Disponível (Venc. ${openInvDueBr})`
                     : (!u.first_batch_used && !u.isDemo)
                         ? '1º Lote Grátis Disponível'
                         : 'Aguardando Pagamento';
@@ -4344,7 +4396,7 @@
             if (openInv && !u.isDemo) {
                 if (dueWrapper) dueWrapper.classList.add('hidden');
                 if (helperEl) {
-                    helperEl.textContent = `Você já possui uma cobrança ativa com vencimento em ${openInv.due_date}. Clique abaixo para visualizar o Boleto ou Pix.`;
+                    helperEl.textContent = `Você já possui uma cobrança ativa com vencimento em ${openInvDueBr}. Clique abaixo para visualizar o Boleto ou Pix.`;
                 }
                 if (btnTextEl) btnTextEl.textContent = 'Visualizar Boleto / Pix Disponível';
             } else {
@@ -4417,7 +4469,7 @@
                     ? state.invoices.map((inv, idx) => `
                         <tr>
                             <td class="px-4 py-3 font-mono font-bold text-navy-900">${escapeHtml(inv.comp)}</td>
-                            <td class="px-4 py-3 font-mono">${escapeHtml(inv.due_date)}</td>
+                            <td class="px-4 py-3 font-mono">${escapeHtml(formatDisplayDueDate(inv.due_date, inv.created_at))}</td>
                             <td class="px-4 py-3 font-mono font-bold">${formatBRL(inv.value)}</td>
                             <td class="px-4 py-3">
                                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : inv.status === 'Vencido' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
@@ -4466,7 +4518,20 @@
             const resolvedCycle = billingCycle || u.billing_cycle || state.pricingCycle || 'annual';
             const planObj = PRICING_PLANS.find(p => p.code === resolvedPlanCode) || PRICING_PLANS[1];
             const resolvedValue = Number(customValue ?? getPlanChargeValue(planObj, resolvedCycle));
-            const chosenDueDate = $('billing-due-date-input')?.value || getDefaultDueDateIso(5);
+            const rawDueInput = $('billing-due-date-input')?.value?.trim() || '';
+            const parsedDueIso = rawDueInput ? brToIsoDate(rawDueInput) : getDefaultDueDateIso(5);
+            if (!parsedDueIso) {
+                showToast('Informe uma data de vencimento válida no formato dia/mês/ano (ex: 10/12/2026).', 'warning');
+                $('billing-due-date-input')?.focus();
+                return;
+            }
+            const todayIso = getDefaultDueDateIso(0);
+            if (parsedDueIso < todayIso) {
+                showToast('A data de vencimento não pode ser anterior à data de hoje.', 'warning');
+                $('billing-due-date-input')?.focus();
+                return;
+            }
+            const chosenDueDate = parsedDueIso;
 
             const btn = $('btn-generate-boleto');
             if (btn) {
@@ -4527,10 +4592,11 @@
         window.openBoletoModal = function(idx) {
             const inv = state.invoices[idx];
             if (!inv) return;
+            const dueBr = formatDisplayDueDate(inv.due_date, inv.created_at);
             $('boleto-modal-body').innerHTML = `
                 <div class="flex items-center justify-between p-4 rounded-xl bg-slate-50 border border-slate-200">
                     <div>
-                        <p class="text-xs text-slate-500">Competência ${escapeHtml(inv.comp)} • Venc. ${escapeHtml(inv.due_date)}</p>
+                        <p class="text-xs text-slate-500">Competência ${escapeHtml(inv.comp)} • Venc. ${escapeHtml(dueBr)}</p>
                         <p class="text-lg font-extrabold text-navy-900 font-mono">${formatBRL(inv.value)}</p>
                         <p class="text-[11px] text-slate-500 mt-0.5">Liberação automática após pagamento • Após vencimento: multa 2% + juros 1% a.m.</p>
                     </div>
