@@ -3225,6 +3225,7 @@
                 const errors = [];
                 if (!carteirinha) errors.push('Sem carteirinha');
                 if (vlrTotal <= 0) errors.push('Valor zerado');
+                if (vlrUnit >= 1000) errors.push('Valor alto (conferir)');
 
                 const procItem = { dataExec, codProc, descProc, qtd, vlrUnit, vlrTotal };
 
@@ -3591,36 +3592,43 @@
             $('download-progress-text').textContent = `${done.length} / ${state.generatedLots.length} feitos`;
 
             $('lots-pending-list').innerHTML = pending.length
-                ? pending.map(({ l, i }) => `
+                ? pending.map(({ l, i }) => {
+                    const avgPerGuia = l.guiasCount > 0 ? l.totalValue / l.guiasCount : 0;
+                    return `
                     <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum}</p>
-                            <p class="text-[11px] text-slate-500">${l.guiasCount} guias • ${formatBRL(l.totalValue)}</p>
+                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum} <span class="font-normal text-slate-500">(${l.guiasCount} guias)</span></p>
+                            <p class="text-[11px] font-bold text-emerald-700">Total do lote: ${formatBRL(l.totalValue)}</p>
+                            <p class="text-[10px] text-slate-500">Média por guia: ${formatBRL(avgPerGuia)}</p>
                         </div>
                         <button type="button" onclick="window.downloadSingleLot(${i})"
                             class="px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-bold cursor-pointer shrink-0">
                             Baixar XML
                         </button>
                     </div>
-                `).join('')
+                `;
+                }).join('')
                 : '<p class="text-xs text-emerald-700 font-semibold col-span-full">Todos os lotes desta remessa foram baixados!</p>';
 
             $('lots-done-wrapper').classList.toggle('hidden', done.length === 0);
-            $('lots-done-list').innerHTML = done.map(({ l, i }) => `
+            $('lots-done-list').innerHTML = done.map(({ l, i }) => {
+                const avgPerGuia = l.guiasCount > 0 ? l.totalValue / l.guiasCount : 0;
+                return `
                 <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <div class="flex items-center gap-2">
-                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum}</p>
+                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum} <span class="font-normal text-slate-600">(${l.guiasCount} guias)</span></p>
                             <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Feito</span>
                         </div>
-                        <p class="text-[11px] text-slate-600">${l.guiasCount} guias • ${formatBRL(l.totalValue)}</p>
+                        <p class="text-[11px] font-bold text-emerald-800">Total do lote: ${formatBRL(l.totalValue)} <span class="font-normal text-slate-600">(Média ${formatBRL(avgPerGuia)}/guia)</span></p>
                     </div>
                     <button type="button" onclick="window.downloadSingleLot(${i})"
                         class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer shrink-0">
                         2ª via
                     </button>
                 </div>
-            `).join('');
+            `;
+            }).join('');
             safeIcons();
         }
 
