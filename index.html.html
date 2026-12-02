@@ -982,17 +982,22 @@
                     <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm">
                         <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Status da Assinatura</p>
                         <p id="billing-status-label" class="text-xl font-extrabold text-amber-600 mt-2">1º Lote Grátis Disponível</p>
-                        <p class="text-xs text-slate-500 mt-1">A liberação ocorre automaticamente após compensação do Pix/Boleto. Boletos vencidos geram multa de 2% + juros de 1% a.m.</p>
+                        <p class="text-xs text-slate-500 mt-1">A liberação da ferramenta ocorre automaticamente após a compensação do Pix ou Boleto.</p>
                     </div>
-                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between">
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200 shadow-sm flex flex-col justify-between space-y-3">
                         <div>
-                            <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Nova Cobrança (Asaas)</p>
-                            <p class="text-xs text-slate-500 mt-1">Gere seu boleto registrado ou Pix Copia e Cola para o seu plano.</p>
+                            <p class="text-xs uppercase tracking-wider text-slate-500 font-bold">Cobrança (Boleto / Pix)</p>
+                            <p id="billing-charge-helper" class="text-xs text-slate-500 mt-1">Vencimento padrão em 5 dias (ou escolha sua data preferida abaixo).</p>
                         </div>
-                        <button id="btn-generate-boleto" type="button" onclick="window.generateAsaasCharge()"
-                            class="mt-4 gold-btn px-5 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2">
-                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                            <span>Gerar Boleto / Pix</span>
+                        <div id="billing-due-date-wrapper" class="space-y-1">
+                            <label for="billing-due-date-input" class="block text-[11px] font-bold text-navy-900">Data de Vencimento</label>
+                            <input id="billing-due-date-input" type="date"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs text-navy-900 bg-slate-50 focus:outline-none focus:border-navy-700">
+                        </div>
+                        <button id="btn-generate-boleto" type="button" onclick="window.handlePrimaryBillingAction()"
+                            class="gold-btn px-5 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer flex items-center justify-center gap-2">
+                            <i data-lucide="receipt" class="w-4 h-4"></i>
+                            <span id="btn-generate-boleto-text">Gerar Boleto / Pix</span>
                         </button>
                     </div>
                 </div>
@@ -1005,8 +1010,8 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
                     <div class="flex items-center justify-between mb-4">
                         <h3 class="text-base font-extrabold text-navy-900">Histórico de Boletos e Faturas</h3>
-                        <button type="button" onclick="window.loadInvoices()"
-                            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Atualizar</button>
+                        <button type="button" onclick="window.loadInvoices(true)"
+                            class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-700 cursor-pointer">Atualizar / Verificar Pagamento</button>
                     </div>
                     <div class="overflow-x-auto border border-slate-200 rounded-xl">
                         <table class="w-full text-left text-xs">
@@ -1500,6 +1505,32 @@
             return true;
         }
 
+        function getOpenInvoice() {
+            if (!Array.isArray(state.invoices)) return null;
+            return state.invoices.find(inv => inv.status === 'Em Aberto' || inv.status === 'Vencido') || null;
+        }
+
+        function getDefaultDueDateIso(daysAhead = 5) {
+            const dt = new Date(Date.now() + daysAhead * 24 * 60 * 60 * 1000);
+            const y = dt.getFullYear();
+            const m = String(dt.getMonth() + 1).padStart(2, '0');
+            const d = String(dt.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function initBillingDueDateInput() {
+            const input = $('billing-due-date-input');
+            if (!input) return;
+            const minIso = getDefaultDueDateIso(1);
+            const maxIso = getDefaultDueDateIso(60);
+            const defaultIso = getDefaultDueDateIso(5);
+            input.min = minIso;
+            input.max = maxIso;
+            if (!input.value || input.value < minIso) {
+                input.value = defaultIso;
+            }
+        }
+
         const PRICING_FAQS = [
             {
                 q: 'E se eu passar do limite de guias no meio do mês?',
@@ -1957,11 +1988,11 @@
             updateBillingHeaderSummary();
             showToast(
                 isUpgradeFlow
-                    ? `Upgrade para o plano ${plan.name} (${cycle === 'annual' ? 'Anual' : 'Mensal'} • ${formatBRL(chargeValue)}) solicitado! Gerando cobrança...`
-                    : `Plano ${plan.name} (${cycle === 'annual' ? 'Anual' : 'Mensal'} • ${formatBRL(chargeValue)}) selecionado! Gerando cobrança no Asaas...`,
+                    ? `Upgrade para o plano ${plan.name} (${cycle === 'annual' ? 'Anual' : 'Mensal'} • ${formatBRL(chargeValue)}) selecionado!`
+                    : `Plano ${plan.name} (${cycle === 'annual' ? 'Anual' : 'Mensal'} • ${formatBRL(chargeValue)}) selecionado!`,
                 'success'
             );
-            await window.generateAsaasCharge(plan.code, cycle, chargeValue);
+            await window.generateAsaasCharge(plan.code, cycle, chargeValue, true);
         };
 
         window.openUpgradeModal = function() {
@@ -2417,18 +2448,6 @@
             }
         }
 
-        function buildAdminSignupWhatsAppUrl(signupPayload) {
-            const text = [
-                '🔔 *Novo Cadastro no TissClick!*',
-                `• Clínica: ${signupPayload.name}`,
-                `• CNPJ/CPF: ${signupPayload.cnpj}`,
-                `• WhatsApp: ${signupPayload.whatsapp}`,
-                `• E-mail: ${signupPayload.email}`,
-                `• Plano: ${signupPayload.plan_name} (${signupPayload.billing_cycle === 'annual' ? 'Anual' : 'Mensal'})`
-            ].join('\n');
-            return `https://wa.me/${ADMIN_WHATSAPP}?text=${encodeURIComponent(text)}`;
-        }
-
         async function loadSupabaseUserProfile(userId, fallbackUser = null) {
             const { data, error } = await supabaseClient
                 .from('profiles')
@@ -2514,11 +2533,9 @@
             try {
                 const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
                 if (error) {
-                    const msg = error.message.includes('Email not confirmed')
-                        ? 'Seu e-mail ainda não foi confirmado. Verifique sua caixa de entrada ou spam.'
-                        : error.message.includes('Invalid login credentials')
-                            ? 'E-mail ou senha incorretos.'
-                            : error.message;
+                    const msg = error.message.includes('Invalid login credentials')
+                        ? 'E-mail ou senha incorretos.'
+                        : error.message;
                     showAuthFeedback(msg, true);
                     return;
                 }
@@ -2577,8 +2594,7 @@
                             plan_code: planCode,
                             billing_cycle: billingCycle,
                             monthly_price: chargeValue
-                        },
-                        emailRedirectTo: window.location.origin
+                        }
                     }
                 });
                 if (error) {
@@ -2586,7 +2602,7 @@
                     return;
                 }
 
-                const signupPayload = {
+                await notifyAdminNewSignup({
                     user_id: data.user?.id || '',
                     name,
                     cnpj,
@@ -2596,12 +2612,20 @@
                     plan_name: chosenPlan.name,
                     billing_cycle: billingCycle,
                     value: chargeValue
-                };
+                });
 
-                await notifyAdminNewSignup(signupPayload);
-                const waNotifyUrl = buildAdminSignupWhatsAppUrl(signupPayload);
+                let activeSession = data.session;
+                let activeUser = data.user;
 
-                if (data.session && data.user) {
+                if (!activeSession) {
+                    const loginAttempt = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (loginAttempt.data?.session && loginAttempt.data?.user) {
+                        activeSession = loginAttempt.data.session;
+                        activeUser = loginAttempt.data.user;
+                    }
+                }
+
+                if (activeSession && activeUser) {
                     try {
                         await supabaseClient.from('profiles').update({
                             whatsapp,
@@ -2609,27 +2633,17 @@
                             billing_cycle: billingCycle,
                             monthly_price: chargeValue,
                             updated_at: new Date().toISOString()
-                        }).eq('id', data.user.id);
+                        }).eq('id', activeUser.id);
                     } catch (e) {}
 
-                    await loadSupabaseUserProfile(data.user.id, data.user);
+                    await loadSupabaseUserProfile(activeUser.id, activeUser);
                     window.closeAuthModal();
                     enterApp();
                     showToast(`Conta criada no plano ${chosenPlan.name}! Seu 1º faturamento grátis está liberado.`, 'success');
                 } else {
-                    showAuthFeedback(
-                        `<div>Conta criada (Plano <strong>${escapeHtml(chosenPlan.name)}</strong>)! Enviamos um link de ativação para <strong>${escapeHtml(email)}</strong>. Confirme o e-mail para liberar seu 1º lote grátis.</div>
-                         <a href="${waNotifyUrl}" target="_blank" rel="noopener noreferrer"
-                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px] hover:bg-emerald-700 transition">
-                            <span>Confirmar cadastro no WhatsApp da equipe →</span>
-                         </a>`,
-                        false,
-                        true
-                    );
-                    $('form-register').reset();
-                    if ($('reg-plan')) $('reg-plan').value = planCode;
-                    if ($('reg-cycle')) $('reg-cycle').value = billingCycle;
-                    window.updateRegPlanSummary();
+                    window.switchAuthMode('login');
+                    if ($('login-email')) $('login-email').value = email;
+                    showToast('Conta criada com sucesso! Faça login para continuar.', 'success');
                 }
             } catch (err) {
                 showAuthFeedback('Erro ao cadastrar: ' + (err.message || err), true);
@@ -2830,8 +2844,8 @@
                 $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
                 banner.classList.remove('hidden');
             } else if (!isAdmin && !u.access_granted && u.first_batch_used) {
-                $('app-status-banner-text').textContent = 'Seu 1º faturamento grátis já foi utilizado! Escolha um plano para continuar baixando seus lotes XML TISS.';
-                $('app-status-banner-cta').textContent = 'Escolher Plano';
+                $('app-status-banner-text').textContent = 'Seu 1º faturamento grátis já foi utilizado! Realize o pagamento do seu plano para liberar automaticamente os downloads.';
+                $('app-status-banner-cta').textContent = 'Ir para Pagamento';
                 $('app-status-banner-cta').onclick = () => window.switchAppTab('billing');
                 banner.classList.remove('hidden');
             } else {
@@ -2858,7 +2872,7 @@
                 btn.classList.toggle('text-blue-100', !isActive);
             });
             if (tab === 'history') window.loadBillingHistory();
-            if (tab === 'billing') window.loadInvoices();
+            if (tab === 'billing') window.loadInvoices(true);
             if (tab === 'admin') window.loadAdminClinics();
             safeIcons();
         };
@@ -3371,7 +3385,7 @@
             }
 
             if (u.first_batch_used) {
-                redirectToPlansWithVolume('Seu 1º faturamento grátis já foi utilizado. Escolha seu plano para continuar!');
+                redirectToPlansWithVolume('Seu 1º faturamento grátis já foi utilizado. Efetue o pagamento do seu boleto/Pix para liberar!');
                 return { allowed: false };
             }
 
@@ -3385,7 +3399,7 @@
 
                     if (existingTrial) {
                         u.first_batch_used = true;
-                        redirectToPlansWithVolume('Este CNPJ/CPF já utilizou o 1º faturamento grátis. Escolha seu plano ideal abaixo!');
+                        redirectToPlansWithVolume('Este CNPJ/CPF já utilizou o 1º faturamento grátis. Efetue o pagamento abaixo para liberar!');
                         return { allowed: false };
                     }
                 } catch (e) {}
@@ -3764,7 +3778,7 @@
         };
 
         // ============================================================
-        // 9. PLANOS E BOLETOS / ASAAS
+        // 9. PLANOS E BOLETOS / ASAAS (VENCIMENTO 5 DIAS + SEM DUPLICAR)
         // ============================================================
         function updateBillingHeaderSummary() {
             const u = state.currentUser;
@@ -3778,6 +3792,7 @@
             const displayPrice = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
             const totalCharge = getPlanChargeValue(plan, cycle);
             const hidePlans = shouldHidePlansOnBilling(u);
+            const openInv = getOpenInvoice();
 
             if ($('billing-plan-name')) $('billing-plan-name').textContent = `TissClick ${plan.name}`;
             if ($('billing-price-label')) $('billing-price-label').textContent = `${formatBRL(displayPrice)}/mês`;
@@ -3794,34 +3809,80 @@
             const isActivePaid = Boolean(u.role === 'admin' || u.access_granted || (Array.isArray(state.invoices) && state.invoices.some(inv => inv.status === 'Pago')));
             $('billing-status-label').textContent = isActivePaid
                 ? 'Assinatura Ativa'
-                : (!u.first_batch_used && !u.isDemo)
-                    ? '1º Lote Grátis Disponível'
-                    : 'Aguardando Assinatura';
+                : openInv
+                    ? `Boleto Disponível (Venc. ${openInv.due_date})`
+                    : (!u.first_batch_used && !u.isDemo)
+                        ? '1º Lote Grátis Disponível'
+                        : 'Aguardando Pagamento';
             $('billing-status-label').className = isActivePaid
                 ? 'text-xl font-extrabold text-emerald-600 mt-2'
                 : 'text-xl font-extrabold text-amber-600 mt-2';
 
+            const dueWrapper = $('billing-due-date-wrapper');
+            const helperEl = $('billing-charge-helper');
+            const btnTextEl = $('btn-generate-boleto-text');
+
+            if (openInv && !u.isDemo) {
+                if (dueWrapper) dueWrapper.classList.add('hidden');
+                if (helperEl) {
+                    helperEl.textContent = `Você já possui uma cobrança ativa com vencimento em ${openInv.due_date}. Clique abaixo para visualizar o Boleto ou Pix.`;
+                }
+                if (btnTextEl) btnTextEl.textContent = 'Visualizar Boleto / Pix Disponível';
+            } else {
+                if (dueWrapper) dueWrapper.classList.remove('hidden');
+                initBillingDueDateInput();
+                if (helperEl) {
+                    helperEl.textContent = 'Vencimento padrão em 5 dias (ou escolha sua data preferida abaixo).';
+                }
+                if (btnTextEl) btnTextEl.textContent = 'Gerar Boleto / Pix';
+            }
+
             safeIcons();
         }
 
-        window.loadInvoices = async function() {
+        window.handlePrimaryBillingAction = async function() {
+            const openInv = getOpenInvoice();
+            if (openInv && state.currentUser && !state.currentUser.isDemo) {
+                const idx = state.invoices.findIndex(x => x.id === openInv.id);
+                window.openBoletoModal(idx >= 0 ? idx : 0);
+                return;
+            }
+            await window.generateAsaasCharge();
+        };
+
+        window.loadInvoices = async function(syncProfile = false) {
             const u = state.currentUser;
             if (!u) return;
+
+            initBillingDueDateInput();
 
             if (u.plan_code) state.selectedPlanCode = u.plan_code;
             if (u.billing_cycle) state.pricingCycle = u.billing_cycle;
             if (u.last_batch_guias && Number(u.last_batch_guias) > 0) {
                 state.pricingVolume = Number(u.last_batch_guias);
             }
-            updateBillingHeaderSummary();
-            renderAllPricingSections();
 
             if (u.isDemo || !supabaseClient) {
+                updateBillingHeaderSummary();
+                renderAllPricingSections();
                 $('invoices-table-body').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Crie sua conta para gerar boletos e ativar sua assinatura.</td></tr>';
                 return;
             }
 
             try {
+                if (syncProfile) {
+                    const { data: freshProfile } = await supabaseClient
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', u.id)
+                        .maybeSingle();
+                    if (freshProfile) {
+                        u.access_granted = Boolean(freshProfile.access_granted);
+                        u.plan_code = freshProfile.plan_code || u.plan_code;
+                        u.billing_cycle = freshProfile.billing_cycle || u.billing_cycle;
+                    }
+                }
+
                 const { data, error } = await supabaseClient
                     .from('invoices')
                     .select('*')
@@ -3840,7 +3901,7 @@
                             <td class="px-4 py-3 font-mono">${escapeHtml(inv.due_date)}</td>
                             <td class="px-4 py-3 font-mono font-bold">${formatBRL(inv.value)}</td>
                             <td class="px-4 py-3">
-                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
+                                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : inv.status === 'Vencido' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
                             </td>
                             <td class="px-4 py-3 text-right">
                                 <button type="button" onclick="window.openBoletoModal(${idx})"
@@ -3852,15 +3913,27 @@
                     `).join('')
                     : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nenhuma fatura emitida ainda.</td></tr>';
             } catch (err) {
+                updateBillingHeaderSummary();
+                renderAllPricingSections();
                 $('invoices-table-body').innerHTML = '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Não foi possível carregar as faturas agora.</td></tr>';
             }
         };
 
-        window.generateAsaasCharge = async function(planCode = null, billingCycle = null, customValue = null) {
+        window.generateAsaasCharge = async function(planCode = null, billingCycle = null, customValue = null, isUpgrade = false) {
             const u = state.currentUser;
             if (!u || u.isDemo) {
                 window.openAuthModal('register');
                 return;
+            }
+
+            if (!isUpgrade) {
+                const existingOpen = getOpenInvoice();
+                if (existingOpen) {
+                    const idx = state.invoices.findIndex(x => x.id === existingOpen.id);
+                    showToast('Você já possui um boleto disponível. Abrindo sua cobrança atual...', 'info');
+                    window.openBoletoModal(idx >= 0 ? idx : 0);
+                    return;
+                }
             }
 
             const rawDoc = u.clinic_config?.cnpj || '';
@@ -3874,11 +3947,12 @@
             const resolvedCycle = billingCycle || u.billing_cycle || state.pricingCycle || 'annual';
             const planObj = PRICING_PLANS.find(p => p.code === resolvedPlanCode) || PRICING_PLANS[1];
             const resolvedValue = Number(customValue ?? getPlanChargeValue(planObj, resolvedCycle));
+            const chosenDueDate = $('billing-due-date-input')?.value || getDefaultDueDateIso(5);
 
             const btn = $('btn-generate-boleto');
             if (btn) {
                 btn.disabled = true;
-                btn.innerHTML = '<span>Gerando no Asaas...</span>';
+                btn.innerHTML = '<span>Preparando Boleto / Pix...</span>';
             }
 
             try {
@@ -3888,6 +3962,8 @@
                         plan_name: planObj.name,
                         billing_cycle: resolvedCycle,
                         value: resolvedValue,
+                        due_date: chosenDueDate,
+                        allow_replace: Boolean(isUpgrade),
                         interest_monthly_percent: 1.0,
                         fine_percent: 2.0,
                         description: `TissClick ${planObj.name} (${planObj.limitLabel}) - ${resolvedCycle === 'annual' ? 'Plano Anual 15% OFF' : 'Plano Mensal'}`
@@ -3904,15 +3980,27 @@
                     throw new Error(detailMsg);
                 }
                 if (data?.error) throw new Error(data.error);
-                showToast(`Boleto / Pix (${planObj.name} • ${formatBRL(resolvedValue)}) gerado com juros/multa pós-vencimento!`, 'success');
-                await window.loadInvoices();
+
+                await window.loadInvoices(false);
+                const latestOpen = getOpenInvoice();
+                if (latestOpen) {
+                    const idx = state.invoices.findIndex(x => x.id === latestOpen.id);
+                    window.openBoletoModal(idx >= 0 ? idx : 0);
+                }
+                showToast(
+                    data?.reused
+                        ? 'Boleto disponível carregado!'
+                        : `Boleto / Pix (${planObj.name} • ${formatBRL(resolvedValue)}) gerado com vencimento em ${data?.due_date || ''}!`,
+                    'success'
+                );
             } catch (err) {
                 showToast(err.message || 'Preencha um CNPJ ou CPF válido na aba Minha Clínica antes de gerar.', 'error');
             } finally {
                 if (btn) {
                     btn.disabled = false;
-                    btn.innerHTML = '<i data-lucide="plus-circle" class="w-4 h-4"></i><span>Gerar Boleto / Pix</span>';
+                    btn.innerHTML = '<i data-lucide="receipt" class="w-4 h-4"></i><span id="btn-generate-boleto-text">Visualizar Boleto / Pix Disponível</span>';
                 }
+                updateBillingHeaderSummary();
                 safeIcons();
             }
         };
@@ -3925,9 +4013,9 @@
                     <div>
                         <p class="text-xs text-slate-500">Competência ${escapeHtml(inv.comp)} • Venc. ${escapeHtml(inv.due_date)}</p>
                         <p class="text-lg font-extrabold text-navy-900 font-mono">${formatBRL(inv.value)}</p>
-                        <p class="text-[11px] text-slate-500 mt-0.5">Após o vencimento: multa de 2% + juros de 1% ao mês.</p>
+                        <p class="text-[11px] text-slate-500 mt-0.5">Liberação automática após pagamento • Após vencimento: multa 2% + juros 1% a.m.</p>
                     </div>
-                    <span class="px-3 py-1 rounded-full text-xs font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
+                    <span class="px-3 py-1 rounded-full text-xs font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : inv.status === 'Vencido' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">${escapeHtml(inv.status)}</span>
                 </div>
                 ${inv.linha_digitavel ? `
                     <div>
@@ -3939,7 +4027,7 @@
                     </div>` : ''}
                 ${inv.pix_payload ? `
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Pix Copia e Cola</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Pix Copia e Cola (Liberação Imediata)</label>
                         <div class="flex gap-2">
                             <input readonly value="${escapeHtml(inv.pix_payload)}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs bg-slate-50">
                             <button type="button" onclick="window.copyTextSafe('${escapeHtml(inv.pix_payload)}')" class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold cursor-pointer">Copiar Pix</button>
