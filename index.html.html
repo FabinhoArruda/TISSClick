@@ -752,6 +752,7 @@
                                         <th class="px-4 py-3">Nº Guia</th>
                                         <th class="px-4 py-3">Carteirinha</th>
                                         <th class="px-4 py-3">Beneficiário</th>
+                                        <th class="px-4 py-3">Prestador</th>
                                         <th class="px-4 py-3">Data</th>
                                         <th class="px-4 py-3">Itens</th>
                                         <th class="px-4 py-3 text-right">Valor</th>
@@ -774,9 +775,13 @@
                     <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-slate-100">
                         <div>
                             <h2 class="text-lg font-extrabold text-navy-900">Evolução de Faturamento Mensal</h2>
-                            <p class="text-xs text-slate-500 mt-0.5">Acompanhe o total faturado mês a mês e filtre os lotes convertidos na plataforma.</p>
+                            <p class="text-xs text-slate-500 mt-0.5">Acompanhe o total faturado mês a mês e por prestador na plataforma.</p>
                         </div>
                         <div class="flex flex-wrap items-center gap-2.5">
+                            <select id="billing-history-provider-filter" onchange="window.renderBillingHistoryUI()"
+                                class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-navy-900 bg-white focus:outline-none focus:border-navy-700">
+                                <option value="all">Todos os prestadores</option>
+                            </select>
                             <select id="billing-history-month-filter" onchange="window.renderBillingHistoryUI()"
                                 class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold text-navy-900 bg-white focus:outline-none focus:border-navy-700">
                                 <option value="all">Todos os meses (Últimos 12 meses)</option>
@@ -811,23 +816,24 @@
                                 <p class="text-xs font-bold uppercase tracking-widest text-gold-400">Gráfico de Evolução</p>
                                 <p class="text-xs text-blue-200/75">Clique em qualquer barra para filtrar os detalhes daquele mês.</p>
                             </div>
-                            <button id="btn-clear-month-filter" type="button" onclick="$('billing-history-month-filter').value='all'; window.renderBillingHistoryUI();"
+                            <button id="btn-clear-month-filter" type="button" onclick="$('billing-history-month-filter').value='all'; $('billing-history-provider-filter').value='all'; window.renderBillingHistoryUI();"
                                 class="hidden px-3 py-1.5 rounded-lg bg-gold-400/20 text-gold-300 border border-gold-400/40 text-xs font-bold cursor-pointer">
-                                Limpar filtro de mês
+                                Limpar filtros
                             </button>
                         </div>
                         <div id="billing-history-chart" class="w-full min-h-[230px] flex items-end gap-3 pt-6 pb-2 px-2 overflow-x-auto custom-scroll"></div>
                     </div>
 
-                    <!-- Lista de Faturamentos por Mês -->
+                    <!-- Lista de Faturamentos por Mês e Prestador -->
                     <div class="space-y-3">
-                        <h3 class="text-sm font-extrabold text-navy-900">Detalhamento por Mês</h3>
+                        <h3 class="text-sm font-extrabold text-navy-900">Detalhamento por Mês e Prestador</h3>
                         <div class="overflow-x-auto border border-slate-200 rounded-xl">
                             <table class="w-full text-left text-xs">
                                 <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] border-b border-slate-200">
                                     <tr>
                                         <th class="px-4 py-3">Mês / Competência</th>
-                                        <th class="px-4 py-3">Remessas Convertidas</th>
+                                        <th class="px-4 py-3">Prestador(es)</th>
+                                        <th class="px-4 py-3">Remessas</th>
                                         <th class="px-4 py-3">Total de Guias</th>
                                         <th class="px-4 py-3 text-right">Valor Faturado</th>
                                         <th class="px-4 py-3 text-right">Ação</th>
@@ -1377,6 +1383,7 @@
             { key: 'numeroGuia', label: 'Nº da Guia *', synonyms: ['numero guia', 'num guia', 'guia', 'numero da guia', 'guia prestador', 'n guia', 'nro guia'] },
             { key: 'carteirinha', label: 'Carteirinha / Matrícula *', synonyms: ['matricula', 'carteirinha', 'carteira', 'numero carteira', 'nro carteira', 'codigo beneficiario'] },
             { key: 'paciente', label: 'Nome do Beneficiário', synonyms: ['beneficiario', 'paciente', 'nome paciente', 'nome beneficiario', 'nome'] },
+            { key: 'prestador', label: 'Prestador / Profissional', synonyms: ['prestador', 'profissional', 'medico', 'terapeuta', 'executante', 'solicitante', 'nome profissional', 'nome prestador', 'psicologo', 'fisioterapeuta'] },
             { key: 'dataExecucao', label: 'Data de Execução *', synonyms: ['data', 'atendimento', 'data execucao', 'data atendimento', 'data realizacao', 'dt atendimento', 'dt execucao'] },
             { key: 'codigoProcedimento', label: 'Código Procedimento (TUSS)', synonyms: ['codigo', 'cod procedimento', 'tuss', 'codigo procedimento', 'cod tuss'] },
             { key: 'descricaoProcedimento', label: 'Descrição do Procedimento', synonyms: ['procedimento', 'descricao', 'descricao procedimento', 'desc procedimento', 'servico'] },
@@ -1687,17 +1694,13 @@
 
             if (hasComma && hasDot) {
                 if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-                    // Padrão BR: 1.234,56
                     s = s.replace(/\./g, '').replace(',', '.');
                 } else {
-                    // Padrão US: 1,234.56
                     s = s.replace(/,/g, '');
                 }
             } else if (hasComma) {
-                // Vírgula decimal brasileira: 42,76 -> 42.76
                 s = s.replace(',', '.');
             } else if (hasDot) {
-                // Ponto único: decimal (42.76) ou milhar (1.234)
                 const parts = s.split('.');
                 if (parts.length > 2) {
                     s = s.replace(/\./g, '');
@@ -1713,7 +1716,6 @@
             const lines = cleanText.split(/\r?\n/).filter(l => l.trim() !== '');
             if (!lines.length) return [];
 
-            // Detecta o separador mais frequente na 1ª linha (fora de aspas)
             const firstLine = lines[0];
             const candidates = [';', ',', '\t'];
             let delimiter = ';';
@@ -3050,12 +3052,12 @@
         };
 
         window.loadSampleSpreadsheet = function() {
-            const headers = ['NUMERO GUIA', 'MATRICULA', 'BENEFICIARIO', 'DATA', 'CODIGO', 'PROCEDIMENTO', 'QTD', 'VALOR AUTORIZADO', 'STATUS'];
+            const headers = ['NUMERO GUIA', 'MATRICULA', 'BENEFICIARIO', 'PRESTADOR', 'DATA', 'CODIGO', 'PROCEDIMENTO', 'QTD', 'VALOR AUTORIZADO', 'STATUS'];
             const rows = [
-                { 'NUMERO GUIA': '10458901', 'MATRICULA': '004599182001', 'BENEFICIARIO': 'ANA CLARA MENDES', 'DATA': '10/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '10458902', 'MATRICULA': '004599182002', 'BENEFICIARIO': 'BRUNO HENRIQUE SOUZA', 'DATA': '11/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '10458902', 'MATRICULA': '004599182002', 'BENEFICIARIO': 'BRUNO HENRIQUE SOUZA', 'DATA': '18/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '10458903', 'MATRICULA': '004599182003', 'BENEFICIARIO': 'CARLA FERREIRA LIMA', 'DATA': '12/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Cancelada' }
+                { 'NUMERO GUIA': '10458901', 'MATRICULA': '004599182001', 'BENEFICIARIO': 'ANA CLARA MENDES', 'PRESTADOR': 'Dra. Mariana Costa', 'DATA': '10/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '10458902', 'MATRICULA': '004599182002', 'BENEFICIARIO': 'BRUNO HENRIQUE SOUZA', 'PRESTADOR': 'Dr. Rafael Almeida', 'DATA': '11/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '10458902', 'MATRICULA': '004599182002', 'BENEFICIARIO': 'BRUNO HENRIQUE SOUZA', 'PRESTADOR': 'Dr. Rafael Almeida', 'DATA': '18/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '10458903', 'MATRICULA': '004599182003', 'BENEFICIARIO': 'CARLA FERREIRA LIMA', 'PRESTADOR': 'Dra. Mariana Costa', 'DATA': '12/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Cancelada' }
             ];
             loadParsedData('exemplo_faturamento_tissclick.csv', headers, rows);
             if ($('param-registro-ans') && !$('param-registro-ans').value) $('param-registro-ans').value = '302147';
@@ -3199,6 +3201,7 @@
                 return;
             }
             const cfg = state.currentUser?.clinic_config || DEFAULT_CLINIC_CONFIG;
+            const defaultProviderName = String(cfg.profNome || cfg.razaoSocial || state.currentUser?.name || 'Prestador Padrão').trim();
             const map = state.columnMap;
             const dedupMode = $('param-dedup-mode').value;
             const statusCol = map.status;
@@ -3215,6 +3218,8 @@
                 const numGuia = String(row[map.numeroGuia] || '').trim() || `GUIA${seqCounter++}`;
                 const carteirinha = onlyDigits(row[map.carteirinha]) || String(row[map.carteirinha] || '').trim();
                 const paciente = normalizeText(row[map.paciente] || 'BENEFICIARIO');
+                const rawPrestador = map.prestador ? String(row[map.prestador] || '').trim() : '';
+                const prestador = rawPrestador || defaultProviderName;
                 const dataExec = parseDateISO(row[map.dataExecucao]);
                 const codProc = onlyDigits(row[map.codigoProcedimento]) || '50000470';
                 const descProc = normalizeText(row[map.descricaoProcedimento] || cfg.descProcedimento || 'Sessao de psicoterapia');
@@ -3235,6 +3240,7 @@
                             numeroGuia: numGuia,
                             carteirinha,
                             paciente,
+                            prestador,
                             dataSolicitacao: dataExec,
                             procedimentos: [procItem],
                             total: vlrTotal,
@@ -3254,6 +3260,7 @@
                             numeroGuia: numGuia,
                             carteirinha,
                             paciente,
+                            prestador,
                             dataSolicitacao: dataExec,
                             procedimentos: [procItem],
                             total: vlrTotal,
@@ -3265,6 +3272,7 @@
                         numeroGuia: numGuia,
                         carteirinha,
                         paciente,
+                        prestador,
                         dataSolicitacao: dataExec,
                         procedimentos: [procItem],
                         total: vlrTotal,
@@ -3310,11 +3318,25 @@
                 $('xml-preview-code').textContent = state.generatedLots[0].xml.slice(0, 4000);
             }
 
+            // Agrupa totais por prestador nesta remessa para o histórico mensal
+            const providerAggMap = new Map();
+            state.processedGuias.forEach(g => {
+                const pName = g.prestador || defaultProviderName;
+                if (!providerAggMap.has(pName)) {
+                    providerAggMap.set(pName, { provider_name: pName, guias_count: 0, total_value: 0 });
+                }
+                const item = providerAggMap.get(pName);
+                item.guias_count += 1;
+                item.total_value = +(item.total_value + g.total).toFixed(2);
+            });
+
             await recordBillingHistoryEntry({
                 ans,
                 guiasCount: state.processedGuias.length,
                 lotsCount: state.generatedLots.length,
-                totalValue: grandTotal
+                totalValue: grandTotal,
+                providerBreakdown: Array.from(providerAggMap.values()),
+                defaultProviderName
             });
 
             renderLotsSection();
@@ -3333,6 +3355,7 @@
             const xsdFile = `tissV${version.replace(/\./g, '_')}.xsd`;
 
             const guiasXml = guias.map(g => {
+                const guiaProfNome = g.prestador || cfg.profNome || 'PROFISSIONAL SOLICITANTE';
                 const procsXml = g.procedimentos.map((p, idx) => `
           <ans:procedimentoExecutado>
             <ans:sequencialItem>${idx + 1}</ans:sequencialItem>
@@ -3366,7 +3389,7 @@
           </ans:contratadoSolicitante>
           <ans:nomeContratadoSolicitante>${escapeXml(cfg.razaoSocial || 'CLINICA PRESTADORA')}</ans:nomeContratadoSolicitante>
           <ans:profissionalSolicitante>
-            <ans:nomeProfissional>${escapeXml(cfg.profNome || 'PROFISSIONAL SOLICITANTE')}</ans:nomeProfissional>
+            <ans:nomeProfissional>${escapeXml(guiaProfNome)}</ans:nomeProfissional>
             <ans:conselhoProfissional>${escapeXml(cfg.conselho || '09')}</ans:conselhoProfissional>
             <ans:numeroConselhoProfissional>${escapeXml(cfg.numConselho || '000000')}</ans:numeroConselhoProfissional>
             <ans:UF>${escapeXml(cfg.uf || '35')}</ans:UF>
@@ -3642,7 +3665,8 @@
                 if (!q) return true;
                 return g.numeroGuia.toLowerCase().includes(q) ||
                     g.carteirinha.toLowerCase().includes(q) ||
-                    g.paciente.toLowerCase().includes(q);
+                    g.paciente.toLowerCase().includes(q) ||
+                    String(g.prestador || '').toLowerCase().includes(q);
             });
 
             const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
@@ -3655,6 +3679,7 @@
                         <td class="px-4 py-3 font-mono font-semibold text-navy-900">${escapeHtml(g.numeroGuia)}</td>
                         <td class="px-4 py-3 font-mono text-slate-600">${escapeHtml(g.carteirinha)}</td>
                         <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(g.paciente)}</td>
+                        <td class="px-4 py-3 font-semibold text-navy-800">${escapeHtml(g.prestador || '-')}</td>
                         <td class="px-4 py-3 font-mono text-slate-600">${g.dataSolicitacao}</td>
                         <td class="px-4 py-3 font-mono">${g.procedimentos.length}</td>
                         <td class="px-4 py-3 font-mono font-bold text-right text-navy-900">${formatBRL(g.total)}</td>
@@ -3665,7 +3690,7 @@
                         </td>
                     </tr>
                 `).join('')
-                : '<tr><td colspan="7" class="px-4 py-8 text-center text-slate-500">Nenhuma guia encontrada.</td></tr>';
+                : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Nenhuma guia encontrada.</td></tr>';
 
             $('guias-pagination').innerHTML = `
                 <span>Mostrando ${slice.length} de ${filtered.length} guias</span>
@@ -3680,7 +3705,7 @@
         };
 
         // ============================================================
-        // 8.5. PAINEL DE FATURAMENTOS POR MÊS + GRÁFICO INTERATIVO
+        // 8.5. PAINEL DE FATURAMENTOS POR MÊS + PRESTADOR + GRÁFICO
         // ============================================================
         function getMonthKeyFromDate(isoDate) {
             const s = String(isoDate || new Date().toISOString().slice(0, 10));
@@ -3694,16 +3719,51 @@
             return `${names[idx] || m}/${y}`;
         }
 
-        async function recordBillingHistoryEntry({ ans, guiasCount, lotsCount, totalValue }) {
+        function expandHistoryItemsByProvider(rawList, fallbackProvider) {
+            const expanded = [];
+            rawList.forEach(item => {
+                const mk = item.month_key || getMonthKeyFromDate(item.created_at);
+                if (Array.isArray(item.provider_breakdown) && item.provider_breakdown.length > 0) {
+                    item.provider_breakdown.forEach((pb, idx) => {
+                        expanded.push({
+                            month_key: mk,
+                            provider_name: pb.provider_name || fallbackProvider,
+                            guias_count: Number(pb.guias_count || 0),
+                            lots_count: idx === 0 ? Number(item.lots_count || 1) : 0,
+                            total_value: Number(pb.total_value || 0),
+                            is_batch_root: idx === 0
+                        });
+                    });
+                } else {
+                    expanded.push({
+                        month_key: mk,
+                        provider_name: item.provider_name || fallbackProvider,
+                        guias_count: Number(item.guias_count || 0),
+                        lots_count: Number(item.lots_count || 1),
+                        total_value: Number(item.total_value || 0),
+                        is_batch_root: true
+                    });
+                }
+            });
+            return expanded;
+        }
+
+        async function recordBillingHistoryEntry({ ans, guiasCount, lotsCount, totalValue, providerBreakdown, defaultProviderName }) {
             const u = state.currentUser;
             if (!u || u.isDemo) return;
 
             const monthKey = getMonthKeyFromDate(new Date().toISOString().slice(0, 10));
+            const providersLabel = Array.isArray(providerBreakdown) && providerBreakdown.length > 0
+                ? providerBreakdown.map(p => p.provider_name).join(', ')
+                : defaultProviderName;
+
             const entry = {
                 id: 'local_' + Date.now(),
                 user_id: u.id,
                 month_key: monthKey,
                 registro_ans: ans,
+                provider_name: providersLabel,
+                provider_breakdown: providerBreakdown || [],
                 guias_count: Number(guiasCount) || 0,
                 lots_count: Number(lotsCount) || 1,
                 total_value: Number(totalValue) || 0,
@@ -3741,21 +3801,65 @@
 
             if (u.isDemo) {
                 state.billingHistory = [
-                    { month_key: '2026-07', guias_count: 145, lots_count: 2, total_value: 17400.00 },
-                    { month_key: '2026-08', guias_count: 182, lots_count: 2, total_value: 21840.00 },
-                    { month_key: '2026-09', guias_count: 210, lots_count: 3, total_value: 25200.00 },
-                    { month_key: '2026-10', guias_count: 198, lots_count: 2, total_value: 23760.00 },
-                    { month_key: '2026-11', guias_count: 246, lots_count: 3, total_value: 29520.00 },
-                    { month_key: '2026-12', guias_count: 274, lots_count: 3, total_value: 32880.00 }
+                    {
+                        month_key: '2026-08',
+                        guias_count: 182,
+                        lots_count: 2,
+                        total_value: 21840.00,
+                        provider_breakdown: [
+                            { provider_name: 'Dra. Mariana Costa', guias_count: 102, total_value: 12240.00 },
+                            { provider_name: 'Dr. Rafael Almeida', guias_count: 80, total_value: 9600.00 }
+                        ]
+                    },
+                    {
+                        month_key: '2026-09',
+                        guias_count: 210,
+                        lots_count: 3,
+                        total_value: 25200.00,
+                        provider_breakdown: [
+                            { provider_name: 'Dra. Mariana Costa', guias_count: 120, total_value: 14400.00 },
+                            { provider_name: 'Dr. Rafael Almeida', guias_count: 90, total_value: 10800.00 }
+                        ]
+                    },
+                    {
+                        month_key: '2026-10',
+                        guias_count: 198,
+                        lots_count: 2,
+                        total_value: 23760.00,
+                        provider_breakdown: [
+                            { provider_name: 'Dra. Mariana Costa', guias_count: 110, total_value: 13200.00 },
+                            { provider_name: 'Dr. Rafael Almeida', guias_count: 88, total_value: 10560.00 }
+                        ]
+                    },
+                    {
+                        month_key: '2026-11',
+                        guias_count: 246,
+                        lots_count: 3,
+                        total_value: 29520.00,
+                        provider_breakdown: [
+                            { provider_name: 'Dra. Mariana Costa', guias_count: 140, total_value: 16800.00 },
+                            { provider_name: 'Dr. Rafael Almeida', guias_count: 106, total_value: 12720.00 }
+                        ]
+                    },
+                    {
+                        month_key: '2026-12',
+                        guias_count: 274,
+                        lots_count: 3,
+                        total_value: 32880.00,
+                        provider_breakdown: [
+                            { provider_name: 'Dra. Mariana Costa', guias_count: 154, total_value: 18480.00 },
+                            { provider_name: 'Dr. Rafael Almeida', guias_count: 120, total_value: 14400.00 }
+                        ]
+                    }
                 ];
-                populateBillingHistoryMonthOptions();
+                populateBillingHistoryFilterOptions();
                 window.renderBillingHistoryUI();
                 return;
             }
 
             let rows = Array.isArray(u.clinic_config?.billingHistory) ? [...u.clinic_config.billingHistory] : [];
 
-            if (supabaseClient) {
+            if (supabaseClient && rows.length === 0) {
                 try {
                     const { data, error } = await supabaseClient
                         .from('billing_batches')
@@ -3769,18 +3873,32 @@
             }
 
             state.billingHistory = rows;
-            populateBillingHistoryMonthOptions();
+            populateBillingHistoryFilterOptions();
             window.renderBillingHistoryUI();
         };
 
-        function populateBillingHistoryMonthOptions() {
-            const select = $('billing-history-month-filter');
-            if (!select) return;
-            const prev = select.value || 'all';
-            const months = Array.from(new Set(state.billingHistory.map(r => r.month_key))).sort().reverse();
-            select.innerHTML = `<option value="all">Todos os meses (${months.length})</option>` +
-                months.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(formatMonthLabel(m))}</option>`).join('');
-            if (months.includes(prev) || prev === 'all') select.value = prev;
+        function populateBillingHistoryFilterOptions() {
+            const u = state.currentUser;
+            const fallbackProvider = String(u?.clinic_config?.profNome || u?.clinic_config?.razaoSocial || u?.name || 'Prestador Padrão').trim();
+            const expanded = expandHistoryItemsByProvider(state.billingHistory, fallbackProvider);
+
+            const monthSelect = $('billing-history-month-filter');
+            if (monthSelect) {
+                const prevM = monthSelect.value || 'all';
+                const months = Array.from(new Set(expanded.map(r => r.month_key))).sort().reverse();
+                monthSelect.innerHTML = `<option value="all">Todos os meses (${months.length})</option>` +
+                    months.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(formatMonthLabel(m))}</option>`).join('');
+                if (months.includes(prevM) || prevM === 'all') monthSelect.value = prevM;
+            }
+
+            const provSelect = $('billing-history-provider-filter');
+            if (provSelect) {
+                const prevP = provSelect.value || 'all';
+                const providers = Array.from(new Set(expanded.map(r => r.provider_name))).filter(Boolean).sort();
+                provSelect.innerHTML = `<option value="all">Todos os prestadores (${providers.length})</option>` +
+                    providers.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
+                if (providers.includes(prevP) || prevP === 'all') provSelect.value = prevP;
+            }
         }
 
         window.selectChartMonth = function(monthKey) {
@@ -3791,30 +3909,41 @@
         };
 
         window.renderBillingHistoryUI = function() {
-            const selectedMonth = $('billing-history-month-filter')?.value || 'all';
-            const clearBtn = $('btn-clear-month-filter');
-            if (clearBtn) clearBtn.classList.toggle('hidden', selectedMonth === 'all');
+            const u = state.currentUser;
+            const fallbackProvider = String(u?.clinic_config?.profNome || u?.clinic_config?.razaoSocial || u?.name || 'Prestador Padrão').trim();
+            const expanded = expandHistoryItemsByProvider(state.billingHistory, fallbackProvider);
 
+            const selectedMonth = $('billing-history-month-filter')?.value || 'all';
+            const selectedProvider = $('billing-history-provider-filter')?.value || 'all';
+
+            const clearBtn = $('btn-clear-month-filter');
+            if (clearBtn) clearBtn.classList.toggle('hidden', selectedMonth === 'all' && selectedProvider === 'all');
+
+            const providerFiltered = selectedProvider === 'all'
+                ? expanded
+                : expanded.filter(item => item.provider_name === selectedProvider);
+
+            // Agrega por mês (para o gráfico e KPIs)
             const monthlyMap = new Map();
-            state.billingHistory.forEach(item => {
-                const mk = item.month_key || getMonthKeyFromDate(item.created_at);
+            providerFiltered.forEach(item => {
+                const mk = item.month_key;
                 if (!monthlyMap.has(mk)) {
                     monthlyMap.set(mk, { month_key: mk, batches: 0, guias: 0, value: 0 });
                 }
                 const agg = monthlyMap.get(mk);
-                agg.batches += 1;
+                if (item.is_batch_root) agg.batches += 1;
                 agg.guias += Number(item.guias_count || 0);
                 agg.value = +(agg.value + Number(item.total_value || 0)).toFixed(2);
             });
 
             const sortedAsc = Array.from(monthlyMap.values()).sort((a, b) => a.month_key.localeCompare(b.month_key));
-            const filtered = selectedMonth === 'all'
+            const monthFilteredChart = selectedMonth === 'all'
                 ? sortedAsc
                 : sortedAsc.filter(m => m.month_key === selectedMonth);
 
-            const totalValor = filtered.reduce((s, m) => s + m.value, 0);
-            const totalGuias = filtered.reduce((s, m) => s + m.guias, 0);
-            const mediaMes = filtered.length ? totalValor / filtered.length : 0;
+            const totalValor = monthFilteredChart.reduce((s, m) => s + m.value, 0);
+            const totalGuias = monthFilteredChart.reduce((s, m) => s + m.guias, 0);
+            const mediaMes = monthFilteredChart.length ? totalValor / monthFilteredChart.length : 0;
 
             if ($('hist-kpi-total-valor')) $('hist-kpi-total-valor').textContent = formatBRL(totalValor);
             if ($('hist-kpi-total-guias')) $('hist-kpi-total-guias').textContent = totalGuias.toLocaleString('pt-BR');
@@ -3848,25 +3977,54 @@
                 }
             }
 
+            // Agrega por Mês + Prestador para a tabela detalhada
+            const tableRowsData = selectedMonth === 'all'
+                ? providerFiltered
+                : providerFiltered.filter(item => item.month_key === selectedMonth);
+
+            const monthProviderMap = new Map();
+            tableRowsData.forEach(item => {
+                const key = `${item.month_key}__${item.provider_name}`;
+                if (!monthProviderMap.has(key)) {
+                    monthProviderMap.set(key, {
+                        month_key: item.month_key,
+                        provider_name: item.provider_name,
+                        batches: 0,
+                        guias: 0,
+                        value: 0
+                    });
+                }
+                const rowAgg = monthProviderMap.get(key);
+                rowAgg.batches += 1;
+                rowAgg.guias += Number(item.guias_count || 0);
+                rowAgg.value = +(rowAgg.value + Number(item.total_value || 0)).toFixed(2);
+            });
+
+            const sortedTableRows = Array.from(monthProviderMap.values()).sort((a, b) => {
+                const cmpMonth = b.month_key.localeCompare(a.month_key);
+                if (cmpMonth !== 0) return cmpMonth;
+                return b.value - a.value;
+            });
+
             const tbody = $('billing-history-table-body');
             if (tbody) {
-                const descList = [...filtered].reverse();
-                tbody.innerHTML = descList.length
-                    ? descList.map(m => `
+                tbody.innerHTML = sortedTableRows.length
+                    ? sortedTableRows.map(m => `
                         <tr class="hover:bg-slate-50">
                             <td class="px-4 py-3 font-mono font-extrabold text-navy-900">${escapeHtml(formatMonthLabel(m.month_key))}</td>
+                            <td class="px-4 py-3 font-bold text-navy-800">${escapeHtml(m.provider_name)}</td>
                             <td class="px-4 py-3 font-mono text-slate-600">${m.batches} remessa(s)</td>
                             <td class="px-4 py-3 font-mono text-slate-700">${m.guias.toLocaleString('pt-BR')} guias</td>
                             <td class="px-4 py-3 font-mono font-extrabold text-right text-emerald-700">${formatBRL(m.value)}</td>
                             <td class="px-4 py-3 text-right">
-                                <button type="button" onclick="window.selectChartMonth('${escapeHtml(m.month_key)}')"
+                                <button type="button" onclick="$('billing-history-provider-filter').value = $('billing-history-provider-filter').value === '${escapeHtml(m.provider_name)}' ? 'all' : '${escapeHtml(m.provider_name)}'; window.renderBillingHistoryUI();"
                                     class="px-3 py-1 rounded-lg bg-navy-900 text-gold-300 text-[11px] font-bold cursor-pointer">
-                                    ${selectedMonth === m.month_key ? 'Mostrar Todos' : 'Filtrar Mês'}
+                                    ${selectedProvider === m.provider_name ? 'Ver Todos' : 'Filtrar Prestador'}
                                 </button>
                             </td>
                         </tr>
                     `).join('')
-                    : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nenhum faturamento encontrado para o filtro selecionado.</td></tr>';
+                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nenhum faturamento encontrado para o filtro selecionado.</td></tr>';
             }
         };
 
