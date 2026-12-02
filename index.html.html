@@ -1377,7 +1377,7 @@
             { key: 'numeroGuia', label: 'Nº da Guia *', synonyms: ['numero guia', 'num guia', 'guia', 'numero da guia', 'guia prestador', 'n guia', 'nro guia'] },
             { key: 'carteirinha', label: 'Carteirinha / Matrícula *', synonyms: ['matricula', 'carteirinha', 'carteira', 'numero carteira', 'nro carteira', 'codigo beneficiario'] },
             { key: 'paciente', label: 'Nome do Beneficiário', synonyms: ['beneficiario', 'paciente', 'nome paciente', 'nome beneficiario', 'nome'] },
-            { key: 'dataExecucao', label: 'Data de Execução *', synonyms: ['data', 'data execucao', 'data atendimento', 'data realizacao', 'dt atendimento', 'dt execucao'] },
+            { key: 'dataExecucao', label: 'Data de Execução *', synonyms: ['data', 'atendimento', 'data execucao', 'data atendimento', 'data realizacao', 'dt atendimento', 'dt execucao'] },
             { key: 'codigoProcedimento', label: 'Código Procedimento (TUSS)', synonyms: ['codigo', 'cod procedimento', 'tuss', 'codigo procedimento', 'cod tuss'] },
             { key: 'descricaoProcedimento', label: 'Descrição do Procedimento', synonyms: ['procedimento', 'descricao', 'descricao procedimento', 'desc procedimento', 'servico'] },
             { key: 'quantidade', label: 'Quantidade', synonyms: ['qtd', 'qtde', 'quantidade', 'quant', 'qtd executada'] },
@@ -1678,16 +1678,96 @@
         }
 
         function parseMoney(val) {
-            if (typeof val === 'number') return val;
-            let s = String(val || '').replace(/[R$\s]/g, '').trim();
+            if (typeof val === 'number') return Number.isFinite(val) ? val : 0;
+            let s = String(val || '').replace(/[R$\s"']/g, '').trim();
             if (!s) return 0;
-            if (s.includes(',') && s.includes('.')) {
-                s = s.replace(/\./g, '').replace(',', '.');
-            } else if (s.includes(',')) {
+
+            const hasComma = s.includes(',');
+            const hasDot = s.includes('.');
+
+            if (hasComma && hasDot) {
+                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+                    // Padrão BR: 1.234,56
+                    s = s.replace(/\./g, '').replace(',', '.');
+                } else {
+                    // Padrão US: 1,234.56
+                    s = s.replace(/,/g, '');
+                }
+            } else if (hasComma) {
+                // Vírgula decimal brasileira: 42,76 -> 42.76
                 s = s.replace(',', '.');
+            } else if (hasDot) {
+                // Ponto único: decimal (42.76) ou milhar (1.234)
+                const parts = s.split('.');
+                if (parts.length > 2) {
+                    s = s.replace(/\./g, '');
+                }
             }
+
             const n = parseFloat(s);
             return isNaN(n) ? 0 : n;
+        }
+
+        function parseBrazilianCsvMatrix(text) {
+            const cleanText = String(text || '').replace(/^\uFEFF/, '');
+            const lines = cleanText.split(/\r?\n/).filter(l => l.trim() !== '');
+            if (!lines.length) return [];
+
+            // Detecta o separador mais frequente na 1ª linha (fora de aspas)
+            const firstLine = lines[0];
+            const candidates = [';', ',', '\t'];
+            let delimiter = ';';
+            let bestCount = -1;
+            candidates.forEach(sep => {
+                let inQuotes = false;
+                let count = 0;
+                for (let i = 0; i < firstLine.length; i++) {
+                    const ch = firstLine[i];
+                    if (ch === '"') inQuotes = !inQuotes;
+                    else if (ch === sep && !inQuotes) count++;
+                }
+                if (count > bestCount) {
+                    bestCount = count;
+                    delimiter = sep;
+                }
+            });
+
+            const rows = [];
+            let curRow = [];
+            let curCell = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < cleanText.length; i++) {
+                const ch = cleanText[i];
+                const next = cleanText[i + 1];
+
+                if (ch === '"') {
+                    if (inQuotes && next === '"') {
+                        curCell += '"';
+                        i++;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                } else if (ch === delimiter && !inQuotes) {
+                    curRow.push(curCell.trim());
+                    curCell = '';
+                } else if ((ch === '\r' || ch === '\n') && !inQuotes) {
+                    if (ch === '\r' && next === '\n') i++;
+                    curRow.push(curCell.trim());
+                    if (curRow.some(c => c !== '')) rows.push(curRow);
+                    curRow = [];
+                    curCell = '';
+                } else {
+                    curCell += ch;
+                }
+            }
+
+            if (curCell.length > 0 || curRow.length > 0) {
+                curRow.push(curCell.trim());
+                if (curRow.some(c => c !== '')) rows.push(curRow);
+            }
+
+            return rows;
         }
 
         function parseDateISO(val) {
@@ -2990,16 +3070,22 @@
 
             reader.onload = function(e) {
                 try {
-                    let workbook;
+                    let matrix = [];
                     if (isCsv) {
-                        const text = e.target.result;
-                        workbook = XLSX.read(text, { type: 'string', raw: false });
+                        const bytes = new Uint8Array(e.target.result);
+                        let text = '';
+                        try {
+                            text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+                        } catch (_) {
+                            text = new TextDecoder('windows-1252').decode(bytes);
+                        }
+                        matrix = parseBrazilianCsvMatrix(text);
                     } else {
                         const data = new Uint8Array(e.target.result);
-                        workbook = XLSX.read(data, { type: 'array' });
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                        matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
                     }
-                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                    const matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
                     if (!matrix || matrix.length < 2) {
                         showToast('A planilha está vazia ou não possui cabeçalho.', 'error');
                         return;
@@ -3018,8 +3104,7 @@
                 }
             };
 
-            if (isCsv) reader.readAsText(file, 'ISO-8859-1');
-            else reader.readAsArrayBuffer(file);
+            reader.readAsArrayBuffer(file);
         };
 
         function loadParsedData(fileName, headers, rows) {
