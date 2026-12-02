@@ -154,6 +154,8 @@
                         class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer bg-gold-400 text-navy-950">Início</button>
                     <button type="button" data-landing-tab="como-funciona" onclick="window.switchLandingTab('como-funciona')"
                         class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Como funciona</button>
+                    <button type="button" data-landing-tab="guia-consulta" onclick="window.switchLandingTab('guia-consulta')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Faturar Guias</button>
                     <button type="button" data-landing-tab="recursos" onclick="window.switchLandingTab('recursos')"
                         class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Recursos</button>
                     <button type="button" data-landing-tab="planos" onclick="window.switchLandingTab('planos')"
@@ -179,6 +181,8 @@
                     class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap bg-gold-400 text-navy-950">Início</button>
                 <button type="button" data-landing-tab="como-funciona" onclick="window.switchLandingTab('como-funciona')"
                     class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Como funciona</button>
+                <button type="button" data-landing-tab="guia-consulta" onclick="window.switchLandingTab('guia-consulta')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Faturar Guias</button>
                 <button type="button" data-landing-tab="recursos" onclick="window.switchLandingTab('recursos')"
                     class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Recursos</button>
                 <button type="button" data-landing-tab="planos" onclick="window.switchLandingTab('planos')"
@@ -208,7 +212,7 @@
                             </h1>
 
                             <p class="text-base sm:text-lg text-blue-100/85 max-w-2xl leading-relaxed">
-                                Transforme relatórios CSV e Excel de qualquer convênio em lotes <strong class="text-white">SP/SADT</strong> validados no padrão <strong class="text-gold-300">ANS 4.03.00</strong> — com cálculo automático de Hash MD5, divisão de 100 guias por lote e zero redigitação.
+                                Transforme relatórios CSV e Excel de qualquer convênio em lotes <strong class="text-white">SP/SADT</strong> e <strong class="text-white">Guia de Consulta</strong> validados no padrão <strong class="text-gold-300">ANS 4.03.00</strong> — com cálculo automático de Hash MD5, divisão de 100 guias por lote e zero redigitação.
                             </p>
 
                             <div class="flex flex-wrap items-center gap-4 pt-2">
@@ -343,13 +347,150 @@
                             <p class="text-sm text-slate-600 mt-2 leading-relaxed">Geração oficial ANS 4.03.00 com Hash MD5 e divisão automática a cada 100 guias, marcando cada lote baixado como <strong class="text-emerald-600">Feito</strong>.</p>
                         </div>
                     </div>
-                    <div class="mt-12 flex flex-wrap items-center gap-4">
+
+                    <!-- Comparativo Direto: Sistema Comum vs TissClick -->
+                    <div class="mt-14 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-navy-900 px-6 sm:px-8 py-6 border-b border-gold-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">Por que escolher o TissClick?</span>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Faturamento Comum vs. TissClick</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold self-start sm:self-auto">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span>Segurança ANS 4.03.00</span>
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <!-- Coluna 1: Sistema Comum -->
+                            <div class="p-6 sm:p-8 bg-slate-50/70 space-y-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </div>
+                                    <h4 class="text-base font-extrabold text-slate-700">Sistema Comum / Digitação Manual</h4>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-600">
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Horas digitando guia por guia:</strong> retrabalho manual todo fechamento de mês no portal do convênio.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Alto risco de glosa por erro técnico:</strong> acentos, campos vazios, versão XSD desatualizada ou Hash MD5 inválido travam o lote.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Exige trocar seu prontuário ou pagar caro:</strong> sistemas engessados com mensalidades altas e implantação demorada.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Sem controle de remessas:</strong> fácil esquecer guias canceladas no meio da planilha ou enviar o mesmo lote duas vezes.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Coluna 2: TissClick -->
+                            <div class="p-6 sm:p-8 bg-white space-y-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    </div>
+                                    <h4 class="text-base font-extrabold text-navy-900">TissClick — Inteligência em Faturamento</h4>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-700">
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Conversão em segundos:</strong> importe a planilha que você já usa (CSV ou Excel) e gere SP/SADT e Guia de Consulta em 1 clique.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Blindado contra glosas técnicas:</strong> sanitização ISO-8859-1, cálculo oficial de Hash MD5 e divisão automática a cada 100 guias.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Mantém seu sistema atual + LGPD 100%:</strong> não exige migração e processa os dados dos pacientes 100% na memória do navegador.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Teste real sem risco:</strong> faça seu <strong>1º faturamento completo grátis</strong>, valide direto no portal da operadora e só assine depois.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex flex-wrap items-center gap-4">
                         <button type="button" onclick="window.openAuthModal('register')" class="gold-btn px-7 py-3.5 rounded-xl font-bold text-sm transition cursor-pointer inline-flex items-center gap-2">
                             <span>Fazer 1º faturamento grátis</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
                         </button>
                         <button type="button" onclick="window.enterDemoMode()" class="px-6 py-3.5 rounded-xl font-semibold text-sm text-navy-900 bg-white border border-slate-300 hover:border-navy-700 transition cursor-pointer inline-flex items-center gap-2">
                             <i data-lucide="play-circle" class="w-4 h-4 text-gold-600"></i><span>Testar demonstração</span>
                         </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA: FATURAR GUIAS (SP/SADT + GUIA DE CONSULTA) -->
+            <section id="landing-tab-guia-consulta" class="landing-tab-panel hidden flex-1 hero-bg tech-grid w-full py-16 lg:py-24 px-5 sm:px-10 lg:px-14 text-white flex items-center">
+                <div class="max-w-[1440px] mx-auto w-full">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-wider">
+                                <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-gold-400"></i>
+                                <span>SP/SADT & Guia de Consulta • Inclusos em Todos os Planos</span>
+                            </div>
+                            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                                Faturar Guias <span class="text-gold-400">SP/SADT e Consulta</span> em Lote
+                            </h2>
+                            <p class="text-base text-blue-100/85 leading-relaxed max-w-2xl">
+                                Em uma única tela, sua clínica escolhe entre <strong class="text-white">Guia SP/SADT</strong> (<code class="font-mono text-gold-300 bg-navy-950/80 px-1.5 py-0.5 rounded">&lt;ans:guiaSP-SADT&gt;</code>) e <strong class="text-gold-300">Guia de Consulta</strong> (<code class="font-mono text-gold-300 bg-navy-950/80 px-1.5 py-0.5 rounded">&lt;ans:guiaConsulta&gt;</code>) no padrão oficial <strong class="text-white">ANS 4.03.00</strong> — tudo incluso na mesma franquia mensal do seu plano.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button type="button" onclick="window.openAuthModal('register')"
+                                    class="gold-btn px-7 py-3.5 rounded-xl font-bold text-sm transition cursor-pointer inline-flex items-center gap-2">
+                                    <span>Fazer 1º faturamento grátis</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="window.enterDemoMode('sadt')"
+                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 transition cursor-pointer inline-flex items-center gap-2">
+                                    <i data-lucide="clipboard-list" class="w-4 h-4 text-gold-400"></i>
+                                    <span>Testar SP/SADT</span>
+                                </button>
+                                <button type="button" onclick="window.enterDemoMode('consulta')"
+                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 transition cursor-pointer inline-flex items-center gap-2">
+                                    <i data-lucide="stethoscope" class="w-4 h-4 text-gold-400"></i>
+                                    <span>Testar Guia de Consulta</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="glass-card rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
+                                <div class="flex items-center justify-between pb-3 border-b border-blue-300/15">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-gold-400">2 Modelos Oficiais no Mesmo Lugar</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">ANS 4.03.00</span>
+                                </div>
+                                <ul class="space-y-3 text-xs sm:text-sm text-blue-100/90">
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Guia SP/SADT:</strong> Terapias (psicologia, fisioterapia, fono, TO), exames e procedimentos seriados com agrupamento automático de itens.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Guia de Consulta:</strong> Consultas médicas e multidisciplinares com Tipo de Consulta (<span class="font-mono">1</span> Primeira, <span class="font-mono">2</span> Seguimento, <span class="font-mono">3</span> Pré-Natal) e TUSS <span class="font-mono text-gold-300">10101012</span>.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Contratado & Profissional:</strong> CNPJ, CNES, Conselho (CRM, CRP, CREFITO, CRN, etc.), UF e CBO-S preenchidos automaticamente.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Mesma Franquia de Guias:</strong> Todas as guias (Consulta + SP/SADT) somam dentro do limite mensal já incluso no seu plano.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -498,7 +639,7 @@
                 <nav id="app-nav-tabs" class="hidden md:flex items-center gap-1.5 bg-navy-950/60 p-1 rounded-xl border border-blue-400/15">
                     <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')"
                         class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
-                        <i data-lucide="file-code" class="w-4 h-4"></i><span>Conversor XML</span>
+                        <i data-lucide="file-code" class="w-4 h-4"></i><span>Faturar Guias</span>
                     </button>
                     <button type="button" data-tab="history" onclick="window.switchAppTab('history')"
                         class="app-tab-btn px-4 py-2 rounded-lg text-xs font-semibold transition cursor-pointer flex items-center gap-2 text-blue-100 hover:text-white">
@@ -539,7 +680,7 @@
             </div>
 
             <div class="flex md:hidden items-center gap-1 px-4 pb-2.5 overflow-x-auto">
-                <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Conversor XML</button>
+                <button type="button" data-tab="converter" onclick="window.switchAppTab('converter')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Faturar Guias</button>
                 <button type="button" data-tab="history" onclick="window.switchAppTab('history')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Meus Faturamentos</button>
                 <button type="button" data-tab="clinic" onclick="window.switchAppTab('clinic')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Minha Clínica</button>
                 <button type="button" data-tab="billing" onclick="window.switchAppTab('billing')" class="app-tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-blue-100 whitespace-nowrap">Planos e Boletos</button>
@@ -565,13 +706,47 @@
             <!-- ABA 1: CONVERSOR XML TISS                            -->
             <!-- ==================================================== -->
             <section id="panel-converter" class="space-y-6">
+                <!-- Seletor Destacado do Tipo de Guia (SP/SADT vs Guia de Consulta) -->
+                <div class="bg-white rounded-2xl border-2 border-gold-400/70 p-4 sm:p-5 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-4 ring-4 ring-gold-400/10">
+                    <div class="flex items-start sm:items-center gap-3">
+                        <div id="guide-type-icon-box" class="w-11 h-11 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
+                            <i data-lucide="file-code-2" class="w-5 h-5"></i>
+                        </div>
+                        <div>
+                            <div class="flex flex-wrap items-center gap-2">
+                                <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-300 text-[10px] font-extrabold uppercase tracking-wider">Passo 1 • Obrigatório</span>
+                                <span class="text-[11px] font-extrabold uppercase tracking-wider text-navy-900">Escolha o Tipo de Guia:</span>
+                                <span id="guide-type-active-badge" class="px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-300 text-xs font-extrabold">
+                                    Guia SP/SADT (Terapias, Exames e Procedimentos)
+                                </span>
+                            </div>
+                            <p id="guide-type-active-desc" class="text-xs text-slate-600 mt-1">
+                                Selecione ao lado se deseja faturar <strong>Guia SP/SADT</strong> ou <strong>Guia de Consulta</strong> (ambas inclusas no mesmo pacote).
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 bg-navy-950 p-1.5 rounded-xl border-2 border-gold-400/60 shadow-lg shrink-0 gap-1.5">
+                        <button id="btn-guide-type-sadt" type="button" onclick="window.setGuideType('sadt')"
+                            class="px-4 py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 bg-gold-400 text-navy-950 shadow-sm">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>Guia SP/SADT</span>
+                        </button>
+                        <button id="btn-guide-type-consulta" type="button" onclick="window.setGuideType('consulta')"
+                            class="px-4 py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 text-blue-100 hover:text-white">
+                            <i data-lucide="stethoscope" class="w-4 h-4"></i>
+                            <span>Guia de Consulta</span>
+                        </button>
+                    </div>
+                </div>
+
                 <!-- Etapa 1: Upload -->
                 <div id="converter-step-upload" class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-10 shadow-sm text-center space-y-5">
                     <div class="w-16 h-16 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center mx-auto shadow-lg">
                         <i data-lucide="upload-cloud" class="w-8 h-8"></i>
                     </div>
                     <div class="max-w-xl mx-auto">
-                        <h2 class="text-xl sm:text-2xl font-extrabold text-navy-900">Importar Relatório do Convênio</h2>
+                        <h2 id="upload-step-title" class="text-xl sm:text-2xl font-extrabold text-navy-900">Importar Relatório — Guia SP/SADT</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1.5">Envie arquivos <strong>.CSV</strong>, <strong>.XLSX</strong> ou <strong>.XLS</strong>. Seus dados são processados 100% na memória do navegador (LGPD).</p>
                     </div>
 
@@ -596,7 +771,10 @@
                     <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
                         <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-100">
                             <div>
-                                <h3 class="text-base font-extrabold text-navy-900">Parâmetros do Lote XML TISS</h3>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h3 class="text-base font-extrabold text-navy-900">Parâmetros do Lote XML TISS</h3>
+                                    <span id="config-guide-type-pill" class="px-2.5 py-0.5 rounded-md bg-navy-900 text-gold-300 text-[11px] font-bold">SP/SADT</span>
+                                </div>
                                 <p id="loaded-file-info" class="text-xs text-slate-500 mt-0.5">Arquivo carregado</p>
                             </div>
                             <button type="button" onclick="window.resetConverter()"
@@ -606,27 +784,38 @@
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Atalho de Operadora</label>
-                                <select id="param-operadora-preset" onchange="if(this.value) $('param-registro-ans').value = this.value"
-                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-navy-700">
-                                    <option value="">Selecionar operadora...</option>
-                                    <option value="302147">Prevent Senior (302147)</option>
-                                    <option value="005711">Bradesco Saúde (005711)</option>
-                                    <option value="006246">SulAmérica (006246)</option>
-                                    <option value="326305">Amil (326305)</option>
-                                    <option value="359017">NotreDame Intermédica (359017)</option>
-                                    <option value="368253">Hapvida (368253)</option>
-                                    <option value="000582">Porto Seguro (000582)</option>
-                                    <option value="339679">Unimed (339679)</option>
-                                </select>
+                            <div class="sm:col-span-2 lg:col-span-2 p-3.5 rounded-xl bg-amber-50/80 border-2 border-amber-400/80 shadow-sm space-y-3">
+                                <div class="flex flex-wrap items-center justify-between gap-2">
+                                    <span class="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-navy-900">
+                                        <i data-lucide="alert-circle" class="w-3.5 h-3.5 text-amber-600"></i>
+                                        <span>Identificação da Operadora</span>
+                                    </span>
+                                    <span id="ans-required-badge" class="px-2 py-0.5 rounded-md bg-amber-500 text-navy-950 text-[10px] font-extrabold uppercase">Obrigatório *</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div>
+                                        <label class="block text-xs font-bold text-navy-900 mb-1">Atalho de Operadora</label>
+                                        <select id="param-operadora-preset" onchange="if(this.value){ $('param-registro-ans').value = this.value; window.updateAnsFieldHighlight(); }"
+                                            class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-300 text-xs font-semibold text-navy-900 bg-white focus:outline-none focus:border-navy-700">
+                                            <option value="">Selecionar operadora...</option>
+                                            <option value="302147">Prevent Senior (302147)</option>
+                                            <option value="005711">Bradesco Saúde (005711)</option>
+                                            <option value="006246">SulAmérica (006246)</option>
+                                            <option value="326305">Amil (326305)</option>
+                                            <option value="359017">NotreDame Intermédica (359017)</option>
+                                            <option value="368253">Hapvida (368253)</option>
+                                            <option value="000582">Porto Seguro (000582)</option>
+                                            <option value="339679">Unimed (339679)</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-extrabold text-navy-900 mb-1">Registro ANS (6 dígitos) *</label>
+                                        <input id="param-registro-ans" type="text" maxlength="6" placeholder="Ex: 302147" oninput="window.updateAnsFieldHighlight()"
+                                            class="w-full px-3 py-2.5 rounded-xl border-2 border-amber-400 bg-white font-mono font-bold text-xs text-navy-900 focus:outline-none focus:border-navy-700">
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <label class="block text-xs font-bold text-slate-700 mb-1">Registro ANS (6 dígitos) *</label>
-                                <input id="param-registro-ans" type="text" maxlength="6" placeholder="Ex: 302147"
-                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:border-navy-700">
-                            </div>
-                            <div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-end">
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Versão TISS</label>
                                 <select id="param-tiss-version" onchange="window.syncTissVersion(this.value)"
                                     class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs bg-white focus:outline-none focus:border-navy-700">
@@ -637,10 +826,10 @@
                                     <option value="3.05.00">3.05.00</option>
                                 </select>
                             </div>
-                            <div>
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col justify-end">
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Nº Inicial do Lote</label>
                                 <input id="param-lote-num" type="number" min="1" value="1"
-                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs focus:outline-none focus:border-navy-700">
+                                    class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono text-xs bg-white focus:outline-none focus:border-navy-700">
                             </div>
                         </div>
 
@@ -934,6 +1123,31 @@
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Descrição Padrão do Procedimento</label>
                                 <input id="cfg-desc-proc" type="text"
                                     class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-navy-700">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 border-t border-slate-100">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-navy-900 mb-3">Complemento Automático — Guia de Consulta</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Consulta Padrão (Campo 35)</label>
+                                <select id="cfg-consulta-tipo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-navy-700">
+                                    <option value="1">1 - Primeira Consulta</option>
+                                    <option value="2">2 - Seguimento</option>
+                                    <option value="3">3 - Pré-Natal</option>
+                                    <option value="4">4 - Por Encaminhamento</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Código TUSS Consulta Padrão (Campo 34)</label>
+                                <input id="cfg-consulta-codigo" type="text" maxlength="10" placeholder="10101012"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-700 mb-1">Valor Padrão da Consulta (R$)</label>
+                                <input id="cfg-consulta-valor" type="text" placeholder="Ex: 120,00"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono text-sm focus:outline-none focus:border-navy-700">
                             </div>
                         </div>
                     </div>
@@ -1376,10 +1590,13 @@
             caraterAtendimento: '1',
             tipoAtendimento: '03',
             regimeAtendimento: '01',
-            indicacaoAcidente: '9'
+            indicacaoAcidente: '9',
+            consultaTipoPadrao: '1',
+            consultaCodigoPadrao: '10101012',
+            consultaValorPadrao: ''
         };
 
-        const MAPPING_FIELDS = [
+        const MAPPING_FIELDS_SADT = [
             { key: 'numeroGuia', label: 'Nº da Guia *', synonyms: ['numero guia', 'num guia', 'guia', 'numero da guia', 'guia prestador', 'n guia', 'nro guia'] },
             { key: 'carteirinha', label: 'Carteirinha / Matrícula *', synonyms: ['matricula', 'carteirinha', 'carteira', 'numero carteira', 'nro carteira', 'codigo beneficiario'] },
             { key: 'paciente', label: 'Nome do Beneficiário', synonyms: ['beneficiario', 'paciente', 'nome paciente', 'nome beneficiario', 'nome'] },
@@ -1392,102 +1609,118 @@
             { key: 'status', label: 'Status da Guia (Filtro)', synonyms: ['status', 'situacao', 'estado', 'status guia'] }
         ];
 
-        const NON_BILLABLE_STATUS = ['cancelad', 'glosad', 'negad', 'recusad', 'estornad', 'excluid', 'rejeitad', 'inativ'];
+        const MAPPING_FIELDS_CONSULTA = [
+            { key: 'numeroGuia', label: 'Nº da Guia de Consulta *', synonyms: ['numero guia', 'num guia', 'guia', 'numero da guia', 'guia prestador', 'n guia', 'nro guia'] },
+            { key: 'carteirinha', label: 'Carteirinha / Matrícula *', synonyms: ['matricula', 'carteirinha', 'carteira', 'numero carteira', 'nro carteira', 'codigo beneficiario'] },
+            { key: 'paciente', label: 'Nome do Beneficiário', synonyms: ['beneficiario', 'paciente', 'nome paciente', 'nome beneficiario', 'nome'] },
+            { key: 'prestador', label: 'Profissional Executante', synonyms: ['prestador', 'profissional', 'medico', 'executante', 'nome profissional', 'nome prestador', 'especialista'] },
+            { key: 'dataExecucao', label: 'Data da Consulta *', synonyms: ['data', 'atendimento', 'data consulta', 'data atendimento', 'data execucao', 'dt atendimento'] },
+            { key: 'tipoConsulta', label: 'Tipo de Consulta (1=Primeira, 2=Seguimento)', synonyms: ['tipo consulta', 'tipo de consulta', 'consulta', 'modalidade', 'primeira', 'seguimento'] },
+            { key: 'codigoProcedimento', label: 'Código TUSS Consulta (Padrão 10101012)', synonyms: ['codigo', 'cod procedimento', 'tuss', 'codigo procedimento', 'cod tuss'] },
+            { key: 'valorUnitario', label: 'Valor da Consulta (R$) *', synonyms: ['valor autorizado', 'valor consulta', 'valor unitario', 'valor', 'vlr', 'valor pago', 'valor total'] },
+            { key: 'status', label: 'Status da Guia (Filtro)', synonyms: ['status', 'situacao', 'estado', 'status guia'] }
+        ];
+
+        function getActiveMappingFields() {
+            return state.guideType === 'consulta' ? MAPPING_FIELDS_CONSULTA : MAPPING_FIELDS_SADT;
+        }
+
+        const NON_BILLABLE_STATUS = [
+            'cancelada', 'cancelado', 'glosada', 'glosado', 'negada', 'negado',
+            'recusada', 'recusado', 'estornada', 'estornado', 'excluida', 'excluido',
+            'rejeitada', 'rejeitado', 'inativa', 'inativo'
+        ];
 
         const PRICING_PLANS = [
             {
                 code: 'start',
                 name: 'Start',
                 tier: 'primary',
+                scope: '1 CNPJ/CPF',
                 maxGuias: 120,
                 limitLabel: 'Até 120 guias/mês',
-                scope: '1 CNPJ/CPF',
                 monthlyPrice: 49.90,
-                annualMonthlyEquiv: 42.41,
+                annualMonthlyEquiv: 42.42,
                 annualTotal: 508.98,
                 annualSavings: 89.82,
-                badge: '',
                 features: [
-                    'Padrão oficial ANS TISS 4.03.00',
-                    'Validação automática pré-envio + Hash MD5',
-                    '1 CNPJ ou CPF cadastrado',
-                    'Suporte dedicado via WhatsApp'
+                    'Até 120 guias SP/SADT e Consulta por mês',
+                    'Validação oficial ANS TISS 4.03.00 + MD5',
+                    'Divisão automática a cada 100 guias',
+                    '1º faturamento completo grátis para validar'
                 ]
             },
             {
                 code: 'pro',
                 name: 'Pro',
                 tier: 'primary',
+                badge: 'Mais Escolhido',
+                scope: '1 CNPJ/CPF',
                 maxGuias: 500,
                 limitLabel: 'Até 500 guias/mês',
-                scope: '1 CNPJ/CPF',
                 monthlyPrice: 89.90,
                 annualMonthlyEquiv: 76.42,
                 annualTotal: 916.98,
                 annualSavings: 161.82,
-                badge: 'Mais Escolhido',
                 features: [
-                    'Padrão oficial ANS TISS 4.03.00',
-                    'Validação automática + Deduplicação inteligente',
-                    '1 CNPJ ou CPF (ilimitados profissionais)',
-                    'Suporte prioritário via WhatsApp'
+                    'Até 500 guias SP/SADT e Consulta por mês',
+                    'Deduplicação automática de guias e itens',
+                    'Painel mensal com gráfico por prestador',
+                    'Suporte remoto assistido por 2h sob demanda'
                 ]
             },
             {
                 code: 'escala',
                 name: 'Escala',
                 tier: 'primary',
+                scope: 'Clínicas em Expansão',
                 maxGuias: 2000,
                 limitLabel: 'Até 2.000 guias/mês',
-                scope: 'Multi-CNPJ',
                 monthlyPrice: 149.90,
                 annualMonthlyEquiv: 127.42,
                 annualTotal: 1528.98,
                 annualSavings: 269.82,
-                badge: '',
                 features: [
-                    'Padrão oficial ANS TISS 4.03.00',
-                    'Divisão automática de 100 guias/lote + ZIP',
-                    'Multi-CNPJ (várias unidades ou clínicas)',
-                    'Suporte prioritário via WhatsApp'
+                    'Até 2.000 guias SP/SADT e Consulta por mês',
+                    'Múltiplos prestadores no mesmo lote XML',
+                    'Exportação em pacote .ZIP em 1 clique',
+                    'Atendimento prioritário via WhatsApp'
                 ]
             },
             {
                 code: 'master',
                 name: 'Master',
                 tier: 'high-volume',
+                scope: 'Alto Volume',
                 maxGuias: 5000,
                 limitLabel: 'Até 5.000 guias/mês',
-                scope: 'Multi-CNPJ',
                 monthlyPrice: 249.90,
-                annualMonthlyEquiv: 212.41,
+                annualMonthlyEquiv: 212.42,
                 annualTotal: 2548.98,
                 annualSavings: 449.82,
-                badge: 'Alto Volume',
                 features: [
-                    'Até 5.000 guias/mês (R$ 0,05/guia no teto)',
-                    'Multi-CNPJ ideal para clínicas grandes e assessorias',
-                    'Controle de lotes "Feito" e reemissão 2ª via',
-                    'Suporte prioritário via WhatsApp'
+                    'Até 5.000 guias SP/SADT e Consulta por mês',
+                    'Ideal para policlínicas e centros de terapia',
+                    'Histórico completo de faturamentos por mês',
+                    'Suporte técnico dedicado'
                 ]
             },
             {
                 code: 'enterprise',
                 name: 'Enterprise',
                 tier: 'high-volume',
+                scope: 'Assessorias e Redes',
                 maxGuias: 10000,
                 limitLabel: 'Até 10.000 guias/mês',
-                scope: 'Multi-CNPJ + Suporte VIP',
                 monthlyPrice: 399.90,
-                annualMonthlyEquiv: 339.91,
+                annualMonthlyEquiv: 339.92,
                 annualTotal: 4078.98,
                 annualSavings: 719.82,
-                badge: 'Máxima Escala',
                 features: [
-                    'Até 10.000 guias/mês (R$ 0,04/guia no teto)',
-                    'Multi-CNPJ ilimitado para redes e assessorias',
-                    'Mapeamento personalizado de operadoras',
-                    'Suporte VIP direto no WhatsApp'
+                    'Até 10.000 guias SP/SADT e Consulta por mês',
+                    'Performance máxima para grandes remessas',
+                    'Acompanhamento mensal de faturamento',
+                    'Suporte prioritário direto com especialistas'
                 ]
             }
         ];
@@ -1565,6 +1798,7 @@
             adminBackupUser: null,
             supportExpiresAt: null,
             activeTab: 'converter',
+            guideType: 'sadt',
             rawHeaders: [],
             rawRows: [],
             fileName: '',
@@ -2228,34 +2462,35 @@
                                     <h3 class="text-xl font-extrabold text-white">${plan.name}</h3>
                                     <span class="px-2.5 py-0.5 rounded-lg bg-white/10 text-blue-100 text-[11px] font-semibold">${plan.scope}</span>
                                 </div>
-                                <p class="text-2xl sm:text-3xl font-extrabold text-gold-400 tracking-tight">${plan.limitLabel}</p>
-
-                                <div class="pt-2">
+                                <p class="text-2xl font-extrabold text-gold-400">${plan.limitLabel}</p>
+                                <div class="pt-1">
                                     <div class="flex items-baseline gap-1">
-                                        <span class="text-sm font-bold text-blue-200">R$</span>
-                                        <span class="text-4xl font-extrabold font-mono text-white">${priceParts[0]}</span>
+                                        <span class="text-sm font-semibold text-blue-200">R$</span>
+                                        <span class="text-4xl font-extrabold font-mono text-white tracking-tight">${priceParts[0]}</span>
                                         <span class="text-lg font-bold font-mono text-gold-300">,${priceParts[1]}</span>
-                                        <span class="text-xs text-blue-200/80">/mês</span>
+                                        <span class="text-xs text-blue-200/75">/mês</span>
                                     </div>
-                                    ${isAnnual
-                                        ? `<p class="text-xs text-emerald-300 font-semibold mt-1">Total anual ${formatBRL(plan.annualTotal)} • Economize ${formatBRL(plan.annualSavings)}/ano</p>`
-                                        : `<p class="text-xs text-blue-200/70 mt-1">Sem fidelidade • Ou ${formatBRL(plan.annualMonthlyEquiv)}/mês no anual</p>`}
+                                    <p class="text-xs text-emerald-300 font-medium mt-1">
+                                        ${isAnnual
+                                            ? `Cobrado R$ ${plan.annualTotal.toFixed(2).replace('.', ',')} / ano (Economize R$ ${plan.annualSavings.toFixed(2).replace('.', ',')})`
+                                            : 'Cobrança mensal • Sem fidelidade'}
+                                    </p>
                                 </div>
                             </div>
 
-                            <ul class="${isWide ? 'lg:col-span-4 space-y-2.5' : 'space-y-2.5 pt-4 border-t border-blue-400/15'} text-xs sm:text-sm text-blue-100/90">
-                                ${plan.features.map(ft => `
+                            <ul class="${isWide ? 'lg:col-span-4 space-y-2' : 'space-y-2.5 border-t border-blue-400/15 pt-4'} text-xs sm:text-sm text-blue-100/85">
+                                ${plan.features.map(f => `
                                     <li class="flex items-start gap-2.5">
                                         <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
-                                        <span>${ft}</span>
+                                        <span>${f}</span>
                                     </li>
                                 `).join('')}
                             </ul>
 
-                            <div class="${isWide ? 'lg:col-span-3' : 'pt-6'}">
+                            <div class="${isWide ? 'lg:col-span-3' : 'pt-2'}">
                                 <button data-plan-cta type="button" onclick="window.selectPlanForCheckout('${plan.code}')"
                                     class="w-full py-3.5 px-5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center justify-center gap-2 ${isRec || plan.code === 'pro' ? 'gold-btn' : 'bg-white/10 hover:bg-gold-400 hover:text-navy-950 text-white border border-gold-400/35'}">
-                                    <span>Assinar ${plan.name}</span>
+                                    <span>Testar grátis no plano ${plan.name}</span>
                                     <i data-lucide="arrow-right" class="w-4 h-4"></i>
                                 </button>
                             </div>
@@ -2278,18 +2513,36 @@
                             Seu 1º faturamento é 100% grátis. Sem fidelidade no mensal ou <strong class="text-gold-300">15% OFF</strong> no anual.
                         </p>
 
-                        <div class="pt-3 flex justify-center">
-                            <div class="inline-flex items-center p-1.5 rounded-2xl bg-navy-950/90 border border-gold-400/35 shadow-xl gap-1">
+                        <div class="pt-3 flex flex-col items-center gap-2.5">
+                            <span class="text-[11px] font-bold uppercase tracking-widest text-gold-300 flex items-center gap-1.5">
+                                <i data-lucide="mouse-pointer-click" class="w-3.5 h-3.5 text-gold-400"></i>
+                                <span>Clique abaixo para alternar entre cobrança Mensal ou Anual:</span>
+                            </span>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 w-full max-w-xl p-2 rounded-2xl bg-navy-950/95 border-2 border-gold-400/50 shadow-2xl gap-2">
                                 <button type="button" onclick="window.setPricingCycle('monthly')"
-                                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer ${!isAnnual ? 'bg-white text-navy-950 shadow-md' : 'text-blue-200 hover:text-white'}">
-                                    Mensal
+                                    class="px-5 py-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2.5 ${!isAnnual ? 'bg-white text-navy-950 shadow-lg ring-2 ring-gold-400 scale-[1.01]' : 'bg-white/5 hover:bg-white/10 text-blue-100 border border-blue-400/25'}">
+                                    <span class="w-4 h-4 rounded-full flex items-center justify-center border-2 ${!isAnnual ? 'border-navy-950 bg-navy-950 text-gold-400' : 'border-blue-300/60'}">
+                                        ${!isAnnual ? '<span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>' : ''}
+                                    </span>
+                                    <div class="text-left">
+                                        <span class="block leading-tight">Plano Mensal</span>
+                                        <span class="block text-[10px] font-medium ${!isAnnual ? 'text-slate-600' : 'text-blue-200/70'}">Sem fidelidade</span>
+                                    </div>
                                 </button>
                                 <button type="button" onclick="window.setPricingCycle('annual')"
-                                    class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition cursor-pointer flex items-center gap-2 ${isAnnual ? 'gold-btn' : 'text-blue-200 hover:text-white'}">
-                                    <span>Anual — Economize 15%</span>
-                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isAnnual ? 'bg-navy-950 text-gold-300' : 'bg-gold-400/20 text-gold-300 border border-gold-400/40'}">
-                                        Quase 2 meses grátis
+                                    class="px-5 py-3.5 rounded-xl text-xs sm:text-sm font-extrabold transition-all cursor-pointer flex items-center justify-center gap-2.5 ${isAnnual ? 'gold-btn ring-2 ring-white/80 scale-[1.01]' : 'bg-white/5 hover:bg-white/10 text-blue-100 border border-gold-400/35'}">
+                                    <span class="w-4 h-4 rounded-full flex items-center justify-center border-2 ${isAnnual ? 'border-navy-950 bg-navy-950 text-gold-400' : 'border-gold-400/70'}">
+                                        ${isAnnual ? '<span class="w-1.5 h-1.5 rounded-full bg-gold-400"></span>' : ''}
                                     </span>
+                                    <div class="text-left">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="leading-tight">Plano Anual</span>
+                                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isAnnual ? 'bg-navy-950 text-gold-300' : 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'}">
+                                                15% OFF
+                                            </span>
+                                        </div>
+                                        <span class="block text-[10px] font-semibold ${isAnnual ? 'text-navy-900/80' : 'text-gold-300/85'}">Quase 2 meses grátis</span>
+                                    </div>
                                 </button>
                             </div>
                         </div>
@@ -2760,7 +3013,7 @@
         // ============================================================
         // 5. MODO DEMONSTRAÇÃO, SUPORTE 2H, ENTRADA NO APP E MINHA CLÍNICA
         // ============================================================
-        window.enterDemoMode = function() {
+        window.enterDemoMode = function(initialGuideType = 'sadt') {
             state.adminBackupUser = null;
             state.supportExpiresAt = null;
             state.currentUser = {
@@ -2779,6 +3032,9 @@
                 isDemo: true
             };
             enterApp();
+            if (initialGuideType === 'consulta') {
+                window.setGuideType('consulta');
+            }
             showToast('Modo demonstração ativado! Teste livremente o conversor.', 'info');
         };
 
@@ -2936,6 +3192,7 @@
 
             populateClinicForm();
             updateSupportGrantCardUI();
+            window.setGuideType(state.guideType || 'sadt', true);
             window.syncTissVersion(u.clinic_config?.tissVersion || '4.03.00');
             window.switchAppTab(isAdmin ? 'admin' : 'converter');
             safeIcons();
@@ -2980,14 +3237,104 @@
             if ($('cfg-cbos')) $('cfg-cbos').value = cfg.cbos || '999999';
             if ($('cfg-indicacao')) $('cfg-indicacao').value = cfg.indicacaoClinica || '';
             if ($('cfg-desc-proc')) $('cfg-desc-proc').value = cfg.descProcedimento || '';
+            if ($('cfg-consulta-tipo')) $('cfg-consulta-tipo').value = cfg.consultaTipoPadrao || '1';
+            if ($('cfg-consulta-codigo')) $('cfg-consulta-codigo').value = cfg.consultaCodigoPadrao || '10101012';
+            if ($('cfg-consulta-valor')) $('cfg-consulta-valor').value = cfg.consultaValorPadrao || '';
 
             if ($('param-registro-ans') && cfg.registroANS) $('param-registro-ans').value = cfg.registroANS;
             if ($('param-lote-num')) $('param-lote-num').value = cfg.nextLote || 1;
+            window.updateAnsFieldHighlight();
         }
+
+        window.updateAnsFieldHighlight = function() {
+            const input = $('param-registro-ans');
+            const badge = $('ans-required-badge');
+            if (!input || !badge) return;
+            const digits = onlyDigits(input.value);
+            if (digits.length === 6) {
+                badge.textContent = 'ANS OK ✓';
+                badge.className = 'px-2 py-0.5 rounded-md bg-emerald-600 text-white text-[10px] font-extrabold uppercase';
+                input.classList.remove('border-amber-400');
+                input.classList.add('border-emerald-500');
+            } else {
+                badge.textContent = 'Obrigatório *';
+                badge.className = 'px-2 py-0.5 rounded-md bg-amber-500 text-navy-950 text-[10px] font-extrabold uppercase';
+                input.classList.remove('border-emerald-500');
+                input.classList.add('border-amber-400');
+            }
+        };
+
+        // ============================================================
+        // 6. UPLOAD, LEITURA CSV/XLSX E MAPEAMENTO (SP/SADT E CONSULTA)
+        // ============================================================
+        window.setGuideType = function(type, silent = false) {
+            const isConsulta = type === 'consulta';
+            state.guideType = isConsulta ? 'consulta' : 'sadt';
+
+            const btnSadt = $('btn-guide-type-sadt');
+            const btnCons = $('btn-guide-type-consulta');
+            if (btnSadt && btnCons) {
+                btnSadt.className = !isConsulta
+                    ? 'px-4 py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 bg-gold-400 text-navy-950 shadow-md ring-2 ring-white/80'
+                    : 'px-4 py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 text-blue-100 hover:text-white hover:bg-white/10';
+                btnCons.className = isConsulta
+                    ? 'px-4 py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 bg-emerald-500 text-white shadow-md ring-2 ring-white/80'
+                    : 'px-4 py-2.5 rounded-lg text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-2 text-blue-100 hover:text-white hover:bg-white/10';
+            }
+
+            const badge = $('guide-type-active-badge');
+            const desc = $('guide-type-active-desc');
+            const uploadTitle = $('upload-step-title');
+            const configPill = $('config-guide-type-pill');
+
+            if (badge) {
+                badge.textContent = isConsulta
+                    ? 'Guia de Consulta (<ans:guiaConsulta>)'
+                    : 'Guia SP/SADT (Terapias, Exames e Procedimentos)';
+                badge.className = isConsulta
+                    ? 'px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-extrabold'
+                    : 'px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-300 text-xs font-extrabold';
+            }
+            if (desc) {
+                desc.innerHTML = isConsulta
+                    ? 'Modo ativo: <strong>Guia de Consulta</strong>. Importe sua planilha de consultas para gerar o XML oficial ANS 4.03.00.'
+                    : 'Modo ativo: <strong>Guia SP/SADT</strong>. Importe sua planilha de sessões/procedimentos para gerar o XML oficial ANS 4.03.00.';
+            }
+            if (uploadTitle) {
+                uploadTitle.textContent = isConsulta
+                    ? 'Importar Relatório — Guia de Consulta'
+                    : 'Importar Relatório — Guia SP/SADT';
+            }
+            if (configPill) {
+                configPill.textContent = isConsulta ? 'GUIA DE CONSULTA' : 'GUIA SP/SADT';
+                configPill.className = isConsulta
+                    ? 'px-2.5 py-0.5 rounded-md bg-emerald-600 text-white text-[11px] font-bold'
+                    : 'px-2.5 py-0.5 rounded-md bg-navy-900 text-gold-300 text-[11px] font-bold';
+            }
+
+            if (state.rawHeaders.length > 0) {
+                autoDetectColumns(state.rawHeaders);
+                renderColumnMapping();
+                if (!$('converter-step-results').classList.contains('hidden')) {
+                    window.processAndGenerateLots();
+                }
+            }
+
+            if (!silent) {
+                showToast(
+                    isConsulta
+                        ? 'Modo Guia de Consulta selecionado.'
+                        : 'Modo Guia SP/SADT selecionado.',
+                    'info'
+                );
+            }
+            safeIcons();
+        };
 
         window.saveClinicConfig = async function(e) {
             e.preventDefault();
-            if (!state.currentUser) return;
+            const u = state.currentUser;
+            if (!u) return;
 
             const rawDoc = $('cfg-cnpj').value.trim();
             if (rawDoc && !isValidCpfOrCnpj(rawDoc)) {
@@ -2995,1058 +3342,979 @@
                 return;
             }
 
-            const updated = {
-                ...state.currentUser.clinic_config,
+            const newCfg = {
+                ...DEFAULT_CLINIC_CONFIG,
+                ...(u.clinic_config || {}),
                 razaoSocial: $('cfg-razao').value.trim(),
                 cnpj: rawDoc,
                 cnes: onlyDigits($('cfg-cnes').value).padStart(7, '9').slice(0, 7),
                 registroANS: onlyDigits($('cfg-ans').value).slice(0, 6),
                 nextLote: Math.max(1, parseInt($('cfg-next-lote').value, 10) || 1),
                 profNome: $('cfg-prof-nome').value.trim(),
-                conselho: $('cfg-conselho').value,
+                conselho: $('cfg-conselho').value || '09',
                 numConselho: $('cfg-num-conselho').value.trim(),
-                cbos: onlyDigits($('cfg-cbos').value).slice(0, 6) || '999999',
-                indicacaoClinica: $('cfg-indicacao').value.trim(),
-                descProcedimento: $('cfg-desc-proc').value.trim()
+                cbos: onlyDigits($('cfg-cbos').value).padStart(6, '9').slice(0, 6),
+                indicacaoClinica: $('cfg-indicacao').value.trim() || DEFAULT_CLINIC_CONFIG.indicacaoClinica,
+                descProcedimento: $('cfg-desc-proc').value.trim() || DEFAULT_CLINIC_CONFIG.descProcedimento,
+                consultaTipoPadrao: $('cfg-consulta-tipo')?.value || '1',
+                consultaCodigoPadrao: onlyDigits($('cfg-consulta-codigo')?.value) || '10101012',
+                consultaValorPadrao: $('cfg-consulta-valor')?.value.trim() || ''
             };
-            state.currentUser.clinic_config = updated;
-            if ($('param-registro-ans') && updated.registroANS) $('param-registro-ans').value = updated.registroANS;
-            if ($('param-lote-num')) $('param-lote-num').value = updated.nextLote;
 
-            if (!state.currentUser.isDemo && supabaseClient) {
-                try {
-                    const { error } = await supabaseClient
-                        .from('profiles')
-                        .update({
-                            name: updated.razaoSocial || state.currentUser.name,
-                            clinic_config: updated,
-                            updated_at: new Date().toISOString()
-                        })
-                        .eq('id', state.currentUser.id);
-                    if (error) throw error;
-                } catch (err) {
-                    showToast('Erro ao salvar no servidor: ' + (err.message || err), 'error');
-                    return;
-                }
+            u.clinic_config = newCfg;
+            if (newCfg.razaoSocial) {
+                u.name = newCfg.razaoSocial;
+                $('app-clinic-subtitle').textContent = newCfg.razaoSocial;
             }
-            $('app-clinic-subtitle').textContent = updated.razaoSocial || state.currentUser.name;
-            showToast('Configurações da clínica salvas com sucesso!', 'success');
-        };
+            if ($('param-registro-ans') && newCfg.registroANS) {
+                $('param-registro-ans').value = newCfg.registroANS;
+                window.updateAnsFieldHighlight();
+            }
+            if ($('param-lote-num')) {
+                $('param-lote-num').value = newCfg.nextLote;
+            }
 
-        // ============================================================
-        // 6. UPLOAD, LEITURA CSV/XLSX E MAPEAMENTO
-        // ============================================================
-        window.resetConverter = function() {
-            state.rawHeaders = [];
-            state.rawRows = [];
-            state.fileName = '';
-            state.columnMap = {};
-            state.allowedStatuses = new Set();
-            state.processedGuias = [];
-            state.generatedLots = [];
-            state.currentBatchAuthorizedFree = false;
-            if ($('file-upload-input')) $('file-upload-input').value = '';
-            if ($('converter-step-upload')) $('converter-step-upload').classList.remove('hidden');
-            if ($('converter-step-config')) $('converter-step-config').classList.add('hidden');
-            if ($('converter-step-results')) $('converter-step-results').classList.add('hidden');
+            if (u.isDemo || !supabaseClient) {
+                showToast('Configurações salvas na sessão atual!', 'success');
+                return;
+            }
+
+            try {
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({
+                        name: u.name,
+                        clinic_config: newCfg,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', u.id);
+                if (error) throw error;
+                showToast('Dados da clínica salvos com sucesso!', 'success');
+            } catch (err) {
+                showToast('Erro ao salvar dados da clínica: ' + (err.message || err), 'error');
+            }
         };
 
         window.loadSampleSpreadsheet = function() {
-            const headers = ['NUMERO GUIA', 'MATRICULA', 'BENEFICIARIO', 'PRESTADOR', 'DATA', 'CODIGO', 'PROCEDIMENTO', 'QTD', 'VALOR AUTORIZADO', 'STATUS'];
-            const rows = [
-                { 'NUMERO GUIA': '10458901', 'MATRICULA': '004599182001', 'BENEFICIARIO': 'ANA CLARA MENDES', 'PRESTADOR': 'Dra. Mariana Costa', 'DATA': '10/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '10458902', 'MATRICULA': '004599182002', 'BENEFICIARIO': 'BRUNO HENRIQUE SOUZA', 'PRESTADOR': 'Dr. Rafael Almeida', 'DATA': '11/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '10458902', 'MATRICULA': '004599182002', 'BENEFICIARIO': 'BRUNO HENRIQUE SOUZA', 'PRESTADOR': 'Dr. Rafael Almeida', 'DATA': '18/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '10458903', 'MATRICULA': '004599182003', 'BENEFICIARIO': 'CARLA FERREIRA LIMA', 'PRESTADOR': 'Dra. Mariana Costa', 'DATA': '12/11/2026', 'CODIGO': '50000470', 'PROCEDIMENTO': 'Sessao de psicoterapia individual', 'QTD': '1', 'VALOR AUTORIZADO': '120,00', 'STATUS': 'Cancelada' }
-            ];
-            loadParsedData('exemplo_faturamento_tissclick.csv', headers, rows);
-            if ($('param-registro-ans') && !$('param-registro-ans').value) $('param-registro-ans').value = '302147';
-            showToast('Planilha de exemplo carregada!', 'success');
+            const isConsulta = state.guideType === 'consulta';
+            const todayBr = new Date().toLocaleDateString('pt-BR');
+            const prof = state.currentUser?.clinic_config?.profNome || 'Dra. Camila Mendes';
+
+            if (isConsulta) {
+                state.fileName = 'exemplo_guias_consulta.csv';
+                state.rawHeaders = ['Numero Guia', 'Matricula', 'Beneficiario', 'Profissional', 'Data Consulta', 'Tipo Consulta', 'Codigo TUSS', 'Valor', 'Status'];
+                state.rawRows = [
+                    ['75944034', '586803-3', 'MARIANA DA SILVA PINHEIRO LIMA', prof, todayBr, '1', '10101012', '120,00', 'Autorizada'],
+                    ['75944035', '491022-8', 'CARLOS EDUARDO FERREIRA', prof, todayBr, '2', '10101012', '120,00', 'Autorizada'],
+                    ['75944036', '883210-1', 'FERNANDA ALVES COSTA', prof, todayBr, '1', '10101012', '120,00', 'Autorizada'],
+                    ['75944037', '302918-4', 'JOAO PEDRO NOGUEIRA', prof, todayBr, '2', '10101012', '120,00', 'Cancelada']
+                ];
+            } else {
+                state.fileName = 'exemplo_guias_sadt.csv';
+                state.rawHeaders = ['Guia', 'Matricula', 'Beneficiario', 'Profissional', 'Atendimento', 'Codigo', 'Procedimento', 'Qtd', 'Valor', 'Status'];
+                state.rawRows = [
+                    ['9012001', '112233445', 'ANA BEATRIZ SOUZA', prof, todayBr, '50000470', 'Sessao de psicoterapia individual', '1', '65,00', 'Autorizada'],
+                    ['9012002', '998877665', 'LUCAS HENRIQUE LIMA', prof, todayBr, '50000470', 'Sessao de psicoterapia individual', '1', '65,00', 'Autorizada'],
+                    ['9012003', '554433221', 'PATRICIA GOMES ROCHA', prof, todayBr, '50000470', 'Sessao de psicoterapia individual', '2', '65,00', 'Autorizada'],
+                    ['9012004', '776655443', 'ROBERTO CARLOS DIAS', prof, todayBr, '50000470', 'Sessao de psicoterapia individual', '1', '65,00', 'Glosada']
+                ];
+            }
+
+            if (!$('param-registro-ans').value) {
+                $('param-registro-ans').value = '302147';
+                window.updateAnsFieldHighlight();
+            }
+
+            prepareConfigStep();
+            showToast('Planilha de exemplo carregada! Confira os parâmetros e clique em Processar.', 'success');
         };
 
         window.handleFileUpload = function(event) {
-            const file = event.target.files?.[0];
+            const file = event.target?.files?.[0];
             if (!file) return;
+            state.fileName = file.name;
+
+            const isCsv = /\.csv$/i.test(file.name);
             const reader = new FileReader();
-            const isCsv = file.name.toLowerCase().endsWith('.csv');
 
             reader.onload = function(e) {
                 try {
                     let matrix = [];
                     if (isCsv) {
-                        const bytes = new Uint8Array(e.target.result);
-                        let text = '';
-                        try {
-                            text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-                        } catch (_) {
-                            text = new TextDecoder('windows-1252').decode(bytes);
+                        const buf = e.target.result;
+                        let text = new TextDecoder('utf-8').decode(buf);
+                        if (text.includes('\uFFFD')) {
+                            text = new TextDecoder('windows-1252').decode(buf);
                         }
                         matrix = parseBrazilianCsvMatrix(text);
                     } else {
-                        const data = new Uint8Array(e.target.result);
-                        const workbook = XLSX.read(data, { type: 'array' });
-                        const sheet = workbook.Sheets[workbook.SheetNames[0]];
-                        matrix = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+                        const wb = XLSX.read(e.target.result, { type: 'array' });
+                        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                        matrix = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '', raw: true });
                     }
-                    if (!matrix || matrix.length < 2) {
-                        showToast('A planilha está vazia ou não possui cabeçalho.', 'error');
+
+                    const cleanMatrix = matrix.filter(r => Array.isArray(r) && r.some(c => String(c ?? '').trim() !== ''));
+                    if (cleanMatrix.length < 2) {
+                        showToast('A planilha precisa ter cabeçalho e pelo menos 1 linha de dados.', 'error');
                         return;
                     }
-                    const headers = matrix[0].map(h => String(h || '').trim()).filter(Boolean);
-                    const rows = matrix.slice(1)
-                        .filter(r => r.some(cell => String(cell || '').trim() !== ''))
-                        .map(r => {
-                            const obj = {};
-                            headers.forEach((h, idx) => { obj[h] = r[idx] ?? ''; });
-                            return obj;
-                        });
-                    loadParsedData(file.name, headers, rows);
+
+                    state.rawHeaders = cleanMatrix[0].map((h, i) => String(h || `Coluna_${i + 1}`).trim());
+                    state.rawRows = cleanMatrix.slice(1);
+                    prepareConfigStep();
+                    showToast(`Arquivo "${file.name}" carregado (${state.rawRows.length} linhas)!`, 'success');
                 } catch (err) {
-                    showToast('Erro ao ler a planilha: ' + (err.message || err), 'error');
+                    showToast('Erro ao ler planilha: ' + (err.message || err), 'error');
                 }
             };
 
             reader.readAsArrayBuffer(file);
         };
 
-        function loadParsedData(fileName, headers, rows) {
-            state.fileName = fileName;
-            state.rawHeaders = headers;
-            state.rawRows = rows;
-            state.currentBatchAuthorizedFree = false;
+        function autoDetectColumns(headers) {
+            const fields = getActiveMappingFields();
+            const map = {};
+            const normHeaders = headers.map(h => normalizeText(h).toLowerCase());
 
-            state.columnMap = {};
-            const normHeaders = headers.map(h => ({ orig: h, norm: normalizeText(h).toLowerCase() }));
-            MAPPING_FIELDS.forEach(f => {
-                const match = normHeaders.find(h => f.synonyms.some(s => h.norm === s || h.norm.includes(s)));
-                state.columnMap[f.key] = match ? match.orig : '';
+            fields.forEach(f => {
+                let foundIdx = -1;
+                for (const syn of f.synonyms) {
+                    const exact = normHeaders.findIndex(h => h === syn);
+                    if (exact >= 0) { foundIdx = exact; break; }
+                }
+                if (foundIdx < 0) {
+                    for (const syn of f.synonyms) {
+                        const partial = normHeaders.findIndex(h => h.includes(syn));
+                        if (partial >= 0) { foundIdx = partial; break; }
+                    }
+                }
+                map[f.key] = foundIdx;
             });
 
-            $('loaded-file-info').textContent = `${fileName} • ${rows.length} linhas detectadas`;
-            renderColumnMapping();
-            renderStatusFilters();
-
-            $('converter-step-upload').classList.add('hidden');
-            $('converter-step-config').classList.remove('hidden');
-            $('converter-step-results').classList.add('hidden');
-            safeIcons();
+            state.columnMap = map;
         }
 
         function renderColumnMapping() {
             const grid = $('column-mapping-grid');
             if (!grid) return;
-            grid.innerHTML = MAPPING_FIELDS.map(f => `
-                <div>
-                    <label class="block text-[11px] font-bold text-slate-600 mb-1">${f.label}</label>
-                    <select onchange="window.updateColumnMap('${f.key}', this.value)"
-                        class="w-full px-2.5 py-2 rounded-lg border border-slate-300 text-xs bg-white">
-                        <option value="">-- Ignorar / Padrão --</option>
-                        ${state.rawHeaders.map(h => `<option value="${escapeHtml(h)}" ${state.columnMap[f.key] === h ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
-                    </select>
-                </div>
-            `).join('');
+            const fields = getActiveMappingFields();
+            grid.innerHTML = fields.map(f => {
+                const curIdx = state.columnMap[f.key] ?? -1;
+                return `
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-700 mb-1">${escapeHtml(f.label)}</label>
+                        <select onchange="state.columnMap['${f.key}'] = parseInt(this.value, 10); if('${f.key}'==='status') buildStatusFilters();"
+                            class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:border-navy-700">
+                            <option value="-1">-- Usar padrão / Ignorar --</option>
+                            ${state.rawHeaders.map((h, idx) => `<option value="${idx}" ${curIdx === idx ? 'selected' : ''}>${escapeHtml(h)}</option>`).join('')}
+                        </select>
+                    </div>
+                `;
+            }).join('');
         }
 
-        window.updateColumnMap = function(key, val) {
-            state.columnMap[key] = val;
-            if (key === 'status') renderStatusFilters();
-        };
-
-        function renderStatusFilters() {
-            const statusCol = state.columnMap.status;
+        function buildStatusFilters() {
             const wrapper = $('status-filter-wrapper');
-            const list = $('status-filter-list');
-            if (!statusCol) {
-                wrapper.classList.add('hidden');
+            const listEl = $('status-filter-list');
+            const statusIdx = state.columnMap.status ?? -1;
+            if (!wrapper || !listEl || statusIdx < 0) {
+                wrapper?.classList.add('hidden');
                 state.allowedStatuses = new Set();
                 return;
             }
+
             const counts = {};
             state.rawRows.forEach(r => {
-                const st = String(r[statusCol] || 'Sem Status').trim() || 'Sem Status';
+                const st = String(r[statusIdx] ?? '').trim() || '(Em branco)';
                 counts[st] = (counts[st] || 0) + 1;
             });
-            state.allowedStatuses = new Set();
+
             const entries = Object.entries(counts);
+            if (!entries.length) {
+                wrapper.classList.add('hidden');
+                return;
+            }
+
+            state.allowedStatuses = new Set();
             entries.forEach(([st]) => {
                 const norm = normalizeText(st).toLowerCase();
-                const isBlocked = NON_BILLABLE_STATUS.some(p => norm.includes(p));
+                const isBlocked = NON_BILLABLE_STATUS.some(bad => norm.includes(bad));
                 if (!isBlocked) state.allowedStatuses.add(st);
             });
 
-            list.innerHTML = entries.map(([st, count]) => {
+            wrapper.classList.remove('hidden');
+            listEl.innerHTML = entries.map(([st, qtd]) => {
                 const checked = state.allowedStatuses.has(st);
                 return `
-                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${checked ? 'bg-emerald-50 border-emerald-300 text-emerald-800' : 'bg-slate-50 border-slate-200 text-slate-500'}">
-                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.toggleStatusFilter('${escapeHtml(st)}', this.checked)">
-                        <span>${escapeHtml(st)} (${count})</span>
+                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-semibold cursor-pointer ${checked ? 'bg-emerald-50 border-emerald-300 text-emerald-900' : 'bg-slate-50 border-slate-300 text-slate-500'}">
+                        <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.toggleStatusFilter('${escapeHtml(st)}', this.checked)" class="rounded">
+                        <span>${escapeHtml(st)} (${qtd})</span>
                     </label>
                 `;
             }).join('');
-            wrapper.classList.remove('hidden');
         }
 
-        window.toggleStatusFilter = function(st, checked) {
-            if (checked) state.allowedStatuses.add(st);
-            else state.allowedStatuses.delete(st);
+        window.toggleStatusFilter = function(statusName, isChecked) {
+            if (isChecked) state.allowedStatuses.add(statusName);
+            else state.allowedStatuses.delete(statusName);
+        };
+
+        function prepareConfigStep() {
+            $('converter-step-upload').classList.add('hidden');
+            $('converter-step-results').classList.add('hidden');
+            $('converter-step-config').classList.remove('hidden');
+            $('loaded-file-info').textContent = `${state.fileName} • ${state.rawRows.length} linhas detectadas`;
+
+            autoDetectColumns(state.rawHeaders);
+            renderColumnMapping();
+            buildStatusFilters();
+            window.updateAnsFieldHighlight();
+            safeIcons();
+        }
+
+        window.resetConverter = function() {
+            state.rawHeaders = [];
+            state.rawRows = [];
+            state.fileName = '';
+            state.processedGuias = [];
+            state.generatedLots = [];
+            if ($('file-upload-input')) $('file-upload-input').value = '';
+            $('converter-step-config')?.classList.add('hidden');
+            $('converter-step-results')?.classList.add('hidden');
+            $('converter-step-upload')?.classList.remove('hidden');
+            safeIcons();
         };
 
         // ============================================================
-        // 7. PROCESSAMENTO E GERAÇÃO OFICIAL XML TISS 4.03.00
+        // 7. PROCESSAMENTO DE GUIAS E GERAÇÃO DE XML TISS (SP/SADT & CONSULTA)
         // ============================================================
+        function normalizeTipoConsulta(rawVal, defaultTipo) {
+            const s = normalizeText(rawVal).toLowerCase();
+            if (!s) return defaultTipo || '1';
+            if (s.startsWith('1') || s.includes('primeira')) return '1';
+            if (s.startsWith('2') || s.includes('seguimento') || s.includes('retorno')) return '2';
+            if (s.startsWith('3') || s.includes('pre-natal') || s.includes('prenatal')) return '3';
+            if (s.startsWith('4') || s.includes('encaminhamento')) return '4';
+            return defaultTipo || '1';
+        }
+
         window.processAndGenerateLots = async function() {
-            const ans = onlyDigits($('param-registro-ans').value);
+            const ans = onlyDigits($('param-registro-ans')?.value);
             if (ans.length !== 6) {
-                showToast('Informe o Registro ANS da operadora com 6 dígitos.', 'warning');
+                showToast('Informe o Registro ANS da operadora (6 dígitos obrigatórios).', 'error');
+                $('param-registro-ans')?.focus();
                 return;
             }
+
             const cfg = state.currentUser?.clinic_config || DEFAULT_CLINIC_CONFIG;
-            const defaultProviderName = String(cfg.profNome || cfg.razaoSocial || state.currentUser?.name || 'Prestador Padrão').trim();
+            const cnpj = onlyDigits(cfg.cnpj);
+            if (cnpj.length !== 11 && cnpj.length !== 14) {
+                showToast('Configure o CNPJ ou CPF da clínica na aba Minha Clínica antes de gerar os lotes.', 'warning');
+                window.switchAppTab('clinic');
+                return;
+            }
+
             const map = state.columnMap;
-            const dedupMode = $('param-dedup-mode').value;
-            const statusCol = map.status;
+            const statusIdx = map.status ?? -1;
+            const dedupMode = $('param-dedup-mode')?.value || 'group';
+            const isConsulta = state.guideType === 'consulta';
+            const defaultConsultaVal = parseMoney(cfg.consultaValorPadrao);
 
             const guiasMap = new Map();
-            let seqCounter = 1;
+            const rawGuiasList = [];
 
-            state.rawRows.forEach(row => {
-                if (statusCol) {
-                    const st = String(row[statusCol] || 'Sem Status').trim() || 'Sem Status';
+            state.rawRows.forEach((row, rIdx) => {
+                if (statusIdx >= 0) {
+                    const st = String(row[statusIdx] ?? '').trim() || '(Em branco)';
                     if (!state.allowedStatuses.has(st)) return;
                 }
 
-                const numGuia = String(row[map.numeroGuia] || '').trim() || `GUIA${seqCounter++}`;
-                const carteirinha = onlyDigits(row[map.carteirinha]) || String(row[map.carteirinha] || '').trim();
-                const paciente = normalizeText(row[map.paciente] || 'BENEFICIARIO');
-                const rawPrestador = map.prestador ? String(row[map.prestador] || '').trim() : '';
-                const prestador = rawPrestador || defaultProviderName;
-                const dataExec = parseDateISO(row[map.dataExecucao]);
-                const codProc = onlyDigits(row[map.codigoProcedimento]) || '50000470';
-                const descProc = normalizeText(row[map.descricaoProcedimento] || cfg.descProcedimento || 'Sessao de psicoterapia');
-                const qtd = Math.max(1, parseInt(row[map.quantidade], 10) || 1);
-                const vlrUnit = parseMoney(row[map.valorUnitario]);
-                const vlrTotal = +(qtd * vlrUnit).toFixed(2);
+                const numGuiaRaw = map.numeroGuia >= 0 ? String(row[map.numeroGuia] ?? '').trim() : '';
+                const numeroGuia = numGuiaRaw || String(Date.now()).slice(-6) + String(rIdx + 1).padStart(3, '0');
+                const carteirinha = map.carteirinha >= 0 ? String(row[map.carteirinha] ?? '').trim() : '';
+                const paciente = map.paciente >= 0 ? String(row[map.paciente] ?? '').trim() : 'BENEFICIARIO';
+                const prestador = (map.prestador >= 0 ? String(row[map.prestador] ?? '').trim() : '') || cfg.profNome || 'Prestador Padrão';
+                const dataExec = parseDateISO(map.dataExecucao >= 0 ? row[map.dataExecucao] : '');
+
+                const codRaw = map.codigoProcedimento >= 0 ? onlyDigits(row[map.codigoProcedimento]) : '';
+                const codigoProcedimento = codRaw || (isConsulta ? (cfg.consultaCodigoPadrao || '10101012') : '50000470');
+                const descProcedimento = (map.descricaoProcedimento >= 0 ? String(row[map.descricaoProcedimento] ?? '').trim() : '') || (isConsulta ? 'Consulta medica / atendimento' : cfg.descProcedimento);
+                const qtdRaw = map.quantidade >= 0 ? parseFloat(String(row[map.quantidade] ?? '1').replace(',', '.')) : 1;
+                const quantidade = isConsulta ? 1 : (qtdRaw > 0 ? qtdRaw : 1);
+
+                let valorUnitario = map.valorUnitario >= 0 ? parseMoney(row[map.valorUnitario]) : 0;
+                if (valorUnitario <= 0 && isConsulta && defaultConsultaVal > 0) {
+                    valorUnitario = defaultConsultaVal;
+                }
+                const valorTotalItem = Number((valorUnitario * quantidade).toFixed(2));
+                const tipoConsulta = normalizeTipoConsulta(map.tipoConsulta >= 0 ? row[map.tipoConsulta] : '', cfg.consultaTipoPadrao);
+
+                const itemObj = {
+                    dataExecucao: dataExec,
+                    codigoProcedimento,
+                    descricaoProcedimento: descProcedimento,
+                    quantidade,
+                    valorUnitario: Number(valorUnitario.toFixed(2)),
+                    valorTotal: valorTotalItem,
+                    tipoConsulta
+                };
 
                 const errors = [];
                 if (!carteirinha) errors.push('Sem carteirinha');
-                if (vlrTotal <= 0) errors.push('Valor zerado');
-                if (vlrUnit >= 1000) errors.push('Valor alto (conferir)');
+                if (valorTotalItem <= 0) errors.push('Valor R$ 0,00');
 
-                const procItem = { dataExec, codProc, descProc, qtd, vlrUnit, vlrTotal };
-
-                if (dedupMode === 'group') {
-                    if (!guiasMap.has(numGuia)) {
-                        guiasMap.set(numGuia, {
-                            numeroGuia: numGuia,
-                            carteirinha,
-                            paciente,
-                            prestador,
-                            dataSolicitacao: dataExec,
-                            procedimentos: [procItem],
-                            total: vlrTotal,
-                            errors
-                        });
-                    } else {
-                        const existing = guiasMap.get(numGuia);
-                        const dup = existing.procedimentos.some(p => p.dataExec === dataExec && p.codProc === codProc && p.vlrTotal === vlrTotal);
-                        if (!dup) {
-                            existing.procedimentos.push(procItem);
-                            existing.total = +(existing.total + vlrTotal).toFixed(2);
-                        }
-                    }
-                } else if (dedupMode === 'unique') {
-                    if (!guiasMap.has(numGuia)) {
-                        guiasMap.set(numGuia, {
-                            numeroGuia: numGuia,
-                            carteirinha,
-                            paciente,
-                            prestador,
-                            dataSolicitacao: dataExec,
-                            procedimentos: [procItem],
-                            total: vlrTotal,
-                            errors
-                        });
-                    }
-                } else {
-                    guiasMap.set(`${numGuia}_${seqCounter++}`, {
-                        numeroGuia: numGuia,
+                if (dedupMode === 'keep') {
+                    rawGuiasList.push({
+                        numeroGuia,
                         carteirinha,
                         paciente,
                         prestador,
-                        dataSolicitacao: dataExec,
-                        procedimentos: [procItem],
-                        total: vlrTotal,
+                        dataExecucao: dataExec,
+                        tipoConsulta,
+                        itens: [itemObj],
+                        valorTotal: valorTotalItem,
                         errors
                     });
+                } else {
+                    if (!guiasMap.has(numeroGuia)) {
+                        guiasMap.set(numeroGuia, {
+                            numeroGuia,
+                            carteirinha,
+                            paciente,
+                            prestador,
+                            dataExecucao: dataExec,
+                            tipoConsulta,
+                            itens: [itemObj],
+                            valorTotal: valorTotalItem,
+                            errors: [...errors]
+                        });
+                    } else if (dedupMode === 'group') {
+                        const existing = guiasMap.get(numeroGuia);
+                        const isExactDup = existing.itens.some(it =>
+                            it.dataExecucao === itemObj.dataExecucao &&
+                            it.codigoProcedimento === itemObj.codigoProcedimento &&
+                            it.valorTotal === itemObj.valorTotal
+                        );
+                        if (!isExactDup) {
+                            existing.itens.push(itemObj);
+                            existing.valorTotal = Number((existing.valorTotal + valorTotalItem).toFixed(2));
+                        }
+                    }
                 }
             });
 
-            state.processedGuias = Array.from(guiasMap.values());
-            if (!state.processedGuias.length) {
-                showToast('Nenhuma guia faturável encontrada após os filtros.', 'warning');
+            const finalGuias = dedupMode === 'keep' ? rawGuiasList : Array.from(guiasMap.values());
+            if (!finalGuias.length) {
+                showToast('Nenhuma guia válida encontrada após os filtros selecionados.', 'warning');
                 return;
             }
 
-            const version = $('param-tiss-version').value || '4.03.00';
-            let loteNum = Math.max(1, parseInt($('param-lote-num').value, 10) || 1);
+            state.processedGuias = finalGuias;
+            const version = $('param-tiss-version')?.value || cfg.tissVersion || '4.03.00';
+            let loteNum = Math.max(1, parseInt($('param-lote-num')?.value, 10) || 1);
 
-            state.generatedLots = [];
-            for (let i = 0; i < state.processedGuias.length; i += MAX_GUIAS_POR_LOTE) {
-                const slice = state.processedGuias.slice(i, i + MAX_GUIAS_POR_LOTE);
-                const xml = buildTissXml(slice, { ans, version, loteNum, cfg });
-                const totalValue = slice.reduce((s, g) => s + g.total, 0);
-                state.generatedLots.push({
+            const lots = [];
+            for (let i = 0; i < finalGuias.length; i += MAX_GUIAS_POR_LOTE) {
+                const slice = finalGuias.slice(i, i + MAX_GUIAS_POR_LOTE);
+                const xmlContent = isConsulta
+                    ? buildConsultaXml(slice, ans, version, loteNum, cfg)
+                    : buildTissXml(slice, ans, version, loteNum, cfg);
+                const totalLotVal = slice.reduce((acc, g) => acc + g.valorTotal, 0);
+                const prefix = isConsulta ? 'lote_tiss_consulta' : 'lote_tiss_sadt';
+                lots.push({
+                    index: lots.length,
                     loteNum,
+                    fileName: `${prefix}_${String(loteNum).padStart(3, '0')}_ans${ans}_v${version.replace(/\./g, '_')}.xml`,
                     guiasCount: slice.length,
-                    totalValue,
-                    xml,
-                    fileName: `lote_tiss_${String(loteNum).padStart(3, '0')}_ans${ans}_v${version.replace(/\./g, '_')}.xml`,
-                    done: false
+                    totalValue: Number(totalLotVal.toFixed(2)),
+                    xml: xmlContent,
+                    downloaded: false
                 });
                 loteNum++;
             }
 
-            const grandTotal = state.processedGuias.reduce((s, g) => s + g.total, 0);
-            const totalErrors = state.processedGuias.filter(g => g.errors.length > 0).length;
+            state.generatedLots = lots;
+            state.currentBatchAuthorizedFree = false;
 
-            $('kpi-guias').textContent = state.processedGuias.length;
-            $('kpi-valor').textContent = formatBRL(grandTotal);
-            $('kpi-lotes').textContent = state.generatedLots.length;
-            $('kpi-erros').textContent = totalErrors;
+            const totalVal = finalGuias.reduce((s, g) => s + g.valorTotal, 0);
+            const pendingCount = finalGuias.filter(g => g.errors.length > 0).length;
 
-            if ($('xml-preview-code') && state.generatedLots[0]) {
-                $('xml-preview-code').textContent = state.generatedLots[0].xml.slice(0, 4000);
+            $('kpi-guias').textContent = finalGuias.length.toLocaleString('pt-BR');
+            $('kpi-valor').textContent = formatBRL(totalVal);
+            $('kpi-lotes').textContent = lots.length;
+            $('kpi-erros').textContent = pendingCount;
+
+            if ($('xml-preview-code') && lots[0]) {
+                $('xml-preview-code').textContent = lots[0].xml.slice(0, 4500);
             }
 
-            // Agrupa totais por prestador nesta remessa para o histórico mensal
-            const providerAggMap = new Map();
-            state.processedGuias.forEach(g => {
-                const pName = g.prestador || defaultProviderName;
-                if (!providerAggMap.has(pName)) {
-                    providerAggMap.set(pName, { provider_name: pName, guias_count: 0, total_value: 0 });
-                }
-                const item = providerAggMap.get(pName);
-                item.guias_count += 1;
-                item.total_value = +(item.total_value + g.total).toFixed(2);
-            });
-
-            await recordBillingHistoryEntry({
-                ans,
-                guiasCount: state.processedGuias.length,
-                lotsCount: state.generatedLots.length,
-                totalValue: grandTotal,
-                providerBreakdown: Array.from(providerAggMap.values()),
-                defaultProviderName
-            });
-
-            renderLotsSection();
-            window.renderGuiasTable(1);
+            $('converter-step-config').classList.add('hidden');
             $('converter-step-results').classList.remove('hidden');
-            showToast(`${state.generatedLots.length} lote(s) XML TISS ${version} gerados com sucesso!`, 'success');
+
+            renderLotsUI();
+            window.renderGuiasTable(1);
+            await recordBillingBatchIfEligible(finalGuias, lots.length, totalVal, ans);
+            showToast(`${lots.length} lote(s) XML ${isConsulta ? 'Guia de Consulta' : 'SP/SADT'} gerado(s) com sucesso!`, 'success');
             safeIcons();
         };
 
-        function buildTissXml(guias, { ans, version, loteNum, cfg }) {
+        function buildXmlHeaderAndTrailer(ans, version, loteNum, cfg, guiasXmlBody) {
             const now = new Date();
-            const dtReg = now.toISOString().slice(0, 10);
-            const hrReg = now.toTimeString().slice(0, 8);
-            const cnpj = onlyDigits(cfg.cnpj).padStart(14, '0').slice(0, 14);
-            const cnes = onlyDigits(cfg.cnes).padStart(7, '9').slice(0, 7);
-            const xsdFile = `tissV${version.replace(/\./g, '_')}.xsd`;
+            const dataRegistro = now.toISOString().slice(0, 10);
+            const horaRegistro = now.toTimeString().slice(0, 8);
+            const cnpj = onlyDigits(cfg.cnpj);
+            const idTag = cnpj.length === 11
+                ? `<ans:CPF>${escapeXml(cnpj)}</ans:CPF>`
+                : `<ans:CNPJ>${escapeXml(cnpj)}</ans:CNPJ>`;
+            const vUnder = version.replace(/\./g, '_');
+
+            const bodyWithoutHash = `<ans:cabecalho><ans:identificacaoTransacao><ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao><ans:sequencialTransacao>${loteNum}</ans:sequencialTransacao><ans:dataRegistroTransacao>${dataRegistro}</ans:dataRegistroTransacao><ans:horaRegistroTransacao>${horaRegistro}</ans:horaRegistroTransacao></ans:identificacaoTransacao><ans:origem><ans:identificacaoPrestador>${idTag}</ans:identificacaoPrestador></ans:origem><ans:destino><ans:registroANS>${escapeXml(ans)}</ans:registroANS></ans:destino><ans:Padrao>${escapeXml(version)}</ans:Padrao></ans:cabecalho><ans:prestadorParaOperadora><ans:loteGuias><ans:numeroLote>${loteNum}</ans:numeroLote><ans:guiasTISS>${guiasXmlBody}</ans:guiasTISS></ans:loteGuias></ans:prestadorParaOperadora>`;
+
+            const textOnlyForHash = bodyWithoutHash.replace(/<[^>]+>/g, '');
+            const hashMd5 = md5(textOnlyForHash);
+
+            return `<?xml version="1.0" encoding="ISO-8859-1"?>\n<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/tissV${vUnder}.xsd">${bodyWithoutHash}<ans:epilogo><ans:hash>${hashMd5}</ans:hash></ans:epilogo></ans:mensagemTISS>`;
+        }
+
+        function buildTissXml(guias, ans, version, loteNum, cfg) {
+            const cnpj = onlyDigits(cfg.cnpj);
+            const idContratadoTag = cnpj.length === 11
+                ? `<ans:cpfContratado>${escapeXml(cnpj)}</ans:cpfContratado>`
+                : `<ans:cnpjContratado>${escapeXml(cnpj)}</ans:cnpjContratado>`;
+            const nomeContratado = escapeXml(cfg.razaoSocial || 'CLINICA PRESTADORA');
+            const cnes = escapeXml(onlyDigits(cfg.cnes || '9999999').padStart(7, '9').slice(0, 7));
+            const conselho = escapeXml(cfg.conselho || '09');
+            const numConselho = escapeXml(cfg.numConselho || '000000');
+            const uf = escapeXml(cfg.uf || '35');
+            const cbos = escapeXml(onlyDigits(cfg.cbos || '999999').padStart(6, '9').slice(0, 6));
 
             const guiasXml = guias.map(g => {
-                const guiaProfNome = g.prestador || cfg.profNome || 'PROFISSIONAL SOLICITANTE';
-                const procsXml = g.procedimentos.map((p, idx) => `
-          <ans:procedimentoExecutado>
-            <ans:sequencialItem>${idx + 1}</ans:sequencialItem>
-            <ans:dataExecucao>${p.dataExec}</ans:dataExecucao>
-            <ans:horaInicial>00:00:00</ans:horaInicial>
-            <ans:horaFinal>00:00:00</ans:horaFinal>
-            <ans:procedimento>
-              <ans:codigoTabela>22</ans:codigoTabela>
-              <ans:codigoProcedimento>${escapeXml(p.codProc)}</ans:codigoProcedimento>
-              <ans:descricaoProcedimento>${escapeXml(p.descProc)}</ans:descricaoProcedimento>
-            </ans:procedimento>
-            <ans:quantidadeExecutada>${p.qtd}</ans:quantidadeExecutada>
-            <ans:reducaoAcrescimo>1</ans:reducaoAcrescimo>
-            <ans:valorUnitario>${p.vlrUnit.toFixed(2)}</ans:valorUnitario>
-            <ans:valorTotal>${p.vlrTotal.toFixed(2)}</ans:valorTotal>
-          </ans:procedimentoExecutado>`).join('');
+                const profNome = escapeXml(g.prestador || cfg.profNome || 'PROFISSIONAL');
+                const procsXml = g.itens.map((it, idx) => `
+                    <ans:procedimentoExecutado>
+                        <ans:sequencialItem>${idx + 1}</ans:sequencialItem>
+                        <ans:dataExecucao>${escapeXml(it.dataExecucao)}</ans:dataExecucao>
+                        <ans:horaInicial>00:00:00</ans:horaInicial>
+                        <ans:horaFinal>00:00:00</ans:horaFinal>
+                        <ans:procedimento>
+                            <ans:codigoTabela>22</ans:codigoTabela>
+                            <ans:codigoProcedimento>${escapeXml(it.codigoProcedimento)}</ans:codigoProcedimento>
+                            <ans:descricaoProcedimento>${escapeXml(it.descricaoProcedimento)}</ans:descricaoProcedimento>
+                        </ans:procedimento>
+                        <ans:quantidadeExecutada>${it.quantidade}</ans:quantidadeExecutada>
+                        <ans:reducaoAcrescimo>1</ans:reducaoAcrescimo>
+                        <ans:valorUnitario>${it.valorUnitario.toFixed(2)}</ans:valorUnitario>
+                        <ans:valorTotal>${it.valorTotal.toFixed(2)}</ans:valorTotal>
+                    </ans:procedimentoExecutado>
+                `).join('');
 
+                const totStr = g.valorTotal.toFixed(2);
                 return `
-      <ans:guiaSP-SADT>
-        <ans:cabecalhoGuia>
-          <ans:registroANS>${ans}</ans:registroANS>
-          <ans:numeroGuiaPrestador>${escapeXml(g.numeroGuia)}</ans:numeroGuiaPrestador>
-        </ans:cabecalhoGuia>
-        <ans:dadosBeneficiario>
-          <ans:numeroCarteira>${escapeXml(g.carteirinha)}</ans:numeroCarteira>
-          <ans:atendimentoRN>N</ans:atendimentoRN>
-        </ans:dadosBeneficiario>
-        <ans:dadosSolicitante>
-          <ans:contratadoSolicitante>
-            <ans:cnpjContratado>${cnpj}</ans:cnpjContratado>
-          </ans:contratadoSolicitante>
-          <ans:nomeContratadoSolicitante>${escapeXml(cfg.razaoSocial || 'CLINICA PRESTADORA')}</ans:nomeContratadoSolicitante>
-          <ans:profissionalSolicitante>
-            <ans:nomeProfissional>${escapeXml(guiaProfNome)}</ans:nomeProfissional>
-            <ans:conselhoProfissional>${escapeXml(cfg.conselho || '09')}</ans:conselhoProfissional>
-            <ans:numeroConselhoProfissional>${escapeXml(cfg.numConselho || '000000')}</ans:numeroConselhoProfissional>
-            <ans:UF>${escapeXml(cfg.uf || '35')}</ans:UF>
-            <ans:CBOS>${escapeXml(cfg.cbos || '999999')}</ans:CBOS>
-          </ans:profissionalSolicitante>
-        </ans:dadosSolicitante>
-        <ans:dadosSolicitacao>
-          <ans:dataSolicitacao>${g.dataSolicitacao}</ans:dataSolicitacao>
-          <ans:caraterAtendimento>${escapeXml(cfg.caraterAtendimento || '1')}</ans:caraterAtendimento>
-          <ans:indicacaoClinica>${escapeXml(cfg.indicacaoClinica || 'Acompanhamento clinico')}</ans:indicacaoClinica>
-        </ans:dadosSolicitacao>
-        <ans:dadosExecutante>
-          <ans:contratadoExecutante>
-            <ans:cnpjContratado>${cnpj}</ans:cnpjContratado>
-          </ans:contratadoExecutante>
-          <ans:CNES>${cnes}</ans:CNES>
-        </ans:dadosExecutante>
-        <ans:dadosAtendimento>
-          <ans:tipoAtendimento>${escapeXml(cfg.tipoAtendimento || '03')}</ans:tipoAtendimento>
-          <ans:indicacaoAcidente>${escapeXml(cfg.indicacaoAcidente || '9')}</ans:indicacaoAcidente>
-          <ans:regimeAtendimento>${escapeXml(cfg.regimeAtendimento || '01')}</ans:regimeAtendimento>
-        </ans:dadosAtendimento>
-        <ans:procedimentosExecutados>${procsXml}
-        </ans:procedimentosExecutados>
-        <ans:valorTotal>
-          <ans:valorProcedimentos>${g.total.toFixed(2)}</ans:valorProcedimentos>
-          <ans:valorDiarias>0.00</ans:valorDiarias>
-          <ans:valorTaxasAlugueis>0.00</ans:valorTaxasAlugueis>
-          <ans:valorMateriais>0.00</ans:valorMateriais>
-          <ans:valorMedicamentos>0.00</ans:valorMedicamentos>
-          <ans:valorOPME>0.00</ans:valorOPME>
-          <ans:valorGasesMedicinais>0.00</ans:valorGasesMedicinais>
-          <ans:valorTotalGeral>${g.total.toFixed(2)}</ans:valorTotalGeral>
-        </ans:valorTotal>
-      </ans:guiaSP-SADT>`;
+                <ans:guiaSP-SADT>
+                    <ans:cabecalhoGuia>
+                        <ans:registroANS>${escapeXml(ans)}</ans:registroANS>
+                        <ans:numeroGuiaPrestador>${escapeXml(g.numeroGuia)}</ans:numeroGuiaPrestador>
+                    </ans:cabecalhoGuia>
+                    <ans:dadosBeneficiario>
+                        <ans:numeroCarteira>${escapeXml(g.carteirinha || '0000000000')}</ans:numeroCarteira>
+                        <ans:atendimentoRN>N</ans:atendimentoRN>
+                    </ans:dadosBeneficiario>
+                    <ans:dadosSolicitante>
+                        <ans:contratadoSolicitante>
+                            ${idContratadoTag}
+                        </ans:contratadoSolicitante>
+                        <ans:nomeContratadoSolicitante>${nomeContratado}</ans:nomeContratadoSolicitante>
+                        <ans:profissionalSolicitante>
+                            <ans:nomeProfissional>${profNome}</ans:nomeProfissional>
+                            <ans:conselhoProfissional>${conselho}</ans:conselhoProfissional>
+                            <ans:numeroConselhoProfissional>${numConselho}</ans:numeroConselhoProfissional>
+                            <ans:UF>${uf}</ans:UF>
+                            <ans:CBOS>${cbos}</ans:CBOS>
+                        </ans:profissionalSolicitante>
+                    </ans:dadosSolicitante>
+                    <ans:dadosSolicitacao>
+                        <ans:dataSolicitacao>${escapeXml(g.dataExecucao)}</ans:dataSolicitacao>
+                        <ans:caraterAtendimento>${escapeXml(cfg.caraterAtendimento || '1')}</ans:caraterAtendimento>
+                        <ans:indicacaoClinica>${escapeXml(cfg.indicacaoClinica || 'Acompanhamento clinico')}</ans:indicacaoClinica>
+                    </ans:dadosSolicitacao>
+                    <ans:dadosExecutante>
+                        <ans:contratadoExecutante>
+                            ${idContratadoTag}
+                        </ans:contratadoExecutante>
+                        <ans:CNES>${cnes}</ans:CNES>
+                    </ans:dadosExecutante>
+                    <ans:dadosAtendimento>
+                        <ans:tipoAtendimento>${escapeXml(cfg.tipoAtendimento || '03')}</ans:tipoAtendimento>
+                        <ans:indicacaoAcidente>${escapeXml(cfg.indicacaoAcidente || '9')}</ans:indicacaoAcidente>
+                        <ans:regimeAtendimento>${escapeXml(cfg.regimeAtendimento || '01')}</ans:regimeAtendimento>
+                    </ans:dadosAtendimento>
+                    <ans:procedimentosExecutados>${procsXml}</ans:procedimentosExecutados>
+                    <ans:valorTotal>
+                        <ans:valorProcedimentos>${totStr}</ans:valorProcedimentos>
+                        <ans:valorDiarias>0.00</ans:valorDiarias>
+                        <ans:valorTaxasAlugueis>0.00</ans:valorTaxasAlugueis>
+                        <ans:valorMateriais>0.00</ans:valorMateriais>
+                        <ans:valorMedicamentos>0.00</ans:valorMedicamentos>
+                        <ans:valorOPME>0.00</ans:valorOPME>
+                        <ans:valorGasesMedicinais>0.00</ans:valorGasesMedicinais>
+                        <ans:valorTotalGeral>${totStr}</ans:valorTotalGeral>
+                    </ans:valorTotal>
+                </ans:guiaSP-SADT>`;
             }).join('');
 
-            const bodyWithoutEpilogo = `
-  <ans:cabecalho>
-    <ans:identificacaoTransacao>
-      <ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao>
-      <ans:sequencialTransacao>${loteNum}</ans:sequencialTransacao>
-      <ans:dataRegistroTransacao>${dtReg}</ans:dataRegistroTransacao>
-      <ans:horaRegistroTransacao>${hrReg}</ans:horaRegistroTransacao>
-    </ans:identificacaoTransacao>
-    <ans:origem>
-      <ans:identificacaoPrestador>
-        <ans:CNPJ>${cnpj}</ans:CNPJ>
-      </ans:identificacaoPrestador>
-    </ans:origem>
-    <ans:destino>
-      <ans:registroANS>${ans}</ans:registroANS>
-    </ans:destino>
-    <ans:Padrao>${version}</ans:Padrao>
-  </ans:cabecalho>
-  <ans:prestadorParaOperadora>
-    <ans:loteGuias>
-      <ans:numeroLote>${loteNum}</ans:numeroLote>
-      <ans:guiasTISS>${guiasXml}
-      </ans:guiasTISS>
-    </ans:loteGuias>
-  </ans:prestadorParaOperadora>`;
-
-            const concatValues = bodyWithoutEpilogo.replace(/<[^>]+>/g, '').replace(/\r?\n/g, '').replace(/\s{2,}/g, '');
-            const hash = md5(concatValues);
-
-            return `<?xml version="1.0" encoding="ISO-8859-1"?>
-<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/${xsdFile}">${bodyWithoutEpilogo}
-  <ans:epilogo>
-    <ans:hash>${hash}</ans:hash>
-  </ans:epilogo>
-</ans:mensagemTISS>`;
+            return buildXmlHeaderAndTrailer(ans, version, loteNum, cfg, guiasXml);
         }
 
-        // ============================================================
-        // 8. CONTROLE DE DOWNLOADS ("FEITO") E TRAVA 1º LOTE GRÁTIS
-        // ============================================================
-        async function verifyDownloadPermission() {
-            const u = state.currentUser;
-            if (!u) return { allowed: false };
+        function buildConsultaXml(guias, ans, version, loteNum, cfg) {
+            const cnpj = onlyDigits(cfg.cnpj);
+            const idContratadoTag = cnpj.length === 11
+                ? `<ans:cpfContratado>${escapeXml(cnpj)}</ans:cpfContratado>`
+                : `<ans:cnpjContratado>${escapeXml(cnpj)}</ans:cnpjContratado>`;
+            const cnes = escapeXml(onlyDigits(cfg.cnes || '9999999').padStart(7, '9').slice(0, 7));
+            const conselho = escapeXml(cfg.conselho || '06');
+            const numConselho = escapeXml(cfg.numConselho || '000000');
+            const uf = escapeXml(cfg.uf || '35');
+            const cbos = escapeXml(onlyDigits(cfg.cbos || '225125').padStart(6, '9').slice(0, 6));
 
-            if (u.isDemo) {
-                $('demo-block-modal').classList.remove('hidden');
-                safeIcons();
-                return { allowed: false };
-            }
+            const guiasXml = guias.map(g => {
+                const it = g.itens[0] || {};
+                const profNome = escapeXml(g.prestador || cfg.profNome || 'PROFISSIONAL');
+                const codProc = escapeXml(it.codigoProcedimento || cfg.consultaCodigoPadrao || '10101012');
+                const tipoCons = escapeXml(g.tipoConsulta || cfg.consultaTipoPadrao || '1');
+                const totStr = g.valorTotal.toFixed(2);
 
-            if (u.role === 'admin' || u.access_granted || state.adminBackupUser) {
-                return { allowed: true, isFirstFreeBatch: false };
-            }
+                return `
+                <ans:guiaConsulta>
+                    <ans:cabecalhoConsulta>
+                        <ans:registroANS>${escapeXml(ans)}</ans:registroANS>
+                        <ans:numeroGuiaPrestador>${escapeXml(g.numeroGuia)}</ans:numeroGuiaPrestador>
+                    </ans:cabecalhoConsulta>
+                    <ans:dadosBeneficiario>
+                        <ans:numeroCarteira>${escapeXml(g.carteirinha || '0000000000')}</ans:numeroCarteira>
+                        <ans:atendimentoRN>N</ans:atendimentoRN>
+                    </ans:dadosBeneficiario>
+                    <ans:contratadoExecutante>
+                        ${idContratadoTag}
+                        <ans:CNES>${cnes}</ans:CNES>
+                    </ans:contratadoExecutante>
+                    <ans:profissionalExecutante>
+                        <ans:nomeProfissional>${profNome}</ans:nomeProfissional>
+                        <ans:conselhoProfissional>${conselho}</ans:conselhoProfissional>
+                        <ans:numeroConselhoProfissional>${numConselho}</ans:numeroConselhoProfissional>
+                        <ans:UF>${uf}</ans:UF>
+                        <ans:CBOS>${cbos}</ans:CBOS>
+                    </ans:profissionalExecutante>
+                    <ans:indicacaoAcidente>${escapeXml(cfg.indicacaoAcidente || '9')}</ans:indicacaoAcidente>
+                    <ans:dadosAtendimento>
+                        <ans:regimeAtendimento>${escapeXml(cfg.regimeAtendimento || '01')}</ans:regimeAtendimento>
+                        <ans:dataAtendimento>${escapeXml(g.dataExecucao)}</ans:dataAtendimento>
+                        <ans:tipoConsulta>${tipoCons}</ans:tipoConsulta>
+                        <ans:procedimento>
+                            <ans:codigoTabela>22</ans:codigoTabela>
+                            <ans:codigoProcedimento>${codProc}</ans:codigoProcedimento>
+                            <ans:valorProcedimento>${totStr}</ans:valorProcedimento>
+                        </ans:procedimento>
+                    </ans:dadosAtendimento>
+                </ans:guiaConsulta>`;
+            }).join('');
 
-            const rawDoc = u.clinic_config?.cnpj || '';
-            const cnpjDigits = onlyDigits(rawDoc);
-            if (!isValidCpfOrCnpj(rawDoc)) {
-                showToast('Preencha um CNPJ ou CPF válido na aba Minha Clínica para liberar seu 1º faturamento grátis.', 'warning');
-                window.switchAppTab('clinic');
-                return { allowed: false };
-            }
-
-            if (state.currentBatchAuthorizedFree) {
-                return { allowed: true, isFirstFreeBatch: true };
-            }
-
-            if (u.first_batch_used) {
-                redirectToPlansWithVolume('Seu 1º faturamento grátis já foi utilizado. Efetue o pagamento do seu boleto/Pix para liberar!');
-                return { allowed: false };
-            }
-
-            if (supabaseClient) {
-                try {
-                    const { data: existingTrial } = await supabaseClient
-                        .from('used_free_trials')
-                        .select('cnpj_cpf')
-                        .eq('cnpj_cpf', cnpjDigits)
-                        .maybeSingle();
-
-                    if (existingTrial) {
-                        u.first_batch_used = true;
-                        redirectToPlansWithVolume('Este CNPJ/CPF já utilizou o 1º faturamento grátis. Efetue o pagamento abaixo para liberar!');
-                        return { allowed: false };
-                    }
-                } catch (e) {}
-            }
-
-            return { allowed: true, isFirstFreeBatch: true, cnpjDigits };
+            return buildXmlHeaderAndTrailer(ans, version, loteNum, cfg, guiasXml);
         }
 
-        function redirectToPlansWithVolume(msg) {
-            const lastVol = state.processedGuias.length || Number(state.currentUser?.last_batch_guias || 0);
-            if (lastVol > 0) {
-                state.pricingVolume = lastVol;
-                if (state.currentUser) state.currentUser.last_batch_guias = lastVol;
+        function renderLotsUI() {
+            const pendingEl = $('lots-pending-list');
+            const doneWrap = $('lots-done-wrapper');
+            const doneEl = $('lots-done-list');
+            const progEl = $('download-progress-text');
+            if (!pendingEl) return;
+
+            const pending = state.generatedLots.filter(l => !l.downloaded);
+            const done = state.generatedLots.filter(l => l.downloaded);
+
+            if (progEl) {
+                progEl.textContent = `${done.length} / ${state.generatedLots.length} feitos`;
             }
-            showToast(msg, 'warning');
-            window.switchAppTab('billing');
-        }
 
-        async function consumeFirstFreeBatch(cnpjDigits) {
-            const u = state.currentUser;
-            if (!u || state.currentBatchAuthorizedFree) return;
-
-            const guiasCount = state.processedGuias.length || 1;
-            state.currentBatchAuthorizedFree = true;
-            u.first_batch_used = true;
-            u.last_batch_guias = guiasCount;
-            state.pricingVolume = guiasCount;
-
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.from('used_free_trials').insert({
-                        cnpj_cpf: cnpjDigits,
-                        user_id: u.id,
-                        guias_count: guiasCount
-                    });
-                } catch (e) {}
-                try {
-                    await supabaseClient.from('profiles').update({
-                        first_batch_used: true,
-                        last_batch_guias: guiasCount,
-                        updated_at: new Date().toISOString()
-                    }).eq('id', u.id);
-                } catch (e) {}
-            }
-        }
-
-        window.closeDemoBlockModal = function() {
-            $('demo-block-modal').classList.add('hidden');
-        };
-
-        function triggerBlobDownload(content, fileName, mime = 'application/xml;charset=ISO-8859-1') {
-            const blob = content instanceof Blob ? content : new Blob([content], { type: mime });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = fileName;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            setTimeout(() => URL.revokeObjectURL(url), 1000);
-        }
-
-        window.downloadSingleLot = async function(index) {
-            const perm = await verifyDownloadPermission();
-            if (!perm.allowed) return;
-            const lot = state.generatedLots[index];
-            if (!lot) return;
-            if (perm.isFirstFreeBatch) await consumeFirstFreeBatch(perm.cnpjDigits);
-            triggerBlobDownload(lot.xml, lot.fileName);
-            lot.done = true;
-            renderLotsSection();
-            showToast(`Lote #${lot.loteNum} baixado e marcado como Feito!`, 'success');
-        };
-
-        window.downloadAllZip = async function() {
-            const perm = await verifyDownloadPermission();
-            if (!perm.allowed) return;
-            if (!window.JSZip) {
-                showToast('Biblioteca ZIP indisponível. Baixe os lotes individualmente.', 'warning');
-                return;
-            }
-            if (perm.isFirstFreeBatch) await consumeFirstFreeBatch(perm.cnpjDigits);
-            const zip = new JSZip();
-            state.generatedLots.forEach(lot => {
-                zip.file(lot.fileName, lot.xml);
-                lot.done = true;
-            });
-            const blob = await zip.generateAsync({ type: 'blob' });
-            triggerBlobDownload(blob, `tissclick_lotes_${Date.now()}.zip`, 'application/zip');
-            renderLotsSection();
-            showToast('Pacote ZIP baixado! Todos os lotes marcados como Feito.', 'success');
-        };
-
-        window.copyXmlPreview = async function() {
-            const perm = await verifyDownloadPermission();
-            if (!perm.allowed) return;
-            window.copyTextSafe($('xml-preview-code').textContent);
-        };
-
-        function renderLotsSection() {
-            const pending = state.generatedLots.map((l, i) => ({ l, i })).filter(x => !x.l.done);
-            const done = state.generatedLots.map((l, i) => ({ l, i })).filter(x => x.l.done);
-
-            $('download-progress-text').textContent = `${done.length} / ${state.generatedLots.length} feitos`;
-
-            $('lots-pending-list').innerHTML = pending.length
-                ? pending.map(({ l, i }) => {
-                    const avgPerGuia = l.guiasCount > 0 ? l.totalValue / l.guiasCount : 0;
-                    return `
-                    <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+            const renderLotCard = (lot, isDone) => {
+                const avgVal = lot.guiasCount > 0 ? (lot.totalValue / lot.guiasCount) : 0;
+                return `
+                    <div class="rounded-xl border ${isDone ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-slate-50/70'} p-4 flex items-center justify-between gap-3">
                         <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum} <span class="font-normal text-slate-500">(${l.guiasCount} guias)</span></p>
-                            <p class="text-[11px] font-bold text-emerald-700">Total do lote: ${formatBRL(l.totalValue)}</p>
-                            <p class="text-[10px] text-slate-500">Média por guia: ${formatBRL(avgPerGuia)}</p>
+                            <div class="flex items-center gap-2">
+                                <p class="text-sm font-extrabold text-navy-900">Lote #${lot.loteNum}</p>
+                                ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">Feito</span>' : ''}
+                            </div>
+                            <p class="text-xs text-slate-600 mt-0.5">${lot.guiasCount} guias • Média ${formatBRL(avgVal)}/guia • Total <strong>${formatBRL(lot.totalValue)}</strong></p>
                         </div>
-                        <button type="button" onclick="window.downloadSingleLot(${i})"
-                            class="px-3.5 py-2 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-bold cursor-pointer shrink-0">
-                            Baixar XML
+                        <button type="button" onclick="window.downloadSingleLot(${lot.index})"
+                            class="px-4 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer shrink-0 ${isDone ? 'bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50' : 'bg-navy-900 text-gold-300 hover:bg-navy-800'}">
+                            ${isDone ? 'Baixar 2ª via' : 'Baixar XML'}
                         </button>
                     </div>
                 `;
-                }).join('')
-                : '<p class="text-xs text-emerald-700 font-semibold col-span-full">Todos os lotes desta remessa foram baixados!</p>';
+            };
 
-            $('lots-done-wrapper').classList.toggle('hidden', done.length === 0);
-            $('lots-done-list').innerHTML = done.map(({ l, i }) => {
-                const avgPerGuia = l.guiasCount > 0 ? l.totalValue / l.guiasCount : 0;
-                return `
-                <div class="p-4 rounded-xl border border-emerald-200 bg-emerald-50/70 flex items-center justify-between gap-3">
-                    <div class="min-w-0">
-                        <div class="flex items-center gap-2">
-                            <p class="text-xs font-extrabold text-navy-900 truncate">Lote #${l.loteNum} <span class="font-normal text-slate-600">(${l.guiasCount} guias)</span></p>
-                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">Feito</span>
-                        </div>
-                        <p class="text-[11px] font-bold text-emerald-800">Total do lote: ${formatBRL(l.totalValue)} <span class="font-normal text-slate-600">(Média ${formatBRL(avgPerGuia)}/guia)</span></p>
-                    </div>
-                    <button type="button" onclick="window.downloadSingleLot(${i})"
-                        class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 text-emerald-800 text-xs font-bold hover:bg-emerald-100 cursor-pointer shrink-0">
-                        2ª via
-                    </button>
-                </div>
-            `;
-            }).join('');
-            safeIcons();
+            pendingEl.innerHTML = pending.length
+                ? pending.map(l => renderLotCard(l, false)).join('')
+                : '<p class="col-span-full text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">Todos os lotes deste arquivo já foram baixados!</p>';
+
+            if (doneWrap && doneEl) {
+                doneWrap.classList.toggle('hidden', done.length === 0);
+                doneEl.innerHTML = done.map(l => renderLotCard(l, true)).join('');
+            }
         }
+
+        async function canUserDownloadXml() {
+            const u = state.currentUser;
+            if (!u) return false;
+            if (u.isDemo) {
+                $('demo-block-modal')?.classList.remove('hidden');
+                safeIcons();
+                return false;
+            }
+            if (u.role === 'admin' || u.access_granted || state.currentBatchAuthorizedFree) {
+                return true;
+            }
+            if (!u.first_batch_used) {
+                state.currentBatchAuthorizedFree = true;
+                u.first_batch_used = true;
+                if (supabaseClient) {
+                    try {
+                        await supabaseClient
+                            .from('profiles')
+                            .update({
+                                first_batch_used: true,
+                                last_batch_guias: state.processedGuias.length,
+                                updated_at: new Date().toISOString()
+                            })
+                            .eq('id', u.id);
+                        const cnpjDigits = onlyDigits(u.clinic_config?.cnpj);
+                        if (cnpjDigits) {
+                            await supabaseClient.from('used_free_trials').upsert({
+                                cnpj_cpf: cnpjDigits,
+                                user_id: u.id,
+                                guias_count: state.processedGuias.length
+                            });
+                        }
+                    } catch (_) {}
+                }
+                showToast('1º faturamento completo grátis liberado! Valide este lote no portal do convênio.', 'success');
+                return true;
+            }
+
+            showToast('Seu 1º faturamento grátis já foi utilizado. Gere o boleto/Pix do seu plano para liberar os próximos downloads.', 'warning');
+            window.switchAppTab('billing');
+            return false;
+        }
+
+        function triggerBlobDownload(blob, filename) {
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+        }
+
+        window.downloadSingleLot = async function(idx) {
+            const lot = state.generatedLots[idx];
+            if (!lot) return;
+            if (!(await canUserDownloadXml())) return;
+
+            const blob = new Blob([lot.xml], { type: 'application/xml;charset=iso-8859-1' });
+            triggerBlobDownload(blob, lot.fileName);
+            lot.downloaded = true;
+            renderLotsUI();
+        };
+
+        window.downloadAllZip = async function() {
+            if (!state.generatedLots.length) return;
+            if (!(await canUserDownloadXml())) return;
+
+            if (typeof JSZip === 'undefined') {
+                for (let i = 0; i < state.generatedLots.length; i++) {
+                    await window.downloadSingleLot(i);
+                }
+                return;
+            }
+
+            const zip = new JSZip();
+            state.generatedLots.forEach(lot => {
+                zip.file(lot.fileName, lot.xml);
+                lot.downloaded = true;
+            });
+            const blob = await zip.generateAsync({ type: 'blob' });
+            triggerBlobDownload(blob, `lotes_tiss_${new Date().toISOString().slice(0, 10)}.zip`);
+            renderLotsUI();
+            showToast('Pacote .ZIP baixado com todos os lotes!', 'success');
+        };
+
+        window.closeDemoBlockModal = function() {
+            $('demo-block-modal')?.classList.add('hidden');
+        };
+
+        window.copyXmlPreview = function() {
+            if (state.currentUser?.isDemo) {
+                $('demo-block-modal')?.classList.remove('hidden');
+                return;
+            }
+            const txt = $('xml-preview-code')?.textContent || '';
+            if (txt) window.copyTextSafe(txt);
+        };
 
         window.renderGuiasTable = function(page = 1) {
             state.currentPage = page;
-            const q = ($('table-search')?.value || '').toLowerCase().trim();
+            const search = ($('table-search')?.value || '').toLowerCase().trim();
             const onlyErr = Boolean($('filter-only-errors')?.checked);
 
             const filtered = state.processedGuias.filter(g => {
-                if (onlyErr && g.errors.length === 0) return false;
-                if (!q) return true;
-                return g.numeroGuia.toLowerCase().includes(q) ||
-                    g.carteirinha.toLowerCase().includes(q) ||
-                    g.paciente.toLowerCase().includes(q) ||
-                    String(g.prestador || '').toLowerCase().includes(q);
+                const isHighVal = g.valorTotal >= 1000;
+                const hasPending = g.errors.length > 0 || isHighVal;
+                if (onlyErr && !hasPending) return false;
+                if (!search) return true;
+                return String(g.numeroGuia).toLowerCase().includes(search) ||
+                    String(g.carteirinha).toLowerCase().includes(search) ||
+                    String(g.paciente).toLowerCase().includes(search) ||
+                    String(g.prestador).toLowerCase().includes(search);
             });
 
             const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-            const curPage = Math.min(page, totalPages);
-            const slice = filtered.slice((curPage - 1) * PAGE_SIZE, curPage * PAGE_SIZE);
+            const safePage = Math.min(totalPages, Math.max(1, page));
+            const slice = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
-            $('guias-table-body').innerHTML = slice.length
-                ? slice.map(g => `
-                    <tr class="hover:bg-slate-50">
-                        <td class="px-4 py-3 font-mono font-semibold text-navy-900">${escapeHtml(g.numeroGuia)}</td>
-                        <td class="px-4 py-3 font-mono text-slate-600">${escapeHtml(g.carteirinha)}</td>
-                        <td class="px-4 py-3 font-medium text-slate-800">${escapeHtml(g.paciente)}</td>
-                        <td class="px-4 py-3 font-semibold text-navy-800">${escapeHtml(g.prestador || '-')}</td>
-                        <td class="px-4 py-3 font-mono text-slate-600">${g.dataSolicitacao}</td>
-                        <td class="px-4 py-3 font-mono">${g.procedimentos.length}</td>
-                        <td class="px-4 py-3 font-mono font-bold text-right text-navy-900">${formatBRL(g.total)}</td>
-                        <td class="px-4 py-3">
-                            ${g.errors.length
-                                ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">${escapeHtml(g.errors.join(', '))}</span>`
-                                : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">OK</span>'}
-                        </td>
-                    </tr>
-                `).join('')
-                : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Nenhuma guia encontrada.</td></tr>';
+            const tbody = $('guias-table-body');
+            if (tbody) {
+                tbody.innerHTML = slice.length
+                    ? slice.map(g => {
+                        const isHighVal = g.valorTotal >= 1000;
+                        let badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">OK</span>';
+                        if (g.errors.length > 0) {
+                            badgeHtml = `<span class="px-2 py-0.5 rounded-full bg-red-100 text-red-800 text-[10px] font-bold">${escapeHtml(g.errors.join(', '))}</span>`;
+                        } else if (isHighVal) {
+                            badgeHtml = '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">⚠️ Conferir Valor Alto</span>';
+                        }
+                        return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-2.5 font-mono font-bold text-navy-900">${escapeHtml(g.numeroGuia)}</td>
+                                <td class="px-4 py-2.5 font-mono">${escapeHtml(g.carteirinha || '-')}</td>
+                                <td class="px-4 py-2.5">${escapeHtml(g.paciente)}</td>
+                                <td class="px-4 py-2.5 text-slate-600">${escapeHtml(g.prestador)}</td>
+                                <td class="px-4 py-2.5 font-mono">${escapeHtml(g.dataExecucao)}</td>
+                                <td class="px-4 py-2.5 font-mono">${g.itens.length}</td>
+                                <td class="px-4 py-2.5 font-mono font-bold text-right">${formatBRL(g.valorTotal)}</td>
+                                <td class="px-4 py-2.5">${badgeHtml}</td>
+                            </tr>
+                        `;
+                    }).join('')
+                    : '<tr><td colspan="8" class="px-4 py-8 text-center text-slate-500">Nenhuma guia encontrada para este filtro.</td></tr>';
+            }
 
-            $('guias-pagination').innerHTML = `
-                <span>Mostrando ${slice.length} de ${filtered.length} guias</span>
-                <div class="flex items-center gap-2">
-                    <button type="button" ${curPage <= 1 ? 'disabled' : ''} onclick="window.renderGuiasTable(${curPage - 1})"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-40 cursor-pointer">Anterior</button>
-                    <span class="font-mono font-bold">${curPage} / ${totalPages}</span>
-                    <button type="button" ${curPage >= totalPages ? 'disabled' : ''} onclick="window.renderGuiasTable(${curPage + 1})"
-                        class="px-3 py-1.5 rounded-lg border border-slate-300 disabled:opacity-40 cursor-pointer">Próxima</button>
-                </div>
-            `;
+            const pagEl = $('guias-pagination');
+            if (pagEl) {
+                pagEl.innerHTML = `
+                    <span>Exibindo ${slice.length} de ${filtered.length} guias (Página ${safePage} de ${totalPages})</span>
+                    <div class="flex items-center gap-2">
+                        <button type="button" ${safePage <= 1 ? 'disabled' : ''} onclick="window.renderGuiasTable(${safePage - 1})"
+                            class="px-3 py-1 rounded-lg border border-slate-300 bg-white disabled:opacity-40 cursor-pointer font-semibold">Anterior</button>
+                        <button type="button" ${safePage >= totalPages ? 'disabled' : ''} onclick="window.renderGuiasTable(${safePage + 1})"
+                            class="px-3 py-1 rounded-lg border border-slate-300 bg-white disabled:opacity-40 cursor-pointer font-semibold">Próxima</button>
+                    </div>
+                `;
+            }
         };
 
         // ============================================================
-        // 8.5. PAINEL DE FATURAMENTOS POR MÊS + PRESTADOR + GRÁFICO
+        // 8. MEUS FATURAMENTOS POR MÊS E PRESTADOR
         // ============================================================
-        function getMonthKeyFromDate(isoDate) {
-            const s = String(isoDate || new Date().toISOString().slice(0, 10));
-            return s.slice(0, 7);
-        }
-
-        function formatMonthLabel(ym) {
-            const [y, m] = String(ym).split('-');
-            const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-            const idx = (parseInt(m, 10) || 1) - 1;
-            return `${names[idx] || m}/${y}`;
-        }
-
-        function expandHistoryItemsByProvider(rawList, fallbackProvider) {
-            const expanded = [];
-            rawList.forEach(item => {
-                const mk = item.month_key || getMonthKeyFromDate(item.created_at);
-                if (Array.isArray(item.provider_breakdown) && item.provider_breakdown.length > 0) {
-                    item.provider_breakdown.forEach((pb, idx) => {
-                        expanded.push({
-                            month_key: mk,
-                            provider_name: pb.provider_name || fallbackProvider,
-                            guias_count: Number(pb.guias_count || 0),
-                            lots_count: idx === 0 ? Number(item.lots_count || 1) : 0,
-                            total_value: Number(pb.total_value || 0),
-                            is_batch_root: idx === 0
-                        });
-                    });
-                } else {
-                    expanded.push({
-                        month_key: mk,
-                        provider_name: item.provider_name || fallbackProvider,
-                        guias_count: Number(item.guias_count || 0),
-                        lots_count: Number(item.lots_count || 1),
-                        total_value: Number(item.total_value || 0),
-                        is_batch_root: true
-                    });
-                }
-            });
-            return expanded;
-        }
-
-        async function recordBillingHistoryEntry({ ans, guiasCount, lotsCount, totalValue, providerBreakdown, defaultProviderName }) {
+        async function recordBillingBatchIfEligible(guias, lotsCount, totalVal, ans) {
             const u = state.currentUser;
-            if (!u || u.isDemo) return;
+            if (!u || u.isDemo || !supabaseClient) return;
 
-            const monthKey = getMonthKeyFromDate(new Date().toISOString().slice(0, 10));
-            const providersLabel = Array.isArray(providerBreakdown) && providerBreakdown.length > 0
-                ? providerBreakdown.map(p => p.provider_name).join(', ')
-                : defaultProviderName;
+            const byMonth = {};
+            guias.forEach(g => {
+                const mk = String(g.dataExecucao || new Date().toISOString().slice(0, 10)).slice(0, 7);
+                if (!byMonth[mk]) byMonth[mk] = { guias: 0, val: 0, providers: {} };
+                byMonth[mk].guias += 1;
+                byMonth[mk].val += g.valorTotal;
+                const pName = g.prestador || u.clinic_config?.profNome || 'Prestador Padrão';
+                if (!byMonth[mk].providers[pName]) byMonth[mk].providers[pName] = { guias: 0, val: 0 };
+                byMonth[mk].providers[pName].guias += 1;
+                byMonth[mk].providers[pName].val += g.valorTotal;
+            });
 
-            const entry = {
-                id: 'local_' + Date.now(),
-                user_id: u.id,
-                month_key: monthKey,
-                registro_ans: ans,
-                provider_name: providersLabel,
-                provider_breakdown: providerBreakdown || [],
-                guias_count: Number(guiasCount) || 0,
-                lots_count: Number(lotsCount) || 1,
-                total_value: Number(totalValue) || 0,
-                created_at: new Date().toISOString()
-            };
-
-            const existing = Array.isArray(u.clinic_config?.billingHistory) ? u.clinic_config.billingHistory : [];
-            const updatedList = [entry, ...existing].slice(0, 200);
-            u.clinic_config = { ...(u.clinic_config || DEFAULT_CLINIC_CONFIG), billingHistory: updatedList };
-            state.billingHistory = updatedList;
-
-            if (supabaseClient) {
-                try {
-                    await supabaseClient.from('billing_batches').insert({
-                        user_id: u.id,
-                        month_key: monthKey,
-                        registro_ans: ans,
-                        guias_count: entry.guias_count,
-                        lots_count: entry.lots_count,
-                        total_value: entry.total_value
-                    });
-                } catch (_) {}
-                try {
-                    await supabaseClient.from('profiles').update({
-                        clinic_config: u.clinic_config,
-                        updated_at: new Date().toISOString()
-                    }).eq('id', u.id);
-                } catch (_) {}
-            }
+            try {
+                const inserts = Object.entries(byMonth).map(([monthKey, info]) => ({
+                    user_id: u.id,
+                    month_key: monthKey,
+                    registro_ans: ans,
+                    guias_count: info.guias,
+                    lots_count: lotsCount,
+                    total_value: Number(info.val.toFixed(2))
+                }));
+                await supabaseClient.from('billing_batches').insert(inserts);
+            } catch (_) {}
         }
 
         window.loadBillingHistory = async function() {
             const u = state.currentUser;
             if (!u) return;
 
-            if (u.isDemo) {
+            if (u.isDemo || !supabaseClient) {
                 state.billingHistory = [
-                    {
-                        month_key: '2026-08',
-                        guias_count: 182,
-                        lots_count: 2,
-                        total_value: 21840.00,
-                        provider_breakdown: [
-                            { provider_name: 'Dra. Mariana Costa', guias_count: 102, total_value: 12240.00 },
-                            { provider_name: 'Dr. Rafael Almeida', guias_count: 80, total_value: 9600.00 }
-                        ]
-                    },
-                    {
-                        month_key: '2026-09',
-                        guias_count: 210,
-                        lots_count: 3,
-                        total_value: 25200.00,
-                        provider_breakdown: [
-                            { provider_name: 'Dra. Mariana Costa', guias_count: 120, total_value: 14400.00 },
-                            { provider_name: 'Dr. Rafael Almeida', guias_count: 90, total_value: 10800.00 }
-                        ]
-                    },
-                    {
-                        month_key: '2026-10',
-                        guias_count: 198,
-                        lots_count: 2,
-                        total_value: 23760.00,
-                        provider_breakdown: [
-                            { provider_name: 'Dra. Mariana Costa', guias_count: 110, total_value: 13200.00 },
-                            { provider_name: 'Dr. Rafael Almeida', guias_count: 88, total_value: 10560.00 }
-                        ]
-                    },
-                    {
-                        month_key: '2026-11',
-                        guias_count: 246,
-                        lots_count: 3,
-                        total_value: 29520.00,
-                        provider_breakdown: [
-                            { provider_name: 'Dra. Mariana Costa', guias_count: 140, total_value: 16800.00 },
-                            { provider_name: 'Dr. Rafael Almeida', guias_count: 106, total_value: 12720.00 }
-                        ]
-                    },
-                    {
-                        month_key: '2026-12',
-                        guias_count: 274,
-                        lots_count: 3,
-                        total_value: 32880.00,
-                        provider_breakdown: [
-                            { provider_name: 'Dra. Mariana Costa', guias_count: 154, total_value: 18480.00 },
-                            { provider_name: 'Dr. Rafael Almeida', guias_count: 120, total_value: 14400.00 }
-                        ]
-                    }
+                    { month_key: '2026-10', provider_name: 'Dra. Camila Mendes', guias_count: 145, lots_count: 2, total_value: 9425.00 },
+                    { month_key: '2026-11', provider_name: 'Dra. Camila Mendes', guias_count: 180, lots_count: 2, total_value: 11700.00 },
+                    { month_key: '2026-12', provider_name: 'Dr. Rafael Costa', guias_count: 95, lots_count: 1, total_value: 6175.00 }
                 ];
-                populateBillingHistoryFilterOptions();
+                populateHistoryFilters();
                 window.renderBillingHistoryUI();
                 return;
             }
 
-            let rows = Array.isArray(u.clinic_config?.billingHistory) ? [...u.clinic_config.billingHistory] : [];
+            try {
+                const { data, error } = await supabaseClient
+                    .from('billing_batches')
+                    .select('*')
+                    .eq('user_id', u.id)
+                    .order('month_key', { ascending: true });
+                if (error) throw error;
 
-            if (supabaseClient && rows.length === 0) {
-                try {
-                    const { data, error } = await supabaseClient
-                        .from('billing_batches')
-                        .select('*')
-                        .eq('user_id', u.id)
-                        .order('created_at', { ascending: false });
-                    if (!error && Array.isArray(data) && data.length > 0) {
-                        rows = data;
-                    }
-                } catch (_) {}
+                const defaultProv = u.clinic_config?.profNome || u.name || 'Prestador Padrão';
+                state.billingHistory = (data || []).map(row => ({
+                    ...row,
+                    provider_name: row.provider_name || defaultProv
+                }));
+                populateHistoryFilters();
+                window.renderBillingHistoryUI();
+            } catch (err) {
+                state.billingHistory = [];
+                window.renderBillingHistoryUI();
             }
-
-            state.billingHistory = rows;
-            populateBillingHistoryFilterOptions();
-            window.renderBillingHistoryUI();
         };
 
-        function populateBillingHistoryFilterOptions() {
-            const u = state.currentUser;
-            const fallbackProvider = String(u?.clinic_config?.profNome || u?.clinic_config?.razaoSocial || u?.name || 'Prestador Padrão').trim();
-            const expanded = expandHistoryItemsByProvider(state.billingHistory, fallbackProvider);
+        function populateHistoryFilters() {
+            const provSel = $('billing-history-provider-filter');
+            const monthSel = $('billing-history-month-filter');
+            if (!provSel || !monthSel) return;
 
-            const monthSelect = $('billing-history-month-filter');
-            if (monthSelect) {
-                const prevM = monthSelect.value || 'all';
-                const months = Array.from(new Set(expanded.map(r => r.month_key))).sort().reverse();
-                monthSelect.innerHTML = `<option value="all">Todos os meses (${months.length})</option>` +
-                    months.map(m => `<option value="${escapeHtml(m)}">${escapeHtml(formatMonthLabel(m))}</option>`).join('');
-                if (months.includes(prevM) || prevM === 'all') monthSelect.value = prevM;
-            }
+            const curProv = provSel.value;
+            const curMonth = monthSel.value;
 
-            const provSelect = $('billing-history-provider-filter');
-            if (provSelect) {
-                const prevP = provSelect.value || 'all';
-                const providers = Array.from(new Set(expanded.map(r => r.provider_name))).filter(Boolean).sort();
-                provSelect.innerHTML = `<option value="all">Todos os prestadores (${providers.length})</option>` +
-                    providers.map(p => `<option value="${escapeHtml(p)}">${escapeHtml(p)}</option>`).join('');
-                if (providers.includes(prevP) || prevP === 'all') provSelect.value = prevP;
-            }
+            const providers = Array.from(new Set(state.billingHistory.map(r => r.provider_name).filter(Boolean)));
+            provSel.innerHTML = '<option value="all">Todos os prestadores</option>' +
+                providers.map(p => `<option value="${escapeHtml(p)}" ${curProv === p ? 'selected' : ''}>${escapeHtml(p)}</option>`).join('');
+
+            const months = Array.from(new Set(state.billingHistory.map(r => r.month_key).filter(Boolean))).sort().reverse();
+            monthSel.innerHTML = '<option value="all">Todos os meses (Últimos 12 meses)</option>' +
+                months.map(m => `<option value="${escapeHtml(m)}" ${curMonth === m ? 'selected' : ''}>${escapeHtml(m)}</option>`).join('');
         }
 
-        window.selectChartMonth = function(monthKey) {
-            const select = $('billing-history-month-filter');
-            if (!select) return;
-            select.value = select.value === monthKey ? 'all' : monthKey;
-            window.renderBillingHistoryUI();
-        };
-
         window.renderBillingHistoryUI = function() {
-            const u = state.currentUser;
-            const fallbackProvider = String(u?.clinic_config?.profNome || u?.clinic_config?.razaoSocial || u?.name || 'Prestador Padrão').trim();
-            const expanded = expandHistoryItemsByProvider(state.billingHistory, fallbackProvider);
-
-            const selectedMonth = $('billing-history-month-filter')?.value || 'all';
-            const selectedProvider = $('billing-history-provider-filter')?.value || 'all';
+            const provFilter = $('billing-history-provider-filter')?.value || 'all';
+            const monthFilter = $('billing-history-month-filter')?.value || 'all';
 
             const clearBtn = $('btn-clear-month-filter');
-            if (clearBtn) clearBtn.classList.toggle('hidden', selectedMonth === 'all' && selectedProvider === 'all');
+            if (clearBtn) {
+                clearBtn.classList.toggle('hidden', provFilter === 'all' && monthFilter === 'all');
+            }
 
-            const providerFiltered = selectedProvider === 'all'
-                ? expanded
-                : expanded.filter(item => item.provider_name === selectedProvider);
-
-            // Agrega por mês (para o gráfico e KPIs)
-            const monthlyMap = new Map();
-            providerFiltered.forEach(item => {
-                const mk = item.month_key;
-                if (!monthlyMap.has(mk)) {
-                    monthlyMap.set(mk, { month_key: mk, batches: 0, guias: 0, value: 0 });
-                }
-                const agg = monthlyMap.get(mk);
-                if (item.is_batch_root) agg.batches += 1;
-                agg.guias += Number(item.guias_count || 0);
-                agg.value = +(agg.value + Number(item.total_value || 0)).toFixed(2);
+            const filtered = state.billingHistory.filter(r => {
+                if (provFilter !== 'all' && r.provider_name !== provFilter) return false;
+                if (monthFilter !== 'all' && r.month_key !== monthFilter) return false;
+                return true;
             });
 
-            const sortedAsc = Array.from(monthlyMap.values()).sort((a, b) => a.month_key.localeCompare(b.month_key));
-            const monthFilteredChart = selectedMonth === 'all'
-                ? sortedAsc
-                : sortedAsc.filter(m => m.month_key === selectedMonth);
+            const totalVal = filtered.reduce((s, r) => s + Number(r.total_value || 0), 0);
+            const totalGuias = filtered.reduce((s, r) => s + Number(r.guias_count || 0), 0);
+            const distinctMonths = new Set(filtered.map(r => r.month_key)).size || 1;
 
-            const totalValor = monthFilteredChart.reduce((s, m) => s + m.value, 0);
-            const totalGuias = monthFilteredChart.reduce((s, m) => s + m.guias, 0);
-            const mediaMes = monthFilteredChart.length ? totalValor / monthFilteredChart.length : 0;
-
-            if ($('hist-kpi-total-valor')) $('hist-kpi-total-valor').textContent = formatBRL(totalValor);
+            if ($('hist-kpi-total-valor')) $('hist-kpi-total-valor').textContent = formatBRL(totalVal);
             if ($('hist-kpi-total-guias')) $('hist-kpi-total-guias').textContent = totalGuias.toLocaleString('pt-BR');
-            if ($('hist-kpi-media-mes')) $('hist-kpi-media-mes').textContent = formatBRL(mediaMes);
+            if ($('hist-kpi-media-mes')) $('hist-kpi-media-mes').textContent = formatBRL(totalVal / distinctMonths);
+
+            // Agrupa por mês para o gráfico e tabela
+            const monthGroups = {};
+            filtered.forEach(r => {
+                const mk = r.month_key || 'Sem data';
+                if (!monthGroups[mk]) {
+                    monthGroups[mk] = { month_key: mk, total_value: 0, guias_count: 0, lots_count: 0, providers: {} };
+                }
+                monthGroups[mk].total_value += Number(r.total_value || 0);
+                monthGroups[mk].guias_count += Number(r.guias_count || 0);
+                monthGroups[mk].lots_count += Number(r.lots_count || 0);
+                const pName = r.provider_name || 'Prestador Padrão';
+                if (!monthGroups[mk].providers[pName]) monthGroups[mk].providers[pName] = { guias: 0, val: 0 };
+                monthGroups[mk].providers[pName].guias += Number(r.guias_count || 0);
+                monthGroups[mk].providers[pName].val += Number(r.total_value || 0);
+            });
+
+            const sortedMonths = Object.values(monthGroups).sort((a, b) => a.month_key.localeCompare(b.month_key));
+            const maxVal = Math.max(1, ...sortedMonths.map(m => m.total_value));
 
             const chartEl = $('billing-history-chart');
             if (chartEl) {
-                if (!sortedAsc.length) {
-                    chartEl.innerHTML = `<div class="w-full text-center text-xs text-blue-200/70 py-10">Nenhum faturamento registrado ainda. Processe uma planilha no Conversor XML para visualizar a evolução mensal aqui.</div>`;
-                } else {
-                    const maxVal = Math.max(...sortedAsc.map(m => m.value), 1);
-                    chartEl.innerHTML = sortedAsc.map(m => {
-                        const pct = Math.max(10, Math.round((m.value / maxVal) * 150));
-                        const isSelected = selectedMonth === m.month_key;
-                        const dimmed = selectedMonth !== 'all' && !isSelected;
+                chartEl.innerHTML = sortedMonths.length
+                    ? sortedMonths.map(m => {
+                        const pct = Math.max(12, Math.round((m.total_value / maxVal) * 165));
+                        const isSel = monthFilter === m.month_key;
                         return `
-                            <button type="button" onclick="window.selectChartMonth('${escapeHtml(m.month_key)}')"
-                                class="flex-1 min-w-[78px] flex flex-col items-center justify-end gap-2 group cursor-pointer transition ${dimmed ? 'opacity-45' : 'opacity-100'}">
-                                <span class="font-mono text-[10px] font-bold ${isSelected ? 'text-gold-300' : 'text-blue-200 group-hover:text-gold-300'}">
-                                    ${formatBRL(m.value)}
-                                </span>
-                                <div style="height: ${pct}px;"
-                                    class="w-full max-w-[44px] rounded-t-xl transition-all duration-300 ${isSelected ? 'bg-gradient-to-t from-gold-600 to-gold-300 ring-2 ring-white' : 'bg-gradient-to-t from-blue-600 to-gold-400 group-hover:brightness-110'}">
-                                </div>
-                                <span class="text-[11px] font-mono font-bold ${isSelected ? 'text-gold-400' : 'text-blue-100'}">
-                                    ${escapeHtml(formatMonthLabel(m.month_key))}
-                                </span>
+                            <button type="button" onclick="$('billing-history-month-filter').value='${escapeHtml(m.month_key)}'; window.renderBillingHistoryUI();"
+                                class="flex-1 min-w-[78px] flex flex-col items-center gap-2 group cursor-pointer">
+                                <span class="text-[10px] font-mono font-bold text-gold-300">${formatBRL(m.total_value)}</span>
+                                <div style="height: ${pct}px;" class="w-full max-w-[52px] rounded-t-xl transition-all ${isSel ? 'bg-gold-400 ring-2 ring-white' : 'bg-gradient-to-t from-blue-600 to-gold-400/90 group-hover:brightness-110'}"></div>
+                                <span class="text-[11px] font-mono text-blue-100">${escapeHtml(m.month_key)}</span>
                             </button>
                         `;
-                    }).join('');
-                }
+                    }).join('')
+                    : '<p class="text-xs text-blue-200/75 py-10 w-full text-center">Nenhum faturamento registrado para este filtro ainda.</p>';
             }
-
-            // Agrega por Mês + Prestador para a tabela detalhada
-            const tableRowsData = selectedMonth === 'all'
-                ? providerFiltered
-                : providerFiltered.filter(item => item.month_key === selectedMonth);
-
-            const monthProviderMap = new Map();
-            tableRowsData.forEach(item => {
-                const key = `${item.month_key}__${item.provider_name}`;
-                if (!monthProviderMap.has(key)) {
-                    monthProviderMap.set(key, {
-                        month_key: item.month_key,
-                        provider_name: item.provider_name,
-                        batches: 0,
-                        guias: 0,
-                        value: 0
-                    });
-                }
-                const rowAgg = monthProviderMap.get(key);
-                rowAgg.batches += 1;
-                rowAgg.guias += Number(item.guias_count || 0);
-                rowAgg.value = +(rowAgg.value + Number(item.total_value || 0)).toFixed(2);
-            });
-
-            const sortedTableRows = Array.from(monthProviderMap.values()).sort((a, b) => {
-                const cmpMonth = b.month_key.localeCompare(a.month_key);
-                if (cmpMonth !== 0) return cmpMonth;
-                return b.value - a.value;
-            });
 
             const tbody = $('billing-history-table-body');
             if (tbody) {
-                tbody.innerHTML = sortedTableRows.length
-                    ? sortedTableRows.map(m => `
-                        <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 font-mono font-extrabold text-navy-900">${escapeHtml(formatMonthLabel(m.month_key))}</td>
-                            <td class="px-4 py-3 font-bold text-navy-800">${escapeHtml(m.provider_name)}</td>
-                            <td class="px-4 py-3 font-mono text-slate-600">${m.batches} remessa(s)</td>
-                            <td class="px-4 py-3 font-mono text-slate-700">${m.guias.toLocaleString('pt-BR')} guias</td>
-                            <td class="px-4 py-3 font-mono font-extrabold text-right text-emerald-700">${formatBRL(m.value)}</td>
-                            <td class="px-4 py-3 text-right">
-                                <button type="button" onclick="$('billing-history-provider-filter').value = $('billing-history-provider-filter').value === '${escapeHtml(m.provider_name)}' ? 'all' : '${escapeHtml(m.provider_name)}'; window.renderBillingHistoryUI();"
-                                    class="px-3 py-1 rounded-lg bg-navy-900 text-gold-300 text-[11px] font-bold cursor-pointer">
-                                    ${selectedProvider === m.provider_name ? 'Ver Todos' : 'Filtrar Prestador'}
-                                </button>
-                            </td>
-                        </tr>
-                    `).join('')
-                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nenhum faturamento encontrado para o filtro selecionado.</td></tr>';
+                const descMonths = [...sortedMonths].reverse();
+                tbody.innerHTML = descMonths.length
+                    ? descMonths.map(m => {
+                        const provBadges = Object.entries(m.providers).map(([pName, info]) =>
+                            `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-slate-100 text-navy-900 font-semibold text-[11px] mr-1 mb-1">${escapeHtml(pName)} (${info.guias}g • ${formatBRL(info.val)})</span>`
+                        ).join('');
+                        return `
+                            <tr class="hover:bg-slate-50">
+                                <td class="px-4 py-3 font-mono font-bold text-navy-900">${escapeHtml(m.month_key)}</td>
+                                <td class="px-4 py-3">${provBadges}</td>
+                                <td class="px-4 py-3 font-mono">${m.lots_count}</td>
+                                <td class="px-4 py-3 font-mono font-bold">${m.guias_count}</td>
+                                <td class="px-4 py-3 font-mono font-extrabold text-emerald-700 text-right">${formatBRL(m.total_value)}</td>
+                                <td class="px-4 py-3 text-right">
+                                    <button type="button" onclick="$('billing-history-month-filter').value='${escapeHtml(m.month_key)}'; window.renderBillingHistoryUI();"
+                                        class="px-3 py-1 rounded-lg bg-navy-900 text-gold-300 text-[11px] font-bold cursor-pointer">
+                                        Filtrar Mês
+                                    </button>
+                                </td>
+                            </tr>
+                        `;
+                    }).join('')
+                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-500">Nenhum faturamento encontrado.</td></tr>';
             }
         };
 
         // ============================================================
-        // 9. PLANOS E BOLETOS / ASAAS (VENCIMENTO 5 DIAS + SEM DUPLICAR)
+        // 9. PLANOS, BOLETOS E ASSINATURA ASAAS
         // ============================================================
         function updateBillingHeaderSummary() {
             const u = state.currentUser;
             if (!u) return;
-            const plan = PRICING_PLANS.find(p => p.code === (u.plan_code || state.selectedPlanCode)) || PRICING_PLANS[1];
-            const cycle = u.billing_cycle || state.pricingCycle;
-            state.selectedPlanCode = plan.code;
-            state.pricingCycle = cycle;
 
+            const plan = PRICING_PLANS.find(p => p.code === (u.plan_code || state.selectedPlanCode || 'pro')) || PRICING_PLANS[1];
+            const cycle = u.billing_cycle || state.pricingCycle || 'annual';
             const isAnnual = cycle === 'annual';
-            const displayPrice = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
+            const displayMonthly = isAnnual ? plan.annualMonthlyEquiv : plan.monthlyPrice;
             const totalCharge = getPlanChargeValue(plan, cycle);
             const hidePlans = shouldHidePlansOnBilling(u);
             const openInv = getOpenInvoice();
 
             if ($('billing-plan-name')) $('billing-plan-name').textContent = `TissClick ${plan.name}`;
-            if ($('billing-price-label')) $('billing-price-label').textContent = `${formatBRL(displayPrice)}/mês`;
+            if ($('billing-price-label')) $('billing-price-label').textContent = `${formatBRL(displayMonthly)}/mês`;
             if ($('billing-cycle-note')) {
                 $('billing-cycle-note').textContent = isAnnual
                     ? `${plan.limitLabel} • Plano Anual (${formatBRL(totalCharge)}/ano)`
