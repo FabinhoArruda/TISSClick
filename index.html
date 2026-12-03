@@ -4,6 +4,625 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TissClick - Inteligência em Faturamento XML TISS</title>
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TissClick — Inteligência em Faturamento XML TISS</title>
+    <meta name="description" content="Transforme relatórios CSV e Excel em lotes XML TISS SP/SADT e Guia de Consulta no padrão ANS 4.03.00 em segundos.">
+    <link rel="canonical" href="https://www.tissclick.com.br/">
+
+    <!-- Ícone e imagem usando o arquivo já existente no repositório -->
+    <link rel="icon" type="image/jpeg" href="https://www.tissclick.com.br/TISSCLICK-LOGO.jpg">
+    <link rel="shortcut icon" href="https://www.tissclick.com.br/TISSCLICK-LOGO.jpg">
+    <link rel="apple-touch-icon" href="https://www.tissclick.com.br/TISSCLICK-LOGO.jpg">
+
+    <!-- Open Graph / Prévia de compartilhamento -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://www.tissclick.com.br/">
+    <meta property="og:title" content="TissClick — Inteligência em Faturamento XML TISS">
+    <meta property="og:description" content="Gere lotes XML TISS SP/SADT e Guia de Consulta no padrão ANS 4.03.00 com Hash MD5 e divisão automática de 100 guias por lote.">
+    <meta property="og:image" content="https://www.tissclick.com.br/TISSCLICK-LOGO.jpg">
+
+    <!-- Fontes: Inter e JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace']
+                    },
+                    colors: {
+                        navy: {
+                            950: '#07132B',
+                            900: '#0B1F44',
+                            800: '#123066',
+                            700: '#1A428A'
+                        },
+                        gold: {
+                            300: '#F3D88B',
+                            400: '#E5BD4B',
+                            500: '#D4AF37',
+                            600: '#B89225'
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+
+    <!-- Bibliotecas Estáveis via jsDelivr -->
+    <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        html { scroll-behavior: smooth; }
+        body { font-family: 'Inter', sans-serif; }
+        .hero-bg {
+            background-color: #07132B;
+            background-image:
+                radial-gradient(circle at 18% 22%, rgba(37, 99, 235, 0.34), transparent 44%),
+                radial-gradient(circle at 82% 18%, rgba(212, 175, 55, 0.22), transparent 40%),
+                radial-gradient(circle at 50% 90%, rgba(18, 48, 102, 0.65), transparent 55%),
+                linear-gradient(135deg, #07132B 0%, #0B1F44 48%, #123066 100%);
+        }
+        .tech-grid { position: relative; }
+        .tech-grid::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background-image:
+                linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .tech-grid > * { position: relative; z-index: 1; }
+        .gold-btn {
+            background: linear-gradient(135deg, #F3D88B 0%, #E5BD4B 45%, #C99D2B 100%);
+            color: #07132B;
+            box-shadow: 0 10px 24px -6px rgba(212, 175, 55, 0.45);
+        }
+        .gold-btn:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+        .glass-card {
+            background: rgba(11, 31, 68, 0.72);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(229, 189, 75, 0.28);
+        }
+        .custom-scroll::-webkit-scrollbar { width: 8px; height: 8px; }
+        .custom-scroll::-webkit-scrollbar-track { background: #E2E8F0; border-radius: 9999px; }
+        .custom-scroll::-webkit-scrollbar-thumb { background: #94A3B8; border-radius: 9999px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: #64748B; }
+        input[type="range"].gold-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 9999px;
+            background: linear-gradient(90deg, #D4AF37 0%, #1E3A6E 100%);
+            outline: none;
+            touch-action: none;
+        }
+        input[type="range"].gold-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #F3D88B 0%, #D4AF37 100%);
+            border: 3px solid #07132B;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.55);
+            cursor: grab;
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].gold-slider::-webkit-slider-thumb:active { cursor: grabbing; transform: scale(1.15); }
+        input[type="range"].gold-slider::-webkit-slider-thumb:hover { transform: scale(1.12); }
+        input[type="range"].gold-slider::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 9999px;
+            background: linear-gradient(135deg, #F3D88B 0%, #D4AF37 100%);
+            border: 3px solid #07132B;
+            box-shadow: 0 4px 14px rgba(212, 175, 55, 0.55);
+            cursor: grab;
+        }
+        .plan-card-recommended {
+            border-color: #E5BD4B !important;
+            box-shadow: 0 0 0 2px rgba(229, 189, 75, 0.55), 0 20px 40px -12px rgba(212, 175, 55, 0.35) !important;
+            transform: translateY(-4px);
+        }
+    </style>
+</head>
+<body class="bg-[#F4F7FC] text-slate-800 min-h-screen w-full overflow-x-hidden antialiased">
+
+    <!-- TOAST DE NOTIFICAÇÕES -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- ============================================================ -->
+    <!-- 1. LANDING PAGE (TELA INICIAL 100% TELA COM ABAS SEPARADAS)  -->
+    <!-- ============================================================ -->
+    <div id="landing-view" class="w-full min-h-screen flex flex-col">
+
+        <!-- Navbar Superior -->
+        <header class="sticky top-0 z-40 w-full bg-[#07132B]/90 backdrop-blur-md border-b border-gold-500/20">
+            <div class="w-full px-5 sm:px-10 lg:px-14 h-20 flex items-center justify-between">
+                <button type="button" onclick="window.switchLandingTab('inicio')" class="flex items-center gap-3 group text-left cursor-pointer">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-navy-800 to-navy-950 border border-gold-400/60 flex items-center justify-center shadow-lg">
+                        <i data-lucide="file-code-2" class="w-5 h-5 text-gold-400"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-white">Tiss<span class="text-gold-400">Click</span></span>
+                        <p class="text-[10px] uppercase tracking-[0.2em] text-blue-200/70 -mt-1">Faturamento TISS</p>
+                    </div>
+                </button>
+
+                <!-- Abas Desktop -->
+                <nav class="hidden md:flex items-center gap-2 bg-navy-950/60 p-1.5 rounded-xl border border-blue-400/15">
+                    <button type="button" data-landing-tab="inicio" onclick="window.switchLandingTab('inicio')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer bg-gold-400 text-navy-950">Início</button>
+                    <button type="button" data-landing-tab="como-funciona" onclick="window.switchLandingTab('como-funciona')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Como funciona</button>
+                    <button type="button" data-landing-tab="guia-consulta" onclick="window.switchLandingTab('guia-consulta')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Faturar Guias</button>
+                    <button type="button" data-landing-tab="recursos" onclick="window.switchLandingTab('recursos')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Recursos</button>
+                    <button type="button" data-landing-tab="planos" onclick="window.switchLandingTab('planos')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Planos</button>
+                    <button type="button" data-landing-tab="sobre" onclick="window.switchLandingTab('sobre')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Sobre</button>
+                    <button type="button" data-landing-tab="contato" onclick="window.switchLandingTab('contato')"
+                        class="landing-tab-btn px-4 py-2 rounded-lg text-sm font-medium transition cursor-pointer text-blue-100/85 hover:text-gold-400">Contato</button>
+                </nav>
+
+                <div class="flex items-center gap-3">
+                    <button id="btn-nav-login" type="button" onclick="window.openAuthModal('login')"
+                        class="gold-btn px-6 py-2.5 rounded-xl font-bold text-sm transition cursor-pointer flex items-center gap-2">
+                        <i data-lucide="log-in" class="w-4 h-4"></i>
+                        <span>Entrar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Abas Mobile -->
+            <div class="flex md:hidden items-center gap-1.5 px-4 pb-3 overflow-x-auto">
+                <button type="button" data-landing-tab="inicio" onclick="window.switchLandingTab('inicio')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-semibold transition cursor-pointer whitespace-nowrap bg-gold-400 text-navy-950">Início</button>
+                <button type="button" data-landing-tab="como-funciona" onclick="window.switchLandingTab('como-funciona')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Como funciona</button>
+                <button type="button" data-landing-tab="guia-consulta" onclick="window.switchLandingTab('guia-consulta')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Faturar Guias</button>
+                <button type="button" data-landing-tab="recursos" onclick="window.switchLandingTab('recursos')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Recursos</button>
+                <button type="button" data-landing-tab="planos" onclick="window.switchLandingTab('planos')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Planos</button>
+                <button type="button" data-landing-tab="sobre" onclick="window.switchLandingTab('sobre')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Sobre</button>
+                <button type="button" data-landing-tab="contato" onclick="window.switchLandingTab('contato')"
+                    class="landing-tab-btn px-3.5 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer whitespace-nowrap text-blue-100/85">Contato</button>
+            </div>
+        </header>
+
+        <!-- Conteúdo das Abas -->
+        <div class="flex-1 flex flex-col w-full">
+
+            <!-- ABA: INÍCIO -->
+            <div id="landing-tab-inicio" class="landing-tab-panel flex-1 flex flex-col w-full">
+                <section id="inicio" class="hero-bg tech-grid relative w-full flex-1 flex items-center py-14 lg:py-20 px-5 sm:px-10 lg:px-14 overflow-hidden">
+                    <div class="max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-500/15 border border-gold-400/35 text-gold-300 text-xs font-bold tracking-wider uppercase">
+                                <span class="w-2 h-2 rounded-full bg-gold-400"></span>
+                                <span>TissClick • Inteligência em Faturamento TISS</span>
+                            </div>
+
+                            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-[1.08] tracking-tight">
+                                Gere seu <span class="text-gold-400">XML TISS</span> em segundos
+                            </h1>
+
+                            <p class="text-base sm:text-lg text-blue-100/85 max-w-2xl leading-relaxed">
+                                Transforme relatórios CSV e Excel de qualquer convênio em lotes <strong class="text-white">SP/SADT</strong> e <strong class="text-white">Guia de Consulta</strong> validados no padrão <strong class="text-gold-300">ANS 4.03.00</strong> — com cálculo automático de Hash MD5, divisão de 100 guias por lote e zero redigitação.
+                            </p>
+
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button type="button" onclick="window.openAuthModal('register')"
+                                    class="gold-btn px-7 py-3.5 rounded-xl font-bold text-sm transition cursor-pointer inline-flex items-center gap-2">
+                                    <span>Fazer 1º faturamento grátis</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="window.switchLandingTab('planos')"
+                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm text-gold-300 bg-gold-400/10 hover:bg-gold-400/20 border border-gold-400/40 transition cursor-pointer inline-flex items-center gap-2">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-gold-400"></i>
+                                    <span>Ver Planos e Preços</span>
+                                </button>
+                                <button type="button" onclick="window.enterDemoMode()"
+                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 transition cursor-pointer inline-flex items-center gap-2">
+                                    <i data-lucide="play-circle" class="w-4 h-4 text-gold-400"></i>
+                                    <span>Testar demonstração</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-3 sm:gap-4 pt-4 max-w-xl">
+                                <div class="glass-card rounded-xl p-3.5">
+                                    <p class="text-lg sm:text-xl font-extrabold font-mono text-gold-400">4.03.00</p>
+                                    <p class="text-xs text-blue-200/80 mt-0.5">Padrão ANS oficial</p>
+                                </div>
+                                <div class="glass-card rounded-xl p-3.5">
+                                    <p class="text-lg sm:text-xl font-extrabold font-mono text-white">100 / lote</p>
+                                    <p class="text-xs text-blue-200/80 mt-0.5">Divisão automática</p>
+                                </div>
+                                <div class="glass-card rounded-xl p-3.5">
+                                    <p class="text-lg sm:text-xl font-extrabold font-mono text-emerald-400">100% LGPD</p>
+                                    <p class="text-xs text-blue-200/80 mt-0.5">Só na memória</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="glass-card rounded-2xl p-6 sm:p-7 shadow-2xl space-y-5">
+                                <div class="flex items-center justify-between pb-4 border-b border-blue-300/15">
+                                    <div class="flex items-center gap-2.5">
+                                        <i data-lucide="layers" class="w-5 h-5 text-gold-400"></i>
+                                        <span class="text-xs font-bold uppercase tracking-widest text-blue-100">Central de Conversão</span>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[11px] font-bold">● XSD Validado</span>
+                                </div>
+
+                                <div>
+                                    <h2 class="text-xl font-extrabold text-white">Da planilha ao lote pronto</h2>
+                                    <p class="text-xs text-blue-200/75 mt-1">Processamento inteligente multi-convênio</p>
+                                </div>
+
+                                <div class="space-y-3">
+                                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-navy-950/75 border border-blue-400/15">
+                                        <div class="flex items-center gap-3">
+                                            <span class="font-mono font-bold text-gold-400 text-sm">01</span>
+                                            <div>
+                                                <p class="text-sm font-bold text-white">Importar relatório</p>
+                                                <p class="text-xs text-blue-200/70">CSV, XLSX ou XLS sem ordem fixa</p>
+                                            </div>
+                                        </div>
+                                        <i data-lucide="file-spreadsheet" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-navy-950/75 border border-blue-400/15">
+                                        <div class="flex items-center gap-3">
+                                            <span class="font-mono font-bold text-gold-400 text-sm">02</span>
+                                            <div>
+                                                <p class="text-sm font-bold text-white">Conferir e deduplicar guias</p>
+                                                <p class="text-xs text-blue-200/70">Mapeamento automático e filtro de status</p>
+                                            </div>
+                                        </div>
+                                        <i data-lucide="list-checks" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                                    </div>
+                                    <div class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-navy-950/75 border border-blue-400/15">
+                                        <div class="flex items-center gap-3">
+                                            <span class="font-mono font-bold text-gold-400 text-sm">03</span>
+                                            <div>
+                                                <p class="text-sm font-bold text-white">Exportar lotes XML</p>
+                                                <p class="text-xs text-blue-200/70">Individual com selo "Feito" ou pacote ZIP</p>
+                                            </div>
+                                        </div>
+                                        <i data-lucide="file-code-2" class="w-4 h-4 text-gold-400 shrink-0"></i>
+                                    </div>
+                                </div>
+
+                                <div class="px-3.5 py-2.5 rounded-xl bg-navy-950/90 border border-gold-400/25 flex items-center justify-between font-mono text-[11px] text-blue-200/80">
+                                    <span class="truncate">LOTE_TISS_001_V4_03_00.XML</span>
+                                    <span class="text-gold-400 font-bold shrink-0 ml-2">MD5 OK</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="w-full bg-navy-950 border-y border-gold-500/20 py-5 px-5 sm:px-10 lg:px-14">
+                    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4">
+                        <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Compatível com portais TISS:</span>
+                        <div class="flex flex-wrap items-center gap-3 sm:gap-6 text-xs sm:text-sm font-semibold text-blue-100/80">
+                            <span>Prevent Senior</span><span class="text-gold-500/40">•</span>
+                            <span>Bradesco Saúde</span><span class="text-gold-500/40">•</span>
+                            <span>SulAmérica</span><span class="text-gold-500/40">•</span>
+                            <span>Amil</span><span class="text-gold-500/40">•</span>
+                            <span>NotreDame Intermédica</span><span class="text-gold-500/40">•</span>
+                            <span>Hapvida</span><span class="text-gold-500/40">•</span>
+                            <span>Unimed</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA: COMO FUNCIONA -->
+            <section id="landing-tab-como-funciona" class="landing-tab-panel hidden flex-1 w-full bg-[#F4F7FC] py-16 lg:py-20 px-5 sm:px-10 lg:px-14">
+                <div class="max-w-[1440px] mx-auto">
+                    <div class="max-w-2xl">
+                        <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Fluxo Simplificado</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">Como funciona o TissClick</h2>
+                        <p class="text-slate-600 mt-3">Configure os dados da sua clínica apenas uma vez e transforme relatórios pesados em XML TISS pronto para protocolo em menos de 1 minuto.</p>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mt-12">
+                        <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">01</div>
+                            <h3 class="text-lg font-bold text-navy-900">Cadastre sua Clínica 1 vez</h3>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Informe CNPJ, CNES, Profissional Solicitante e padrões da guia SP/SADT. Qualquer campo ausente na planilha é preenchido automaticamente.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">02</div>
+                            <h3 class="text-lg font-bold text-navy-900">Suba o CSV ou Excel</h3>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">O sistema identifica colunas por sinônimos, remove guias canceladas/glosadas e agrupa procedimentos da mesma guia automaticamente.</p>
+                        </div>
+                        <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
+                            <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">03</div>
+                            <h3 class="text-lg font-bold text-navy-900">Baixe os Lotes Validados</h3>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">Geração oficial ANS 4.03.00 com Hash MD5 e divisão automática a cada 100 guias, marcando cada lote baixado como <strong class="text-emerald-600">Feito</strong>.</p>
+                        </div>
+                    </div>
+
+                    <!-- Comparativo Direto: Sistema Comum vs TissClick -->
+                    <div class="mt-14 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="bg-navy-900 px-6 sm:px-8 py-6 border-b border-gold-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <span class="text-[11px] font-bold uppercase tracking-widest text-gold-400">Por que escolher o TissClick?</span>
+                                <h3 class="text-xl sm:text-2xl font-extrabold text-white mt-1">Faturamento Comum vs. TissClick</h3>
+                            </div>
+                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-xs font-bold self-start sm:self-auto">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                <span>Segurança ANS 4.03.00</span>
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
+                            <!-- Coluna 1: Sistema Comum -->
+                            <div class="p-6 sm:p-8 bg-slate-50/70 space-y-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
+                                        <i data-lucide="x-circle" class="w-4 h-4"></i>
+                                    </div>
+                                    <h4 class="text-base font-extrabold text-slate-700">Sistema Comum / Digitação Manual</h4>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-600">
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Horas digitando guia por guia:</strong> retrabalho manual todo fechamento de mês no portal do convênio.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Alto risco de glosa por erro técnico:</strong> acentos, campos vazios, versão XSD desatualizada ou Hash MD5 inválido travam o lote.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Exige trocar seu prontuário ou pagar caro:</strong> sistemas engessados com mensalidades altas e implantação demorada.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <span class="text-red-500 font-bold mt-0.5">✕</span>
+                                        <span><strong>Sem controle de remessas:</strong> fácil esquecer guias canceladas no meio da planilha ou enviar o mesmo lote duas vezes.</span>
+                                    </li>
+                                </ul>
+                            </div>
+
+                            <!-- Coluna 2: TissClick -->
+                            <div class="p-6 sm:p-8 bg-white space-y-4">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                    </div>
+                                    <h4 class="text-base font-extrabold text-navy-900">TissClick — Inteligência em Faturamento</h4>
+                                </div>
+                                <ul class="space-y-3 text-sm text-slate-700">
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Conversão em segundos:</strong> importe a planilha que você já usa (CSV ou Excel) e gere SP/SADT e Guia de Consulta em 1 clique.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Blindado contra glosas técnicas:</strong> sanitização ISO-8859-1, cálculo oficial de Hash MD5 e divisão automática a cada 100 guias.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Mantém seu sistema atual + LGPD 100%:</strong> não exige migração e processa os dados dos pacientes 100% na memória do navegador.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check" class="w-4 h-4 text-emerald-600 shrink-0 mt-1"></i>
+                                        <span><strong>Teste real sem risco:</strong> faça seu <strong>1º faturamento completo grátis</strong>, valide direto no portal da operadora e só assine depois.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-10 flex flex-wrap items-center gap-4">
+                        <button type="button" onclick="window.openAuthModal('register')" class="gold-btn px-7 py-3.5 rounded-xl font-bold text-sm transition cursor-pointer inline-flex items-center gap-2">
+                            <span>Fazer 1º faturamento grátis</span><i data-lucide="arrow-right" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="window.enterDemoMode()" class="px-6 py-3.5 rounded-xl font-semibold text-sm text-navy-900 bg-white border border-slate-300 hover:border-navy-700 transition cursor-pointer inline-flex items-center gap-2">
+                            <i data-lucide="play-circle" class="w-4 h-4 text-gold-600"></i><span>Testar demonstração</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA: FATURAR GUIAS (SP/SADT + GUIA DE CONSULTA) -->
+            <section id="landing-tab-guia-consulta" class="landing-tab-panel hidden flex-1 hero-bg tech-grid w-full py-16 lg:py-24 px-5 sm:px-10 lg:px-14 text-white flex items-center">
+                <div class="max-w-[1440px] mx-auto w-full">
+                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+                        <div class="lg:col-span-7 space-y-6">
+                            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-xs font-bold uppercase tracking-wider">
+                                <i data-lucide="file-code-2" class="w-3.5 h-3.5 text-gold-400"></i>
+                                <span>SP/SADT & Guia de Consulta • Inclusos em Todos os Planos</span>
+                            </div>
+                            <h2 class="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-tight">
+                                Faturar Guias <span class="text-gold-400">SP/SADT e Consulta</span> em Lote
+                            </h2>
+                            <p class="text-base text-blue-100/85 leading-relaxed max-w-2xl">
+                                Em uma única tela, sua clínica escolhe entre <strong class="text-white">Guia SP/SADT</strong> (<code class="font-mono text-gold-300 bg-navy-950/80 px-1.5 py-0.5 rounded">&lt;ans:guiaSP-SADT&gt;</code>) e <strong class="text-gold-300">Guia de Consulta</strong> (<code class="font-mono text-gold-300 bg-navy-950/80 px-1.5 py-0.5 rounded">&lt;ans:guiaConsulta&gt;</code>) no padrão oficial <strong class="text-white">ANS 4.03.00</strong> — tudo incluso na mesma franquia mensal do seu plano.
+                            </p>
+                            <div class="flex flex-wrap items-center gap-4 pt-2">
+                                <button type="button" onclick="window.openAuthModal('register')"
+                                    class="gold-btn px-7 py-3.5 rounded-xl font-bold text-sm transition cursor-pointer inline-flex items-center gap-2">
+                                    <span>Fazer 1º faturamento grátis</span>
+                                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                                </button>
+                                <button type="button" onclick="window.enterDemoMode('sadt')"
+                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 transition cursor-pointer inline-flex items-center gap-2">
+                                    <i data-lucide="clipboard-list" class="w-4 h-4 text-gold-400"></i>
+                                    <span>Testar SP/SADT</span>
+                                </button>
+                                <button type="button" onclick="window.enterDemoMode('consulta')"
+                                    class="px-6 py-3.5 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 transition cursor-pointer inline-flex items-center gap-2">
+                                    <i data-lucide="stethoscope" class="w-4 h-4 text-gold-400"></i>
+                                    <span>Testar Guia de Consulta</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="lg:col-span-5">
+                            <div class="glass-card rounded-2xl p-6 sm:p-7 shadow-2xl space-y-4">
+                                <div class="flex items-center justify-between pb-3 border-b border-blue-300/15">
+                                    <span class="text-xs font-bold uppercase tracking-widest text-gold-400">2 Modelos Oficiais no Mesmo Lugar</span>
+                                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">ANS 4.03.00</span>
+                                </div>
+                                <ul class="space-y-3 text-xs sm:text-sm text-blue-100/90">
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Guia SP/SADT:</strong> Terapias (psicologia, fisioterapia, fono, TO), exames e procedimentos seriados com agrupamento automático de itens.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Guia de Consulta:</strong> Consultas médicas e multidisciplinares com Tipo de Consulta (<span class="font-mono">1</span> Primeira, <span class="font-mono">2</span> Seguimento, <span class="font-mono">3</span> Pré-Natal) e TUSS <span class="font-mono text-gold-300">10101012</span>.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Contratado & Profissional:</strong> CNPJ, CNES, Conselho (CRM, CRP, CREFITO, CRN, etc.), UF e CBO-S preenchidos automaticamente.</span>
+                                    </li>
+                                    <li class="flex items-start gap-2.5">
+                                        <i data-lucide="check-circle-2" class="w-4 h-4 text-gold-400 shrink-0 mt-0.5"></i>
+                                        <span><strong>Mesma Franquia de Guias:</strong> Todas as guias (Consulta + SP/SADT) somam dentro do limite mensal já incluso no seu plano.</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA: RECURSOS -->
+            <section id="landing-tab-recursos" class="landing-tab-panel hidden flex-1 w-full bg-white py-16 lg:py-20 px-5 sm:px-10 lg:px-14">
+                <div class="max-w-[1440px] mx-auto">
+                    <div class="text-center max-w-2xl mx-auto">
+                        <span class="text-xs font-bold uppercase tracking-widest text-gold-600">Recursos Profissionais</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold text-navy-900 mt-2">Feito para zerar glosas técnicas</h2>
+                        <p class="text-slate-600 mt-3 text-sm sm:text-base">Tudo o que o faturamento da sua clínica precisa para protocolar guias SP/SADT com agilidade e segurança.</p>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-12">
+                        <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                            <i data-lucide="shield-check" class="w-7 h-7 text-navy-800 mb-4"></i>
+                            <h3 class="font-bold text-navy-900">Privacidade LGPD Total</h3>
+                            <p class="text-sm text-slate-600 mt-2">As planilhas e dados de pacientes são processados 100% na memória do seu navegador — nada é enviado ao servidor.</p>
+                        </div>
+                        <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                            <i data-lucide="hash" class="w-7 h-7 text-navy-800 mb-4"></i>
+                            <h3 class="font-bold text-navy-900">Hash MD5 Oficial ANS</h3>
+                            <p class="text-sm text-slate-600 mt-2">Cálculo exato em ISO-8859-1 com sanitização de acentos e totalizadores obrigatórios para aprovação imediata no portal.</p>
+                        </div>
+                        <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                            <i data-lucide="git-merge" class="w-7 h-7 text-navy-800 mb-4"></i>
+                            <h3 class="font-bold text-navy-900">Deduplicação Inteligente</h3>
+                            <p class="text-sm text-slate-600 mt-2">Agrupa múltiplos procedimentos sob o mesmo número de guia (sequencialItem 1, 2, 3...) sem criar lotes extras.</p>
+                        </div>
+                        <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
+                            <i data-lucide="package-check" class="w-7 h-7 text-navy-800 mb-4"></i>
+                            <h3 class="font-bold text-navy-900">Controle de Lotes "Feito"</h3>
+                            <p class="text-sm text-slate-600 mt-2">Baixe 1 por 1 ou em pacote ZIP. Cada arquivo baixado desce para a área "Feito" para você nunca enviar lote repetido.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA: PLANOS E PREÇOS -->
+            <section id="landing-tab-planos" class="landing-tab-panel hidden flex-1 hero-bg tech-grid w-full py-12 lg:py-16 px-5 sm:px-10 lg:px-14 text-white">
+                <div id="landing-pricing-root" class="max-w-[1440px] mx-auto w-full"></div>
+            </section>
+
+            <!-- ABA: SOBRE -->
+            <section id="landing-tab-sobre" class="landing-tab-panel hidden flex-1 hero-bg tech-grid w-full py-16 lg:py-24 px-5 sm:px-10 lg:px-14 text-white flex items-center">
+                <div class="max-w-[1440px] mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+                    <div class="lg:col-span-7 space-y-5">
+                        <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Sobre o TissClick</span>
+                        <h2 class="text-3xl sm:text-4xl font-extrabold leading-tight">Agilidade e precisão para o faturamento da sua clínica</h2>
+                        <p class="text-blue-100/85 text-base leading-relaxed">
+                            O <strong class="text-white">TissClick</strong> foi desenvolvido especialmente para clínicas de psicologia, fisioterapia, fonoaudiologia, terapias multidisciplinares e consultórios médicos que precisam faturar dezenas ou centenas de guias SP/SADT todos os meses sem perder horas digitando manualmente no portal do convênio.
+                        </p>
+                        <p class="text-blue-100/80 text-sm leading-relaxed">
+                            Nosso foco é eliminar retrabalho, padronizar os lotes no esquema oficial da ANS (4.03.00 e versões anteriores) e proteger os dados sensíveis dos pacientes com processamento 100% local no navegador.
+                        </p>
+                    </div>
+                    <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="glass-card rounded-2xl p-6">
+                            <i data-lucide="check-circle-2" class="w-6 h-6 text-gold-400 mb-3"></i>
+                            <h3 class="font-bold text-white text-base">Zero redigitação</h3>
+                            <p class="text-xs text-blue-200/80 mt-1.5">Converta relatórios inteiros de uma só vez em poucos cliques.</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6">
+                            <i data-lucide="lock" class="w-6 h-6 text-gold-400 mb-3"></i>
+                            <h3 class="font-bold text-white text-base">Foco em LGPD</h3>
+                            <p class="text-xs text-blue-200/80 mt-1.5">Os dados dos seus pacientes nunca saem do seu computador.</p>
+                        </div>
+                        <div class="glass-card rounded-2xl p-6 sm:col-span-2">
+                            <i data-lucide="building-2" class="w-6 h-6 text-gold-400 mb-3"></i>
+                            <h3 class="font-bold text-white text-base">Multi-convênio</h3>
+                            <p class="text-xs text-blue-200/80 mt-1.5">Compatível com Prevent Senior, Bradesco, SulAmérica, Amil, NotreDame Intermédica, Hapvida, Porto Seguro, Unimed e demais operadoras ANS.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ABA: CONTATO -->
+            <section id="landing-tab-contato" class="landing-tab-panel hidden flex-1 hero-bg tech-grid w-full py-16 lg:py-24 px-5 sm:px-10 lg:px-14 text-white flex items-center">
+                <div class="max-w-3xl mx-auto w-full">
+                    <div class="glass-card rounded-2xl p-8 sm:p-10 text-center space-y-6 shadow-2xl">
+                        <div class="w-14 h-14 rounded-2xl bg-navy-950/80 border border-gold-400/50 flex items-center justify-center mx-auto">
+                            <i data-lucide="message-circle" class="w-7 h-7 text-gold-400"></i>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-gold-400">Atendimento Comercial</span>
+                            <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">Fale com nossa equipe no WhatsApp</h2>
+                            <p class="text-sm sm:text-base text-blue-100/80 mt-2">Tire dúvidas sobre planos, liberação da sua clínica ou compatibilidade com o relatório do seu convênio.</p>
+                        </div>
+                        <div class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-navy-950/70 border border-blue-400/20 font-mono text-sm text-gold-300">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                            <span>(11) 94042-1706</span>
+                        </div>
+                        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+                            <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Quero%20informa%C3%A7%C3%B5es%20sobre%20o%20TissClick" target="_blank" rel="noopener noreferrer"
+                                class="gold-btn px-7 py-3.5 rounded-xl font-bold text-sm transition flex items-center justify-center gap-2 w-full sm:w-auto">
+                                <i data-lucide="message-circle" class="w-4 h-4"></i>
+                                <span>Chamar no WhatsApp</span>
+                            </a>
+                            <button type="button" onclick="window.openAuthModal('register')"
+                                class="px-7 py-3.5 rounded-xl font-semibold text-sm text-white bg-white/10 hover:bg-white/15 border border-blue-300/30 transition cursor-pointer w-full sm:w-auto">
+                                Criar conta clínica agora
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer class="w-full bg-navy-950 text-blue-200/70 py-6 px-5 sm:px-10 lg:px-14 border-t border-gold-500/15 text-xs flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© 2026 <strong class="text-white">TissClick</strong>. Todos os direitos reservados.</p>
+            <p>Padrão ANS TISS 4.03.00 • Processamento 100% em memória (LGPD)</p>
+        </footer>
+    </div>
 
     <!-- Fontes: Inter e JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
