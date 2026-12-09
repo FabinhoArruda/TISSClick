@@ -324,7 +324,7 @@
                                             <span class="font-mono font-bold text-gold-400 text-sm">02</span>
                                             <div>
                                                 <p class="text-sm font-bold text-white">Conferir e deduplicar guias</p>
-                                                <p class="text-xs text-blue-200/70">Mapeamento automático e filtro de status</p>
+                                                <p class="text-xs text-blue-200/70">Diagnóstico de pendências e duplicidades</p>
                                             </div>
                                         </div>
                                         <i data-lucide="list-checks" class="w-4 h-4 text-gold-400 shrink-0"></i>
@@ -383,7 +383,7 @@
                         <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
                             <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">02</div>
                             <h3 class="text-lg font-bold text-navy-900">Suba o CSV ou Excel</h3>
-                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">O sistema identifica colunas por sinônimos, remove guias canceladas/glosadas e agrupa procedimentos da mesma guia automaticamente.</p>
+                            <p class="text-sm text-slate-600 mt-2 leading-relaxed">O sistema identifica colunas por sinônimos, aponta duplicidades/pendências com orientação clara e agrupa procedimentos da mesma guia.</p>
                         </div>
                         <div class="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
                             <div class="w-12 h-12 rounded-xl bg-navy-900 text-gold-400 flex items-center justify-center font-mono font-bold text-lg mb-5">03</div>
@@ -392,7 +392,6 @@
                         </div>
                     </div>
 
-                    <!-- Comparativo Direto: Sistema Comum vs TissClick -->
                     <div class="mt-14 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                         <div class="bg-navy-900 px-6 sm:px-8 py-6 border-b border-gold-500/25 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
@@ -406,7 +405,6 @@
                         </div>
 
                         <div class="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-slate-200">
-                            <!-- Coluna 1: Sistema Comum -->
                             <div class="p-6 sm:p-8 bg-slate-50/70 space-y-4">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-red-100 text-red-600 flex items-center justify-center shrink-0">
@@ -434,7 +432,6 @@
                                 </ul>
                             </div>
 
-                            <!-- Coluna 2: TissClick -->
                             <div class="p-6 sm:p-8 bg-white space-y-4">
                                 <div class="flex items-center gap-2.5">
                                     <div class="w-8 h-8 rounded-lg bg-navy-900 text-gold-400 flex items-center justify-center shrink-0">
@@ -560,8 +557,8 @@
                         </div>
                         <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
                             <i data-lucide="git-merge" class="w-7 h-7 text-navy-800 mb-4"></i>
-                            <h3 class="font-bold text-navy-900">Deduplicação Inteligente</h3>
-                            <p class="text-sm text-slate-600 mt-2">Agrupa múltiplos procedimentos sob o mesmo número de guia (sequencialItem 1, 2, 3...) sem criar lotes extras.</p>
+                            <h3 class="font-bold text-navy-900">Deduplicação e Diagnóstico</h3>
+                            <p class="text-sm text-slate-600 mt-2">Agrupa itens da mesma guia, aponta duplicidades e orienta o usuário sobre qualquer ajuste necessário.</p>
                         </div>
                         <div class="rounded-2xl p-6 bg-[#F4F7FC] border border-slate-200/80">
                             <i data-lucide="package-check" class="w-7 h-7 text-navy-800 mb-4"></i>
@@ -910,7 +907,7 @@
                     </div>
                 </div>
 
-                <!-- Etapa 3: Resultados, Downloads e Tabela -->
+                <!-- Etapa 3: Resultados, Diagnóstico, Downloads e Tabela -->
                 <div id="converter-step-results" class="hidden space-y-6">
                     <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
@@ -926,8 +923,37 @@
                             <p id="kpi-lotes" class="text-2xl font-extrabold text-navy-900 font-mono mt-1">0</p>
                         </div>
                         <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
-                            <p class="text-xs font-bold uppercase text-slate-500">Pendências</p>
+                            <p class="text-xs font-bold uppercase text-slate-500">Alertas / Pendências</p>
                             <p id="kpi-erros" class="text-2xl font-extrabold text-amber-600 font-mono mt-1">0</p>
+                        </div>
+                    </div>
+
+                    <!-- Painel de Diagnóstico e Orientação ao Usuário -->
+                    <div id="batch-diagnostic-panel" class="hidden bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+                                    <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="text-base font-extrabold text-navy-900">Diagnóstico de Qualidade, Duplicidades e Orientações</h3>
+                                    <p id="diagnostic-summary-text" class="text-xs text-slate-500">Confira os pontos identificados antes de enviar os lotes ao convênio.</p>
+                                </div>
+                            </div>
+                            <button type="button" onclick="$('converter-step-results').classList.add('hidden'); $('converter-step-config').classList.remove('hidden');"
+                                class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-navy-900 cursor-pointer">
+                                Ajustar Parâmetros / Mapeamento
+                            </button>
+                        </div>
+
+                        <div id="diagnostic-issues-list" class="space-y-2.5 max-h-72 overflow-y-auto custom-scroll pr-1"></div>
+
+                        <div id="diagnostic-warning-confirm-box" class="hidden p-4 rounded-xl bg-amber-50 border border-amber-300">
+                            <label class="inline-flex items-start gap-2.5 text-xs font-bold text-amber-950 cursor-pointer">
+                                <input id="confirm-batch-warnings-checkbox" type="checkbox" onchange="window.toggleWarningConfirmation(this.checked)"
+                                    class="mt-0.5 rounded border-amber-400 text-navy-900 focus:ring-0">
+                                <span>Revisei os avisos acima (incluindo possíveis sessões no mesmo dia, duplicidades ou dados cadastrais) e confirmo que desejo prosseguir com os lotes gerados.</span>
+                            </label>
                         </div>
                     </div>
 
@@ -936,11 +962,11 @@
                         <div class="flex flex-wrap items-center justify-between gap-3">
                             <div>
                                 <h3 class="text-base font-extrabold text-navy-900">Lotes XML Prontos para Envio</h3>
-                                <p class="text-xs text-slate-500">Divididos automaticamente em até 100 guias por lote com Hash MD5 oficial.</p>
+                                <p class="text-xs text-slate-500">Divididos automaticamente em até 100 guias por lote com Hash MD5 oficial e numeração sequencial atualizada.</p>
                             </div>
                             <div class="flex items-center gap-3">
                                 <span id="download-progress-text" class="px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 font-mono text-xs font-bold border border-emerald-200">0 / 0 feitos</span>
-                                <button type="button" onclick="window.downloadAllZip()"
+                                <button id="btn-download-all-zip" type="button" onclick="window.downloadAllZip()"
                                     class="gold-btn px-5 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer inline-flex items-center gap-2">
                                     <i data-lucide="archive" class="w-4 h-4"></i>
                                     <span>Baixar Todos (.ZIP)</span>
@@ -1026,7 +1052,6 @@
                         </div>
                     </div>
 
-                    <!-- KPIs do Filtro -->
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div class="rounded-2xl bg-navy-900 text-white p-5 border border-gold-400/25">
                             <p class="text-xs uppercase tracking-wider text-gold-300 font-bold">Total Faturado no Período</p>
@@ -1042,7 +1067,6 @@
                         </div>
                     </div>
 
-                    <!-- Gráfico Interativo de Evolução Mensal -->
                     <div class="rounded-2xl bg-[#07132B] text-white p-6 border border-gold-500/25 space-y-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <div>
@@ -1057,7 +1081,6 @@
                         <div id="billing-history-chart" class="w-full min-h-[230px] flex items-end gap-3 pt-6 pb-2 px-2 overflow-x-auto custom-scroll"></div>
                     </div>
 
-                    <!-- Lista de Faturamentos por Mês e Prestador -->
                     <div class="space-y-3">
                         <h3 class="text-sm font-extrabold text-navy-900">Detalhamento por Mês e Prestador</h3>
                         <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -1176,7 +1199,7 @@
                         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                             <div>
                                 <label class="block text-xs font-bold text-slate-700 mb-1">Tipo de Consulta Padrão (Campo 35)</label>
-                                <select id="cfg-consulta-tipo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-navy-700">
+                                <select id="cfg-consulta-tipo" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:border-navy-700">
                                     <option value="1">1 - Primeira Consulta</option>
                                     <option value="2">2 - Seguimento</option>
                                     <option value="3">3 - Pré-Natal</option>
@@ -1267,7 +1290,6 @@
                     </div>
                 </div>
 
-                <!-- Seletor de Planos: exibido APENAS no Modo Demonstração -->
                 <div id="app-pricing-section" class="hidden hero-bg tech-grid rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-gold-500/25">
                     <div id="app-pricing-root" class="w-full"></div>
                 </div>
@@ -1595,9 +1617,6 @@
         </div>
     </div>
 
-    <!-- ============================================================ -->
-    <!-- JAVASCRIPT PRINCIPAL (100% COMPLETO E BLINDADO)              -->
-    <!-- ============================================================ -->
     <script>
         // ============================================================
         // 1. CONFIGURAÇÃO SUPABASE E CONSTANTES
@@ -1817,7 +1836,6 @@
                 const year = m[1];
                 const part1 = parseInt(m[2], 10);
                 const part2 = parseInt(m[3], 10);
-                // Corrige registros legados onde DD/MM foi gravado invertido como MM/DD
                 if (createdAt && part2 <= 12) {
                     const createdDt = new Date(createdAt);
                     const asIsDt = new Date(Number(year), part1 - 1, part2);
@@ -1901,6 +1919,8 @@
             allowedStatuses: new Set(),
             processedGuias: [],
             generatedLots: [],
+            batchIssues: [],
+            warningsConfirmed: true,
             currentPage: 1,
             invoices: [],
             billingHistory: [],
@@ -1913,7 +1933,7 @@
         };
 
         // ============================================================
-        // 3. FUNÇÕES AUXILIARES, VALIDAÇÃO CPF/CNPJ E MD5 ISO-8859-1
+        // 3. FUNÇÕES AUXILIARES, SANEAMENTO, VALIDAÇÃO E MD5 ISO-8859-1
         // ============================================================
         function $(id) {
             return document.getElementById(id);
@@ -1929,6 +1949,10 @@
 
         function onlyDigits(val) {
             return String(val || '').replace(/\D/g, '');
+        }
+
+        function sanitizeCardNumber(raw) {
+            return String(raw || '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase().trim();
         }
 
         function isValidCPF(raw) {
@@ -2222,6 +2246,186 @@
                 }
             });
             return out;
+        }
+
+        // ============================================================
+        // MOTOR DE VALIDAÇÃO E ORIENTAÇÃO DO LOTE (TISSCLICK)
+        // ============================================================
+        function validateAndGuideBatch(guias, cfg, previouslyBilledMonths = new Set()) {
+            const issues = [];
+            const seenGuideNumbers = new Map();
+            const seenSessionKeys = new Map();
+
+            const cnesDigits = onlyDigits(cfg?.cnes || '');
+            const cbosDigits = onlyDigits(cfg?.cbos || '');
+            const councilNum = String(cfg?.numConselho || '').trim();
+
+            if (!councilNum || /^0+$/.test(councilNum)) {
+                issues.push({
+                    severity: 'warning',
+                    guia: 'Cadastro',
+                    reason: 'Número do conselho profissional vazio ou zerado.',
+                    action: 'Acesse "Minha Clínica" e preencha o número real do conselho (ex: CRP/CRM) para evitar glosa por profissional inválido.'
+                });
+            }
+
+            if (!cnesDigits || cnesDigits === '9999999') {
+                issues.push({
+                    severity: 'warning',
+                    guia: 'Cadastro',
+                    reason: 'CNES está configurado com valor genérico (9999999).',
+                    action: 'Informe o CNES de 7 dígitos da unidade em "Minha Clínica" caso a operadora exija CNES cadastrado.'
+                });
+            }
+
+            if (!cbosDigits || cbosDigits === '999999') {
+                issues.push({
+                    severity: 'warning',
+                    guia: 'Cadastro',
+                    reason: 'CBO-S está configurado com código genérico (999999).',
+                    action: 'Informe o CBO-S de 6 dígitos correspondente à especialidade (ex: 251510 para Psicólogo Clínico).'
+                });
+            }
+
+            guias.forEach((g, idx) => {
+                const cleanCard = sanitizeCardNumber(g.carteirinha);
+                const guideKey = String(g.numeroGuia || '').trim();
+
+                if (!cleanCard) {
+                    issues.push({
+                        severity: 'error',
+                        guia: guideKey || `#${idx + 1}`,
+                        reason: 'Carteirinha / matrícula do beneficiário vazia ou inválida.',
+                        action: 'Preencha a coluna de carteirinha na planilha ou ajuste o mapeamento de colunas antes de protocolar o XML.'
+                    });
+                }
+
+                if (g.valorTotal <= 0) {
+                    issues.push({
+                        severity: 'error',
+                        guia: guideKey || `#${idx + 1}`,
+                        reason: 'Guia com valor total zerado (R$ 0,00).',
+                        action: 'Verifique a coluna de Valor Unitário/Autorizado na planilha; guias com valor zero costumam ser glosadas ou recusadas.'
+                    });
+                }
+
+                if (guideKey) {
+                    if (seenGuideNumbers.has(guideKey)) {
+                        issues.push({
+                            severity: 'error',
+                            guia: guideKey,
+                            reason: `Número de guia repetido na mesma remessa (já apareceu na ocorrência #${seenGuideNumbers.get(guideKey)}).`,
+                            action: 'Altere "Guias Repetidas" para "Agrupar procedimentos na mesma guia" ou remova a linha repetida da planilha.'
+                        });
+                    } else {
+                        seenGuideNumbers.set(guideKey, idx + 1);
+                    }
+                }
+
+                (g.itens || []).forEach(it => {
+                    const sessionKey = `${cleanCard}|${it.dataExecucao}|${it.codigoProcedimento}`;
+                    if (cleanCard && seenSessionKeys.has(sessionKey)) {
+                        issues.push({
+                            severity: 'warning',
+                            guia: guideKey || `#${idx + 1}`,
+                            reason: `Mesma carteirinha (${cleanCard}), data (${it.dataExecucao}) e procedimento (${it.codigoProcedimento}) já registrados anteriormente (guia ${seenSessionKeys.get(sessionKey)}).`,
+                            action: 'Confirme se houve 2 atendimentos autorizados no mesmo dia; se for duplicidade, remova a linha extra da planilha.'
+                        });
+                    } else if (cleanCard) {
+                        seenSessionKeys.set(sessionKey, guideKey || `#${idx + 1}`);
+                    }
+
+                    const monthKey = String(it.dataExecucao || '').slice(0, 7);
+                    if (monthKey && previouslyBilledMonths.has(monthKey)) {
+                        issues.push({
+                            severity: 'warning',
+                            guia: guideKey || `#${idx + 1}`,
+                            reason: `Competência ${monthKey} já possui faturamento registrado anteriormente nesta conta.`,
+                            action: 'Confira se estas guias já foram enviadas em lote anterior para evitar cobrança em duplicidade.'
+                        });
+                    }
+                });
+            });
+
+            return issues;
+        }
+
+        function renderBatchDiagnosticPanel() {
+            const panel = $('batch-diagnostic-panel');
+            const listEl = $('diagnostic-issues-list');
+            const summaryEl = $('diagnostic-summary-text');
+            const confirmBox = $('diagnostic-warning-confirm-box');
+            const cb = $('confirm-batch-warnings-checkbox');
+            if (!panel || !listEl) return;
+
+            const issues = state.batchIssues || [];
+            if (!issues.length) {
+                panel.classList.add('hidden');
+                state.warningsConfirmed = true;
+                updateDownloadButtonsState();
+                return;
+            }
+
+            const errCount = issues.filter(i => i.severity === 'error').length;
+            const warnCount = issues.filter(i => i.severity === 'warning').length;
+
+            panel.classList.remove('hidden');
+            if (summaryEl) {
+                summaryEl.textContent = `${errCount} erro(s) crítico(s) e ${warnCount} aviso(s) encontrado(s). Siga as orientações abaixo para evitar glosas.`;
+            }
+
+            listEl.innerHTML = issues.map(item => {
+                const isErr = item.severity === 'error';
+                return `
+                    <div class="p-3.5 rounded-xl border ${isErr ? 'bg-red-50/80 border-red-200' : 'bg-amber-50/80 border-amber-200'} space-y-1">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase ${isErr ? 'bg-red-600 text-white' : 'bg-amber-500 text-navy-950'}">
+                                ${isErr ? 'Erro Crítico' : 'Aviso / Duplicidade'}
+                            </span>
+                            <span class="font-mono text-[11px] font-bold text-slate-700">Ref: ${escapeHtml(item.guia)}</span>
+                        </div>
+                        <p class="text-xs font-bold text-navy-900">${escapeHtml(item.reason)}</p>
+                        <p class="text-xs text-slate-700"><strong>O que fazer:</strong> ${escapeHtml(item.action)}</p>
+                    </div>
+                `;
+            }).join('');
+
+            if (warnCount > 0 && confirmBox && cb) {
+                confirmBox.classList.remove('hidden');
+                cb.checked = false;
+                state.warningsConfirmed = false;
+            } else {
+                if (confirmBox) confirmBox.classList.add('hidden');
+                state.warningsConfirmed = true;
+            }
+
+            updateDownloadButtonsState();
+            safeIcons();
+        }
+
+        window.toggleWarningConfirmation = function(checked) {
+            state.warningsConfirmed = Boolean(checked);
+            updateDownloadButtonsState();
+        };
+
+        function updateDownloadButtonsState() {
+            const hasErrors = (state.batchIssues || []).some(i => i.severity === 'error');
+            const hasWarnings = (state.batchIssues || []).some(i => i.severity === 'warning');
+            const blockedByWarning = hasWarnings && !state.warningsConfirmed;
+            const disabled = hasErrors || blockedByWarning;
+
+            const zipBtn = $('btn-download-all-zip');
+            if (zipBtn) {
+                zipBtn.disabled = disabled;
+                zipBtn.classList.toggle('opacity-50', disabled);
+                zipBtn.classList.toggle('cursor-not-allowed', disabled);
+            }
+
+            document.querySelectorAll('[data-lot-download-btn]').forEach(btn => {
+                btn.disabled = disabled;
+                btn.classList.toggle('opacity-50', disabled);
+                btn.classList.toggle('cursor-not-allowed', disabled);
+            });
         }
 
         // ============================================================
@@ -3673,6 +3877,8 @@
             state.fileName = '';
             state.processedGuias = [];
             state.generatedLots = [];
+            state.batchIssues = [];
+            state.warningsConfirmed = true;
             if ($('file-upload-input')) $('file-upload-input').value = '';
             $('converter-step-config')?.classList.add('hidden');
             $('converter-step-results')?.classList.add('hidden');
@@ -3691,6 +3897,22 @@
             if (s.startsWith('3') || s.includes('pre-natal') || s.includes('prenatal')) return '3';
             if (s.startsWith('4') || s.includes('encaminhamento')) return '4';
             return defaultTipo || '1';
+        }
+
+        async function fetchPreviouslyBilledMonths() {
+            const months = new Set();
+            const u = state.currentUser;
+            if (!u || u.isDemo || !supabaseClient) return months;
+            try {
+                const { data } = await supabaseClient
+                    .from('billing_batches')
+                    .select('month_key')
+                    .eq('user_id', u.id);
+                (data || []).forEach(row => {
+                    if (row.month_key) months.add(String(row.month_key));
+                });
+            } catch (_) {}
+            return months;
         }
 
         window.processAndGenerateLots = async function() {
@@ -3726,7 +3948,8 @@
 
                 const numGuiaRaw = map.numeroGuia >= 0 ? String(row[map.numeroGuia] ?? '').trim() : '';
                 const numeroGuia = numGuiaRaw || String(Date.now()).slice(-6) + String(rIdx + 1).padStart(3, '0');
-                const carteirinha = map.carteirinha >= 0 ? String(row[map.carteirinha] ?? '').trim() : '';
+                const carteirinhaRaw = map.carteirinha >= 0 ? String(row[map.carteirinha] ?? '').trim() : '';
+                const carteirinhaSanitizada = sanitizeCardNumber(carteirinhaRaw);
                 const paciente = map.paciente >= 0 ? String(row[map.paciente] ?? '').trim() : 'BENEFICIARIO';
                 const prestador = (map.prestador >= 0 ? String(row[map.prestador] ?? '').trim() : '') || cfg.profNome || 'Prestador Padrão';
                 const dataExec = parseDateISO(map.dataExecucao >= 0 ? row[map.dataExecucao] : '');
@@ -3746,6 +3969,8 @@
 
                 const itemObj = {
                     dataExecucao: dataExec,
+                    horaInicial: '08:00:00',
+                    horaFinal: '08:50:00',
                     codigoProcedimento,
                     descricaoProcedimento: descProcedimento,
                     quantidade,
@@ -3755,13 +3980,13 @@
                 };
 
                 const errors = [];
-                if (!carteirinha) errors.push('Sem carteirinha');
+                if (!carteirinhaSanitizada) errors.push('Sem carteirinha');
                 if (valorTotalItem <= 0) errors.push('Valor R$ 0,00');
 
                 if (dedupMode === 'keep') {
                     rawGuiasList.push({
                         numeroGuia,
-                        carteirinha,
+                        carteirinha: carteirinhaSanitizada,
                         paciente,
                         prestador,
                         dataExecucao: dataExec,
@@ -3774,7 +3999,7 @@
                     if (!guiasMap.has(numeroGuia)) {
                         guiasMap.set(numeroGuia, {
                             numeroGuia,
-                            carteirinha,
+                            carteirinha: carteirinhaSanitizada,
                             paciente,
                             prestador,
                             dataExecucao: dataExec,
@@ -3805,6 +4030,9 @@
             }
 
             state.processedGuias = finalGuias;
+            const billedMonths = await fetchPreviouslyBilledMonths();
+            state.batchIssues = validateAndGuideBatch(finalGuias, cfg, billedMonths);
+
             const version = $('param-tiss-version')?.value || cfg.tissVersion || '4.03.00';
             let loteNum = Math.max(1, parseInt($('param-lote-num')?.value, 10) || 1);
 
@@ -3831,8 +4059,15 @@
             state.generatedLots = lots;
             state.currentBatchAuthorizedFree = false;
 
+            // Atualiza próximo número de lote para evitar reutilização
+            if (state.currentUser?.clinic_config) {
+                state.currentUser.clinic_config.nextLote = loteNum;
+                if ($('cfg-next-lote')) $('cfg-next-lote').value = loteNum;
+                if ($('param-lote-num')) $('param-lote-num').value = loteNum;
+            }
+
             const totalVal = finalGuias.reduce((s, g) => s + g.valorTotal, 0);
-            const pendingCount = finalGuias.filter(g => g.errors.length > 0).length;
+            const pendingCount = state.batchIssues.length;
 
             $('kpi-guias').textContent = finalGuias.length.toLocaleString('pt-BR');
             $('kpi-valor').textContent = formatBRL(totalVal);
@@ -3846,6 +4081,7 @@
             $('converter-step-config').classList.add('hidden');
             $('converter-step-results').classList.remove('hidden');
 
+            renderBatchDiagnosticPanel();
             renderLotsUI();
             window.renderGuiasTable(1);
             await recordBillingBatchIfEligible(finalGuias, lots.length, totalVal, ans);
@@ -3885,12 +4121,16 @@
 
             const guiasXml = guias.map(g => {
                 const profNome = escapeXml(g.prestador || cfg.profNome || 'PROFISSIONAL');
-                const procsXml = g.itens.map((it, idx) => `
+                const cleanCarteira = sanitizeCardNumber(g.carteirinha) || '0000000000';
+                const procsXml = g.itens.map((it, idx) => {
+                    const hIni = (!it.horaInicial || it.horaInicial === '00:00:00') ? '08:00:00' : it.horaInicial;
+                    const hFim = (!it.horaFinal || it.horaFinal === '00:00:00') ? '08:50:00' : it.horaFinal;
+                    return `
                     <ans:procedimentoExecutado>
                         <ans:sequencialItem>${idx + 1}</ans:sequencialItem>
                         <ans:dataExecucao>${escapeXml(it.dataExecucao)}</ans:dataExecucao>
-                        <ans:horaInicial>00:00:00</ans:horaInicial>
-                        <ans:horaFinal>00:00:00</ans:horaFinal>
+                        <ans:horaInicial>${escapeXml(hIni)}</ans:horaInicial>
+                        <ans:horaFinal>${escapeXml(hFim)}</ans:horaFinal>
                         <ans:procedimento>
                             <ans:codigoTabela>22</ans:codigoTabela>
                             <ans:codigoProcedimento>${escapeXml(it.codigoProcedimento)}</ans:codigoProcedimento>
@@ -3901,7 +4141,8 @@
                         <ans:valorUnitario>${it.valorUnitario.toFixed(2)}</ans:valorUnitario>
                         <ans:valorTotal>${it.valorTotal.toFixed(2)}</ans:valorTotal>
                     </ans:procedimentoExecutado>
-                `).join('');
+                `;
+                }).join('');
 
                 const totStr = g.valorTotal.toFixed(2);
                 return `
@@ -3911,7 +4152,7 @@
                         <ans:numeroGuiaPrestador>${escapeXml(g.numeroGuia)}</ans:numeroGuiaPrestador>
                     </ans:cabecalhoGuia>
                     <ans:dadosBeneficiario>
-                        <ans:numeroCarteira>${escapeXml(g.carteirinha || '0000000000')}</ans:numeroCarteira>
+                        <ans:numeroCarteira>${escapeXml(cleanCarteira)}</ans:numeroCarteira>
                         <ans:atendimentoRN>N</ans:atendimentoRN>
                     </ans:dadosBeneficiario>
                     <ans:dadosSolicitante>
@@ -3974,6 +4215,7 @@
             const guiasXml = guias.map(g => {
                 const it = g.itens[0] || {};
                 const profNome = escapeXml(g.prestador || cfg.profNome || 'PROFISSIONAL');
+                const cleanCarteira = sanitizeCardNumber(g.carteirinha) || '0000000000';
                 const codProc = escapeXml(it.codigoProcedimento || cfg.consultaCodigoPadrao || '10101012');
                 const tipoCons = escapeXml(g.tipoConsulta || cfg.consultaTipoPadrao || '1');
                 const totStr = g.valorTotal.toFixed(2);
@@ -3985,7 +4227,7 @@
                         <ans:numeroGuiaPrestador>${escapeXml(g.numeroGuia)}</ans:numeroGuiaPrestador>
                     </ans:cabecalhoConsulta>
                     <ans:dadosBeneficiario>
-                        <ans:numeroCarteira>${escapeXml(g.carteirinha || '0000000000')}</ans:numeroCarteira>
+                        <ans:numeroCarteira>${escapeXml(cleanCarteira)}</ans:numeroCarteira>
                         <ans:atendimentoRN>N</ans:atendimentoRN>
                     </ans:dadosBeneficiario>
                     <ans:contratadoExecutante>
@@ -4041,7 +4283,7 @@
                             </div>
                             <p class="text-xs text-slate-600 mt-0.5">${lot.guiasCount} guias • Média ${formatBRL(avgVal)}/guia • Total <strong>${formatBRL(lot.totalValue)}</strong></p>
                         </div>
-                        <button type="button" onclick="window.downloadSingleLot(${lot.index})"
+                        <button data-lot-download-btn type="button" onclick="window.downloadSingleLot(${lot.index})"
                             class="px-4 py-2.5 rounded-xl font-bold text-xs transition cursor-pointer shrink-0 ${isDone ? 'bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-50' : 'bg-navy-900 text-gold-300 hover:bg-navy-800'}">
                             ${isDone ? 'Baixar 2ª via' : 'Baixar XML'}
                         </button>
@@ -4057,9 +4299,22 @@
                 doneWrap.classList.toggle('hidden', done.length === 0);
                 doneEl.innerHTML = done.map(l => renderLotCard(l, true)).join('');
             }
+
+            updateDownloadButtonsState();
         }
 
         async function canUserDownloadXml() {
+            const hasErrors = (state.batchIssues || []).some(i => i.severity === 'error');
+            if (hasErrors) {
+                showToast('Existem erros críticos no lote. Corrija-os antes de baixar o XML.', 'error');
+                return false;
+            }
+            const hasWarnings = (state.batchIssues || []).some(i => i.severity === 'warning');
+            if (hasWarnings && !state.warningsConfirmed) {
+                showToast('Marque a confirmação de revisão dos avisos acima antes de baixar.', 'warning');
+                return false;
+            }
+
             const u = state.currentUser;
             if (!u) return false;
             if (u.isDemo) {
@@ -4328,7 +4583,6 @@
             if ($('hist-kpi-total-guias')) $('hist-kpi-total-guias').textContent = totalGuias.toLocaleString('pt-BR');
             if ($('hist-kpi-media-mes')) $('hist-kpi-media-mes').textContent = formatBRL(totalVal / distinctMonths);
 
-            // Agrupa por mês para o gráfico e tabela
             const monthGroups = {};
             filtered.forEach(r => {
                 const mk = r.month_key || 'Sem data';
