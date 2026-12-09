@@ -4101,7 +4101,16 @@
 
             const bodyWithoutHash = `<ans:cabecalho><ans:identificacaoTransacao><ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao><ans:sequencialTransacao>${loteNum}</ans:sequencialTransacao><ans:dataRegistroTransacao>${dataRegistro}</ans:dataRegistroTransacao><ans:horaRegistroTransacao>${horaRegistro}</ans:horaRegistroTransacao></ans:identificacaoTransacao><ans:origem><ans:identificacaoPrestador>${idTag}</ans:identificacaoPrestador></ans:origem><ans:destino><ans:registroANS>${escapeXml(ans)}</ans:registroANS></ans:destino><ans:Padrao>${escapeXml(version)}</ans:Padrao></ans:cabecalho><ans:prestadorParaOperadora><ans:loteGuias><ans:numeroLote>${loteNum}</ans:numeroLote><ans:guiasTISS>${guiasXmlBody}</ans:guiasTISS></ans:loteGuias></ans:prestadorParaOperadora>`;
 
-            const textOnlyForHash = bodyWithoutHash.replace(/<[^>]+>/g, '');
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(`<root>${bodyWithoutHash}</root>`, 'application/xml');
+            const leafValues = [];
+            const walker = doc.createTreeWalker(doc.documentElement, NodeFilter.SHOW_TEXT, null);
+            let node;
+            while ((node = walker.nextNode())) {
+                const trimmed = node.nodeValue.trim();
+                if (trimmed) leafValues.push(trimmed);
+            }
+            const textOnlyForHash = leafValues.join('');
             const hashMd5 = md5(textOnlyForHash);
 
             return `<?xml version="1.0" encoding="ISO-8859-1"?>\n<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/tissV${vUnder}.xsd">${bodyWithoutHash}<ans:epilogo><ans:hash>${hashMd5}</ans:hash></ans:epilogo></ans:mensagemTISS>`;
