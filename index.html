@@ -679,16 +679,29 @@
 
                     <div id="history-kpi-row" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
 
+                    <!-- Gráfico Mensal de Evolução por Competência da Guia -->
+                    <div id="history-chart-card" class="rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm font-extrabold text-navy-900">Evolução Mensal por Competência (Mês da Guia)</h3>
+                                <p class="text-[11px] text-slate-500">Valores consolidados conforme a data de atendimento das guias faturadas.</p>
+                            </div>
+                            <span id="history-chart-badge" class="px-2.5 py-1 rounded-full bg-navy-900 text-gold-300 font-mono text-[11px] font-bold">0 competências</span>
+                        </div>
+                        <div id="history-chart-container" class="w-full"></div>
+                    </div>
+
                     <div class="overflow-x-auto rounded-xl border border-slate-200">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-navy-900 text-white uppercase text-[11px]">
                                 <tr>
-                                    <th class="px-4 py-3">Competência</th>
+                                    <th class="px-4 py-3">Competência (Guia)</th>
                                     <th class="px-4 py-3">Registro ANS</th>
                                     <th class="px-4 py-3">Guias</th>
                                     <th class="px-4 py-3">Lotes XML</th>
                                     <th class="px-4 py-3 text-right">Valor Faturado</th>
-                                    <th class="px-4 py-3">Data</th>
+                                    <th class="px-4 py-3">Lançado em</th>
+                                    <th class="px-4 py-3 text-right">Ações</th>
                                 </tr>
                             </thead>
                             <tbody id="history-tbody" class="divide-y divide-slate-200"></tbody>
@@ -2396,6 +2409,7 @@
 
             state.processedGuides = guides;
             state.doneLotIndices = new Set();
+            state._batchRecordedForCurrent = false;
 
             const startLote = Math.max(1, parseInt($('conv-lote-num')?.value || '1', 10));
             const version = $('conv-tiss-version')?.value || '4.03.00';
@@ -2643,8 +2657,21 @@ ${prestadorXml}
         async function recordBatchHistoryIfNeeded() {
             if (state.isDemo || !state.profile || state._batchRecordedForCurrent) return;
             state._batchRecordedForCurrent = true;
+
+            // Define a competência (MM/AAAA) com base na data de atendimento predominante das guias
+            const compCounts = {};
+            state.processedGuides.forEach((g) => {
+                const iso = String(g.dataAtendimento || '').trim();
+                const m = iso.match(/^(\d{4})-(\d{2})-\d{2}/);
+                if (m) {
+                    const key = `${m[2]}/${m[1]}`;
+                    compCounts[key] = (compCounts[key] || 0) + 1;
+                }
+            });
+            const sortedComps = Object.entries(compCounts).sort((a, b) => b[1] - a[1]);
             const now = new Date();
-            const monthKey = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+            const monthKey = sortedComps[0]?.[0] || `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+
             const totalVal = state.processedGuides.reduce((acc, g) => acc + g.valorTotalGuia, 0);
             await supabaseClient.from('billing_batches').insert({
                 user_id: state.profile.id,
@@ -2732,6 +2759,135 @@ ${prestadorXml}
         }
 
         // 9. HISTÓRICO DE FATURAMENTOS & PLANOS / BOLETOS ASAAS
+        let pendingDeleteBatchId = null;
+
+        function renderHistoryMonthlyChart(list) {
+            const container = $('history-chart-container');
+            const badge = $('history-chart-badge');
+            if (!container) return;
+
+            if (!list.length) {
+                if (badge) badge.textContent = '0 competências';
+                container.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">Os gráficos aparecerão automaticamente assim que você baixar seus primeiros lotes XML.</p>`;
+                return;
+            }
+
+            // Agrupa valores e guias por competência MM/AAAA ordenando cronologicamente
+            const grouped = new Map();
+            list.forEach((b) => {
+                const key = String(b.month_key || '').trim() || 'Sem Comp.';
+                const prev = grouped.get(key) || { monthKey: key, totalValue: 0, guiasCount: 0, lotsCount: 0 };
+                prev.totalValue += Number(b.total_value || 0);
+                prev.guiasCount += Number(b.guias_count || 0);
+                prev.lotsCount += Number(b.lots_count || 0);
+                grouped.set(key, prev);
+            });
+
+            const parseCompSort = (mk) => {
+                const m = String(mk).match(/^(\d{2})\/(\d{4})$/);
+                return m ? Number(m[2]) * 100 + Number(m[1]) : 0;
+            };
+
+            const series = Array.from(grouped.values()).sort((a, b) => parseCompSort(a.monthKey) - parseCompSort(b.monthKey));
+            const maxVal = Math.max(...series.map((s) => s.totalValue), 1);
+
+            if (badge) badge.textContent = `${series.length} competência${series.length > 1 ? 's' : ''}`;
+
+            container.innerHTML = `
+                <div class="w-full overflow-x-auto pb-2">
+                    <div class="min-w-[320px] flex items-end gap-3 sm:gap-5 h-52 pt-8 px-2 border-b border-slate-200">
+                        ${series.map((item) => {
+                            const pct = Math.max(8, Math.round((item.totalValue / maxVal) * 100));
+                            return `
+                                <div class="flex-1 min-w-[74px] h-full flex flex-col items-center justify-end gap-1.5 group">
+                                    <span class="font-mono text-[11px] font-extrabold text-navy-900 whitespace-nowrap">${formatBRL(item.totalValue)}</span>
+                                    <div class="w-full max-w-[64px] rounded-t-xl bg-gradient-to-t from-navy-900 via-navy-800 to-gold-500 shadow-sm group-hover:brightness-110 transition-all relative flex items-start justify-center pt-1.5"
+                                         style="height: ${pct}%;"
+                                         title="Competência ${item.monthKey}: ${formatBRL(item.totalValue)} (${item.guiasCount} guias)">
+                                        <span class="font-mono text-[10px] font-bold text-white/95">${item.guiasCount}g</span>
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                    <div class="min-w-[320px] flex items-center gap-3 sm:gap-5 px-2 pt-2">
+                        ${series.map((item) => `
+                            <div class="flex-1 min-w-[74px] text-center">
+                                <p class="font-mono text-xs font-extrabold text-navy-900">${item.monthKey}</p>
+                                <p class="text-[10px] text-slate-500">${item.guiasCount} guias</p>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+        }
+
+        function requestDeleteBillingBatch(batchId) {
+            pendingDeleteBatchId = batchId;
+            renderBillingHistoryRows(state._cachedBillingHistory || []);
+        }
+
+        function cancelDeleteBillingBatch() {
+            pendingDeleteBatchId = null;
+            renderBillingHistoryRows(state._cachedBillingHistory || []);
+        }
+
+        async function confirmDeleteBillingBatch(batchId) {
+            if (state.isDemo || !state.profile) return;
+            const { error } = await supabaseClient
+                .from('billing_batches')
+                .delete()
+                .eq('id', batchId)
+                .eq('user_id', state.profile.id);
+
+            pendingDeleteBatchId = null;
+            if (error) {
+                showToast('Erro ao excluir faturamento: ' + error.message, 'error');
+                return;
+            }
+            showToast('Faturamento removido com sucesso!', 'success');
+            await loadBillingHistory();
+        }
+
+        function renderBillingHistoryRows(list) {
+            const tbody = $('history-tbody');
+            if (!tbody) return;
+            tbody.innerHTML = list.length === 0
+                ? `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhuma remessa faturada ainda.</td></tr>`
+                : list.map((b) => {
+                    const isConfirming = pendingDeleteBatchId === b.id;
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${b.month_key}</td>
+                            <td class="px-4 py-3 font-mono">${b.registro_ans || '-'}</td>
+                            <td class="px-4 py-3 font-mono">${b.guias_count}</td>
+                            <td class="px-4 py-3 font-mono">${b.lots_count}</td>
+                            <td class="px-4 py-3 text-right font-mono font-bold text-emerald-700">${formatBRL(b.total_value)}</td>
+                            <td class="px-4 py-3 text-slate-500">${new Date(b.created_at).toLocaleDateString('pt-BR')}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap">
+                                ${isConfirming ? `
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <button type="button" onclick="window.confirmDeleteBillingBatch('${b.id}')"
+                                            class="px-2.5 py-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-[11px] font-extrabold cursor-pointer">
+                                            Confirmar Exclusão
+                                        </button>
+                                        <button type="button" onclick="window.cancelDeleteBillingBatch()"
+                                            class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer">
+                                            Cancelar
+                                        </button>
+                                    </span>
+                                ` : `
+                                    <button type="button" onclick="window.requestDeleteBillingBatch('${b.id}')"
+                                        class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold cursor-pointer">
+                                        Excluir
+                                    </button>
+                                `}
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+        }
+
         async function loadBillingHistory() {
             if (state.isDemo || !state.profile) return;
             const { data } = await supabaseClient
@@ -2741,6 +2897,7 @@ ${prestadorXml}
                 .order('created_at', { ascending: false });
 
             const list = data || [];
+            state._cachedBillingHistory = list;
             const totalGuias = list.reduce((a, b) => a + (b.guias_count || 0), 0);
             const totalVal = list.reduce((a, b) => a + Number(b.total_value || 0), 0);
 
@@ -2752,20 +2909,8 @@ ${prestadorXml}
                 `;
             }
 
-            if ($('history-tbody')) {
-                $('history-tbody').innerHTML = list.length === 0
-                    ? `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhuma remessa faturada ainda.</td></tr>`
-                    : list.map((b) => `
-                        <tr>
-                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${b.month_key}</td>
-                            <td class="px-4 py-3 font-mono">${b.registro_ans || '-'}</td>
-                            <td class="px-4 py-3 font-mono">${b.guias_count}</td>
-                            <td class="px-4 py-3 font-mono">${b.lots_count}</td>
-                            <td class="px-4 py-3 text-right font-mono font-bold text-emerald-700">${formatBRL(b.total_value)}</td>
-                            <td class="px-4 py-3 text-slate-500">${new Date(b.created_at).toLocaleDateString('pt-BR')}</td>
-                        </tr>
-                    `).join('');
-            }
+            renderHistoryMonthlyChart(list);
+            renderBillingHistoryRows(list);
         }
 
         function updateHeaderAndBillingUI() {
@@ -3305,6 +3450,9 @@ ${prestadorXml}
             copySampleXml,
             closeDownloadLockModal,
             loadBillingHistory,
+            requestDeleteBillingBatch,
+            cancelDeleteBillingBatch,
+            confirmDeleteBillingBatch,
             loadClinicInvoices,
             generateAsaasCharge,
             openBoletoModal,
