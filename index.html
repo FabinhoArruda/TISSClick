@@ -457,61 +457,63 @@
                             <input id="conv-registro-ans" type="text" maxlength="6" placeholder="Ex: 302147"
                                 oninput="window.handleAnsInput(this.value)"
                                 class="w-28 px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold text-navy-900 focus:outline-none focus:border-navy-900">
-                            <select id="conv-ans-preset" onchange="if(this.value){ document.getElementById('conv-registro-ans').value=this.value; window.handleAnsInput(this.value); }"
+                            <select id="conv-ans-preset" onchange="window.handleAnsPresetChange(this.value)"
                                 class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:border-navy-900">
                                 <option value="">Atalho Operadora...</option>
-                                <option value="302147">Prevent Senior (302147)</option>
-                                <option value="005711">Bradesco Saúde (005711)</option>
-                                <option value="006246">SulAmérica (006246)</option>
-                                <option value="326305">Amil (326305)</option>
-                                <option value="359017">NotreDame / GNDI (359017)</option>
-                                <option value="368253">Hapvida (368253)</option>
-                                <option value="000582">Porto Seguro (000582)</option>
-                                <option value="339679">Unimed (339679)</option>
                             </select>
+                        </div>
+                        <!-- Barra rápida para cadastrar operadora quando o código ANS não estiver na lista -->
+                        <div id="custom-ans-register-box" class="hidden pt-1.5 flex items-center gap-1.5">
+                            <input id="custom-ans-name-input" type="text" placeholder="Nome da operadora (ex: Care Plus)"
+                                onkeydown="if(event.key==='Enter'){ event.preventDefault(); window.saveCustomOperator(); }"
+                                class="flex-1 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50/70 text-xs font-semibold text-navy-900 placeholder:text-slate-400 focus:outline-none focus:border-navy-900">
+                            <button type="button" onclick="window.saveCustomOperator()"
+                                class="px-2.5 py-1.5 rounded-lg bg-navy-900 hover:bg-navy-800 text-gold-300 text-[11px] font-extrabold shrink-0 cursor-pointer">
+                                + Salvar Operadora
+                            </button>
                         </div>
                     </div>
 
-                    <div class="lg:col-span-2 space-y-1.5">
-                        <label for="conv-tiss-version" class="block text-xs font-extrabold text-navy-900 uppercase tracking-wider">Versão TISS</label>
-                        <select id="conv-tiss-version" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs font-bold text-navy-900 bg-white">
-                            <option value="4.03.00" selected>4.03.00 (Atual)</option>
-                            <option value="4.02.00">4.02.00</option>
-                            <option value="4.01.00">4.01.00</option>
-                            <option value="4.00.01">4.00.01</option>
-                            <option value="3.05.00">3.05.00</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2 space-y-1.5">
-                        <label for="conv-lote-num" class="block text-xs font-extrabold text-navy-900 uppercase tracking-wider">Nº Inicial Lote</label>
-                        <input id="conv-lote-num" type="number" min="1" value="1"
-                            class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-sm font-bold text-navy-900">
+                    <div class="lg:col-span-4 grid grid-cols-2 gap-2.5">
+                        <div class="space-y-1">
+                            <label for="conv-tiss-version" class="block text-xs font-extrabold text-navy-900 uppercase tracking-wider">3. Versão TISS</label>
+                            <select id="conv-tiss-version" class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs font-bold text-navy-900 bg-white">
+                                <option value="4.03.00" selected>4.03.00 (Atual)</option>
+                                <option value="4.02.00">4.02.00</option>
+                                <option value="4.01.00">4.01.00</option>
+                                <option value="4.00.01">4.00.01</option>
+                                <option value="3.05.00">3.05.00</option>
+                            </select>
+                        </div>
+                        <div class="space-y-1">
+                            <label for="conv-lote-num" class="block text-xs font-extrabold text-navy-900 uppercase tracking-wider">Nº Inicial Lote</label>
+                            <input id="conv-lote-num" type="number" min="1" value="1"
+                                class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-xs font-bold text-navy-900">
+                        </div>
                     </div>
                 </div>
 
-                <!-- Upload de Planilha -->
-                <div class="w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-navy-800 p-6 sm:p-8 text-center transition">
-                    <input id="spreadsheet-input" type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="window.handleFileUpload(event)">
-                    <div class="max-w-xl mx-auto space-y-3">
-                        <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center mx-auto shadow">
-                            <i data-lucide="upload-cloud" class="w-6 h-6"></i>
-                        </div>
-                        <div>
-                            <h3 class="text-base font-extrabold text-navy-900">Importar Planilha do Convênio (.CSV, .XLSX ou .XLS)</h3>
-                            <p id="uploaded-file-label" class="text-xs text-slate-500 mt-1">Processamento 100% na memória do navegador • Nenhum dado de paciente sai do seu dispositivo.</p>
-                        </div>
-                        <div class="flex flex-wrap items-center justify-center gap-2 pt-1">
-                            <button type="button" onclick="document.getElementById('spreadsheet-input').click()"
-                                class="gold-btn px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
-                                Selecionar Arquivo
-                            </button>
-                            <button type="button" onclick="window.loadSampleSpreadsheet()"
-                                class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold cursor-pointer">
-                                Carregar Planilha Exemplo
-                            </button>
-                        </div>
+                <!-- Área de Upload de Planilha -->
+                <div class="w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-navy-900 transition p-8 text-center space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center mx-auto shadow">
+                        <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                     </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-navy-900">Arraste ou selecione a planilha do convênio</h3>
+                        <p class="text-xs text-slate-500 mt-1">Aceita <strong>.CSV</strong>, <strong>.XLSX</strong> e <strong>.XLS</strong> • Processamento 100% na memória (LGPD)</p>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
+                        <label class="gold-btn px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
+                            <i data-lucide="file-plus" class="w-4 h-4"></i>
+                            <span>Selecionar Arquivo</span>
+                            <input id="file-upload-input" type="file" accept=".csv,.xlsx,.xls" class="hidden" onchange="window.handleFileUpload(event)">
+                        </label>
+                        <button type="button" onclick="window.loadSampleSpreadsheet()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold cursor-pointer">
+                            Carregar Planilha Exemplo
+                        </button>
+                    </div>
+                    <p id="uploaded-file-label" class="text-xs font-mono text-emerald-700 font-bold"></p>
                 </div>
 
                 <!-- Painel de Mapeamento, Filtros e Geração (Exibido após subir planilha) -->
@@ -1239,8 +1241,20 @@
             consultaTipo: '1',
             consultaTuss: '10101012',
             consultaValor: '120.00',
-            proximoLote: 1
+            proximoLote: 1,
+            customOperators: []
         };
+
+        const DEFAULT_OPERATORS = [
+            { ans: '302147', name: 'Prevent Senior' },
+            { ans: '005711', name: 'Bradesco Saúde' },
+            { ans: '006246', name: 'SulAmérica' },
+            { ans: '326305', name: 'Amil' },
+            { ans: '359017', name: 'NotreDame / GNDI' },
+            { ans: '368253', name: 'Hapvida' },
+            { ans: '000582', name: 'Porto Seguro' },
+            { ans: '339679', name: 'Unimed' }
+        ];
 
         // 3. ESTADO GLOBAL DA APLICAÇÃO
         const state = {
@@ -1250,6 +1264,7 @@
             isDemo: false,
             landingCycle: 'annual',
             upgradeCycle: 'annual',
+            authMode: 'login',
             guideType: 'sadt',
             rawRows: [],
             headers: [],
@@ -1263,62 +1278,64 @@
             adminClinics: [],
             adminInvoices: [],
             adminStatusFilter: 'all',
-            adminManagingClinicId: null
+            adminManagingClinicId: null,
+            _batchRecordedForCurrent: false
         };
 
-        // 4. UTILITÁRIOS GERAIS, DATAS (dd/mm/aaaa) E MD5
+        // 4. UTILITÁRIOS GERAIS
         const $ = (id) => document.getElementById(id);
 
         function safeIcons() {
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
+            try { window.lucide?.createIcons(); } catch (_) {}
         }
 
         function showToast(message, type = 'info') {
             const container = $('toast-container');
             if (!container) return;
             const colors = {
-                success: 'bg-emerald-900 border-emerald-400 text-white',
-                error: 'bg-red-900 border-red-400 text-white',
+                success: 'bg-emerald-900 border-emerald-500 text-white',
+                error: 'bg-red-900 border-red-500 text-white',
                 warning: 'bg-amber-900 border-amber-400 text-white',
                 info: 'bg-navy-950 border-gold-400 text-white'
             };
             const el = document.createElement('div');
-            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold transition transform ${colors[type] || colors.info}`;
-            el.textContent = message;
+            el.className = `pointer-events-auto px-4 py-3 rounded-2xl border shadow-xl text-xs font-semibold flex items-center justify-between gap-3 ${colors[type] || colors.info}`;
+            el.innerHTML = `<span>${message}</span><button type="button" onclick="this.parentElement.remove()" class="opacity-75 hover:opacity-100 font-bold">✕</button>`;
             container.appendChild(el);
-            setTimeout(() => { el.remove(); }, 4200);
+            setTimeout(() => el.remove(), 4500);
         }
 
-        function formatBRL(val) {
-            return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        function formatBRL(value) {
+            const n = Number(value || 0);
+            return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
         }
 
         function parseMoney(raw) {
-            if (typeof raw === 'number') return isFinite(raw) ? raw : 0;
-            let s = String(raw || '').replace(/[^\d,.-]/g, '').trim();
-            if (!s) return 0;
-            if (s.includes(',') && s.includes('.')) {
-                if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-                    s = s.replace(/\./g, '').replace(',', '.');
-                } else {
-                    s = s.replace(/,/g, '');
-                }
-            } else if (s.includes(',')) {
-                s = s.replace(',', '.');
+            if (typeof raw === 'number') return raw;
+            const cleaned = String(raw || '0').replace(/[^\d,.-]/g, '');
+            if (cleaned.includes(',') && cleaned.includes('.')) {
+                return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
             }
-            const n = parseFloat(s);
-            return isFinite(n) ? n : 0;
+            if (cleaned.includes(',')) {
+                return parseFloat(cleaned.replace(',', '.')) || 0;
+            }
+            return parseFloat(cleaned) || 0;
         }
 
         function sanitizeXmlText(str) {
             return String(str || '')
                 .normalize('NFD')
                 .replace(/[\u0300-\u036f]/g, '')
-                .replace(/&/g, 'e')
+                .replace(/&/g, 'E')
                 .replace(/[<>"']/g, '')
                 .trim();
+        }
+
+        function maskBrDate(input) {
+            let v = String(input.value || '').replace(/\D/g, '').slice(0, 8);
+            if (v.length >= 5) v = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
+            else if (v.length >= 3) v = `${v.slice(0, 2)}/${v.slice(2)}`;
+            input.value = v;
         }
 
         function getFutureBrDate(daysAhead = 5) {
@@ -1329,23 +1346,17 @@
             return `${dd}/${mm}/${yyyy}`;
         }
 
-        function maskBrDate(input) {
-            let v = input.value.replace(/\D/g, '').slice(0, 8);
-            if (v.length >= 5) v = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
-            else if (v.length >= 3) v = `${v.slice(0, 2)}/${v.slice(2)}`;
-            input.value = v;
-        }
-
         function brDateToIso(br) {
             const m = String(br || '').trim().match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-            if (!m) return '';
+            if (!m) return null;
             const dd = Number(m[1]), mm = Number(m[2]), yyyy = Number(m[3]);
-            if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return '';
-            return `${m[3]}-${m[2]}-${m[1]}`;
+            if (mm < 1 || mm > 12 || dd < 1 || dd > 31) return null;
+            return `${yyyy}-${String(mm).padStart(2, '0')}-${String(dd).padStart(2, '0')}`;
         }
 
         function parseAnyDueDateToDateObj(raw) {
-            const s = String(raw || '').trim();
+            if (!raw) return null;
+            const s = String(raw).trim();
             const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
             if (br) return new Date(Number(br[3]), Number(br[2]) - 1, Number(br[1]), 23, 59, 59);
             const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -1357,19 +1368,8 @@
             const raw = String(inv?.due_date || '').trim();
             if (/^\d{2}\/\d{2}\/\d{4}$/.test(raw)) return raw;
             const iso = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-            if (iso) {
-                let yyyy = iso[1], mm = iso[2], dd = iso[3];
-                if (inv?.created_at) {
-                    const created = new Date(inv.created_at);
-                    const parsed = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
-                    const swapped = new Date(Number(yyyy), Number(dd) - 1, Number(mm));
-                    if (parsed < created && Number(dd) <= 12 && swapped >= created) {
-                        return `${mm}/${dd}/${yyyy}`;
-                    }
-                }
-                return `${dd}/${mm}/${yyyy}`;
-            }
-            return raw || '--/--/----';
+            if (iso) return `${iso[3]}/${iso[2]}/${iso[1]}`;
+            return raw || '-';
         }
 
         function copyInputText(inputId, msg) {
@@ -1380,12 +1380,11 @@
             showToast(msg || 'Copiado!', 'success');
         }
 
-        // Implementação MD5 pura para Hash oficial ANS TISS
+        // Hash MD5 oficial UTF-8/ISO-8859-1 para epílogo TISS
         function md5(string) {
             function rotateLeft(lValue, iShiftBits) { return (lValue << iShiftBits) | (lValue >>> (32 - iShiftBits)); }
             function addUnsigned(lX, lY) {
-                const lX8 = (lX & 0x80000000), lY8 = (lY & 0x80000000);
-                const lX4 = (lX & 0x40000000), lY4 = (lY & 0x40000000);
+                const lX8 = (lX & 0x80000000), lY8 = (lY & 0x80000000), lX4 = (lX & 0x40000000), lY4 = (lY & 0x40000000);
                 const lResult = (lX & 0x3FFFFFFF) + (lY & 0x3FFFFFFF);
                 if (lX4 & lY4) return (lResult ^ 0x80000000 ^ lX8 ^ lY8);
                 if (lX4 | lY4) return (lResult & 0x40000000) ? (lResult ^ 0xC0000000 ^ lX8 ^ lY8) : (lResult ^ 0x40000000 ^ lX8 ^ lY8);
@@ -1400,7 +1399,6 @@
             function HH(a, b, c, d, x, s, ac) { a = addUnsigned(a, addUnsigned(addUnsigned(H(b, c, d), x), ac)); return addUnsigned(rotateLeft(a, s), b); }
             function II(a, b, c, d, x, s, ac) { a = addUnsigned(a, addUnsigned(addUnsigned(I(b, c, d), x), ac)); return addUnsigned(rotateLeft(a, s), b); }
             function convertToWordArray(str) {
-                let lWordCount;
                 const lMessageLength = str.length;
                 const lNumberOfWordsTemp1 = lMessageLength + 8;
                 const lNumberOfWordsTemp2 = (lNumberOfWordsTemp1 - (lNumberOfWordsTemp1 % 64)) / 64;
@@ -1408,12 +1406,12 @@
                 const lWordArray = Array(lNumberOfWords - 1);
                 let lBytePosition = 0, lByteCount = 0;
                 while (lByteCount < lMessageLength) {
-                    lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+                    const lWordCount = (lByteCount - (lByteCount % 4)) / 4;
                     lBytePosition = (lByteCount % 4) * 8;
                     lWordArray[lWordCount] = (lWordArray[lWordCount] | (str.charCodeAt(lByteCount) << lBytePosition));
                     lByteCount++;
                 }
-                lWordCount = (lByteCount - (lByteCount % 4)) / 4;
+                const lWordCount = (lByteCount - (lByteCount % 4)) / 4;
                 lBytePosition = (lByteCount % 4) * 8;
                 lWordArray[lWordCount] = lWordArray[lWordCount] | (0x80 << lBytePosition);
                 lWordArray[lNumberOfWords - 2] = lMessageLength << 3;
@@ -1421,11 +1419,11 @@
                 return lWordArray;
             }
             function wordToHex(lValue) {
-                let wordToHexValue = '', wordToHexValueTemp = '', lByte, lCount;
-                for (lCount = 0; lCount <= 3; lCount++) {
-                    lByte = (lValue >>> (lCount * 8)) & 255;
-                    wordToHexValueTemp = '0' + lByte.toString(16);
-                    wordToHexValue += wordToHexValueTemp.substr(wordToHexValueTemp.length - 2, 2);
+                let wordToHexValue = '';
+                for (let lCount = 0; lCount <= 3; lCount++) {
+                    const lByte = (lValue >>> (lCount * 8)) & 255;
+                    const temp = '0' + lByte.toString(16);
+                    wordToHexValue += temp.substr(temp.length - 2, 2);
                 }
                 return wordToHexValue;
             }
@@ -1472,20 +1470,17 @@
             return (wordToHex(a) + wordToHex(b) + wordToHex(c) + wordToHex(d)).toLowerCase();
         }
 
-        // 5. PLANOS NA LANDING PAGE & MODAL DE UPGRADE
+        // 5. LANDING PAGE: ABAS E RENDERIZAÇÃO DE PLANOS
         function switchLandingTab(tabName) {
-            document.querySelectorAll('.landing-tab-panel').forEach((panel) => panel.classList.add('hidden'));
-            const target = $(`landing-tab-${tabName}`) || $('landing-tab-home');
-            if (target) target.classList.remove('hidden');
-
-            document.querySelectorAll('.landing-tab-btn').forEach((btn) => {
-                const active = btn.getAttribute('data-landing-tab') === tabName;
-                btn.className = active
+            document.querySelectorAll('.landing-tab-panel').forEach((p) => p.classList.add('hidden'));
+            document.querySelectorAll('.landing-tab-btn').forEach((b) => {
+                const active = b.getAttribute('data-landing-tab') === tabName;
+                b.className = active
                     ? 'landing-tab-btn px-3.5 py-2 rounded-xl bg-navy-800 text-gold-300 border border-gold-400/40 font-extrabold transition cursor-pointer'
                     : 'landing-tab-btn px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 border border-transparent transition cursor-pointer';
             });
-
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            $(`landing-tab-${tabName}`)?.classList.remove('hidden');
+            if (tabName === 'planos') renderLandingPlans();
             safeIcons();
         }
 
@@ -1509,26 +1504,29 @@
             if (!grid) return;
             const isAnnual = state.landingCycle === 'annual';
             grid.innerHTML = Object.values(PRICING_PLANS).map((p) => {
-                const price = isAnnual ? (p.annual / 12) : p.monthly;
-                const totalAnnualText = isAnnual ? `<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">Cobrança anual de ${formatBRL(p.annual)}</p>` : `<p class="text-[11px] text-slate-400 mt-0.5">Sem fidelidade</p>`;
-                const highlight = p.code === 'pro';
+                const val = isAnnual ? p.annual : p.monthly;
+                const perMonth = isAnnual ? (p.annual / 12) : p.monthly;
+                const featured = p.code === 'pro';
                 return `
-                    <div class="rounded-2xl ${highlight ? 'bg-navy-950 text-white border-2 border-gold-400 shadow-xl' : 'bg-white text-slate-800 border border-slate-200'} p-5 flex flex-col justify-between space-y-4">
-                        <div class="space-y-2">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-black uppercase tracking-wider ${highlight ? 'text-gold-300' : 'text-navy-900'}">${p.name}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${highlight ? 'bg-gold-400 text-navy-950' : 'bg-slate-100 text-slate-600'}">${p.badge}</span>
+                    <div class="rounded-3xl bg-white border ${featured ? 'border-gold-500 ring-2 ring-gold-400/40' : 'border-slate-200'} p-5 shadow-sm flex flex-col justify-between space-y-5">
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-extrabold text-navy-900">${p.name}</span>
+                                <span class="px-2 py-0.5 rounded-full ${featured ? 'bg-gold-400 text-navy-950' : 'bg-slate-100 text-slate-600'} text-[10px] font-extrabold">${p.badge}</span>
                             </div>
-                            <p class="text-xs ${highlight ? 'text-blue-200/80' : 'text-slate-500'}">Até <strong>${p.limit.toLocaleString('pt-BR')} guias/mês</strong></p>
-                            <div class="pt-2">
-                                <span class="text-2xl font-black font-mono ${highlight ? 'text-white' : 'text-navy-900'}">${formatBRL(price)}</span>
-                                <span class="text-xs ${highlight ? 'text-blue-200/70' : 'text-slate-500'}">/mês</span>
-                                ${totalAnnualText}
+                            <div>
+                                <p class="text-2xl font-black text-navy-900 font-mono">${formatBRL(perMonth)}<span class="text-xs font-sans font-semibold text-slate-500">/mês</span></p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${isAnnual ? `Cobrado ${formatBRL(val)}/ano (15% OFF)` : 'Cobrança mensal sem fidelidade'}</p>
                             </div>
+                            <ul class="space-y-1.5 text-xs text-slate-600 pt-2 border-t border-slate-100">
+                                <li>• Até <strong>${p.limit.toLocaleString('pt-BR')} guias/mês</strong></li>
+                                <li>• SP/SADT + Guia de Consulta</li>
+                                <li>• <strong>1º faturamento grátis</strong></li>
+                            </ul>
                         </div>
                         <button type="button" onclick="window.openAuthModal('signup')"
-                            class="w-full py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${highlight ? 'gold-btn' : 'bg-navy-900 hover:bg-navy-800 text-gold-300'}">
-                            Testar 1º Lote Grátis
+                            class="w-full ${featured ? 'gold-btn' : 'bg-navy-900 text-gold-300 hover:bg-navy-800'} py-2.5 rounded-xl text-xs font-extrabold cursor-pointer transition">
+                            Começar Grátis
                         </button>
                     </div>
                 `;
@@ -1561,47 +1559,50 @@
             if (!grid) return;
             const isAnnual = cycle === 'annual';
             grid.innerHTML = Object.values(PRICING_PLANS).map((p) => {
-                const chargeVal = isAnnual ? p.annual : p.monthly;
+                const total = isAnnual ? p.annual : p.monthly;
+                const monthlyEq = isAnnual ? (p.annual / 12) : p.monthly;
                 return `
                     <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3 bg-slate-50">
                         <div>
-                            <p class="font-black text-navy-900 text-sm">${p.name}</p>
-                            <p class="text-[11px] text-slate-500">Até ${p.limit.toLocaleString('pt-BR')} guias/mês</p>
-                            <p class="text-lg font-black font-mono text-navy-900 mt-2">${formatBRL(chargeVal)}</p>
-                            <p class="text-[10px] text-slate-500">${isAnnual ? 'Pagamento anual (15% OFF)' : 'Cobrança mensal'}</p>
+                            <p class="font-extrabold text-navy-900 text-sm">${p.name}</p>
+                            <p class="text-xs text-slate-500">Até <strong>${p.limit.toLocaleString('pt-BR')}</strong> guias/mês</p>
+                            <p class="text-lg font-black font-mono text-navy-900 mt-2">${formatBRL(monthlyEq)}<span class="text-[11px] font-sans font-normal text-slate-500">/mês</span></p>
+                            <p class="text-[11px] text-slate-500">${isAnnual ? `Total anual: ${formatBRL(total)}` : `Total mensal: ${formatBRL(total)}`}</p>
                         </div>
-                        <button type="button" onclick="window.selectPlanAndGenerateCharge('${p.code}', '${cycle}')"
+                        <button type="button" onclick="window.selectPlanAndGenerateCharge('${p.code}')"
                             class="w-full gold-btn py-2 rounded-xl text-xs font-extrabold cursor-pointer">
-                            Escolher e Gerar Boleto
+                            Selecionar e Gerar Boleto
                         </button>
                     </div>
                 `;
             }).join('');
         }
 
-        async function selectPlanAndGenerateCharge(planCode, cycle) {
-            closeUpgradeModal();
-            if (!state.profile || state.isDemo) return;
+        async function selectPlanAndGenerateCharge(planCode) {
+            if (!state.profile) return;
             const plan = PRICING_PLANS[planCode] || PRICING_PLANS.pro;
+            const cycle = state.upgradeCycle || 'annual';
             const price = cycle === 'annual' ? plan.annual : plan.monthly;
+
             await supabaseClient.from('profiles').update({
                 plan_code: planCode,
                 billing_cycle: cycle,
                 monthly_price: price
             }).eq('id', state.profile.id);
+
             state.profile.plan_code = planCode;
             state.profile.billing_cycle = cycle;
             state.profile.monthly_price = price;
+            closeUpgradeModal();
             updateHeaderAndBillingUI();
             await generateAsaasCharge(true);
         }
 
         // 6. AUTENTICAÇÃO, CADASTRO E MODO DEMONSTRAÇÃO
-        let currentAuthMode = 'login';
-
         function openAuthModal(mode = 'login') {
-            $('auth-modal')?.classList.remove('hidden');
             switchAuthTab(mode);
+            $('auth-error-box')?.classList.add('hidden');
+            $('auth-modal')?.classList.remove('hidden');
             safeIcons();
         }
 
@@ -1610,13 +1611,13 @@
         }
 
         function switchAuthTab(mode) {
-            currentAuthMode = mode;
+            state.authMode = mode;
             const isSignup = mode === 'signup';
             $('signup-extra-fields')?.classList.toggle('hidden', !isSignup);
-            $('auth-error-box')?.classList.add('hidden');
             $('auth-modal-title').textContent = isSignup ? 'Criar Conta Grátis' : 'Acessar TissClick';
-            $('auth-modal-subtitle').textContent = isSignup ? '1º faturamento completo grátis sem compromisso' : 'Entre com suas credenciais';
-            $('auth-submit-btn').textContent = isSignup ? 'Criar Conta e Liberar Teste Grátis' : 'Entrar na Plataforma';
+            $('auth-modal-subtitle').textContent = isSignup ? '1º faturamento completo gratuito sem compromisso' : 'Entre com suas credenciais';
+            $('auth-submit-btn').textContent = isSignup ? 'Criar Conta e Testar Grátis' : 'Entrar na Plataforma';
+
             $('auth-tab-login').className = !isSignup
                 ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-navy-900 shadow-sm cursor-pointer'
                 : 'py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
@@ -1628,127 +1629,93 @@
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const errBox = $('auth-error-box');
-            const submitBtn = $('auth-submit-btn');
             errBox?.classList.add('hidden');
 
-            const email = $('auth-email').value.trim().toLowerCase();
+            const email = $('auth-email').value.trim();
             const password = $('auth-password').value;
 
-            submitBtn.disabled = true;
-            const originalText = submitBtn.textContent;
-            submitBtn.textContent = 'Aguarde...';
-
             try {
-                if (currentAuthMode === 'signup') {
+                if (state.authMode === 'login') {
+                    const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
+                    if (error) throw error;
+                    state.user = data.user;
+                    await loadUserProfile(data.user.id);
+                    closeAuthModal();
+                    enterAppView();
+                    showToast('Bem-vindo ao TissClick!', 'success');
+                } else {
                     const name = $('auth-name').value.trim();
-                    const rawDoc = $('auth-cnpj').value.replace(/\D/g, '');
+                    const cnpj = $('auth-cnpj').value.replace(/\D/g, '');
                     const whatsapp = $('auth-whatsapp').value.trim();
-
-                    if (!name || (rawDoc.length !== 11 && rawDoc.length !== 14)) {
-                        throw new Error('Informe o nome da clínica e um CNPJ (14 dígitos) ou CPF (11 dígitos) válido.');
+                    if (!name || cnpj.length < 11) {
+                        throw new Error('Preencha o nome da clínica e um CNPJ ou CPF válido.');
                     }
 
-                    const { data: trialUsed } = await supabaseClient
+                    const { data: usedTrial } = await supabaseClient
                         .from('used_free_trials')
                         .select('cnpj_cpf')
-                        .eq('cnpj_cpf', rawDoc)
+                        .eq('cnpj_cpf', cnpj)
                         .maybeSingle();
 
-                    const { data: signData, error: signErr } = await supabaseClient.auth.signUp({
-                        email,
-                        password,
-                        options: { data: { name, whatsapp } }
-                    });
-                    if (signErr) throw signErr;
-                    if (!signData.user) throw new Error('Não foi possível concluir o cadastro.');
+                    const { data, error } = await supabaseClient.auth.signUp({ email, password });
+                    if (error) throw error;
+                    if (!data.user) throw new Error('Não foi possível concluir o cadastro.');
 
-                    const initialCfg = {
-                        ...DEFAULT_CLINIC_CONFIG,
-                        razaoSocial: name,
-                        cnpj: rawDoc
-                    };
-
+                    const clinicConfig = { ...DEFAULT_CLINIC_CONFIG, razaoSocial: name, cnpj };
                     const newProfile = {
-                        id: signData.user.id,
+                        id: data.user.id,
                         role: 'clinic',
                         email,
                         name,
                         whatsapp,
-                        email_verified: true,
                         access_granted: false,
-                        first_batch_used: Boolean(trialUsed),
+                        first_batch_used: Boolean(usedTrial),
                         plan_code: 'pro',
                         billing_cycle: 'annual',
                         monthly_price: PRICING_PLANS.pro.annual,
-                        clinic_config: initialCfg
+                        clinic_config: clinicConfig
                     };
 
                     await supabaseClient.from('profiles').upsert(newProfile);
-
                     try {
                         await supabaseClient.functions.invoke('notify-new-signup', {
-                            body: { name, cnpj: rawDoc, whatsapp, email, plan_code: 'pro', plan_name: 'TissClick Pro', billing_cycle: 'annual' }
+                            body: { name, cnpj, whatsapp, email, plan_code: 'pro', plan_name: 'TissClick Pro', billing_cycle: 'annual' }
                         });
                     } catch (_) {}
 
-                    state.user = signData.user;
+                    state.user = data.user;
                     state.profile = newProfile;
-                    state.isDemo = false;
                     closeAuthModal();
                     enterAppView();
-                    showToast('Conta criada! Seu 1º faturamento completo grátis está liberado.', 'success');
-                } else {
-                    const { data: loginData, error: loginErr } = await supabaseClient.auth.signInWithPassword({
-                        email,
-                        password
-                    });
-                    if (loginErr) throw loginErr;
-
-                    state.user = loginData.user;
-                    state.isDemo = false;
-                    await loadUserProfile(loginData.user.id);
-                    closeAuthModal();
-                    enterAppView();
-                    showToast('Bem-vindo ao TissClick!', 'success');
+                    showToast('Conta criada! Seu 1º faturamento grátis está pronto.', 'success');
                 }
             } catch (err) {
                 if (errBox) {
                     errBox.textContent = err.message || 'Erro ao autenticar.';
                     errBox.classList.remove('hidden');
                 }
-            } finally {
-                submitBtn.disabled = false;
-                submitBtn.textContent = originalText;
             }
         }
 
         async function loadUserProfile(userId) {
-            const { data, error } = await supabaseClient
-                .from('profiles')
-                .select('*')
-                .eq('id', userId)
-                .single();
-            if (error || !data) throw new Error('Perfil não encontrado.');
-            state.profile = data;
+            const { data } = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
+            if (data) state.profile = data;
         }
 
         function startDemoMode() {
             state.isDemo = true;
-            state.user = null;
             state.profile = {
                 id: 'demo',
                 role: 'clinic',
                 name: 'Clínica Demonstração',
-                email: 'demo@tissclick.com.br',
-                access_granted: false,
-                first_batch_used: false,
                 plan_code: 'pro',
                 billing_cycle: 'annual',
-                monthly_price: PRICING_PLANS.pro.annual,
-                clinic_config: { ...DEFAULT_CLINIC_CONFIG, razaoSocial: 'Adicione os dados de sua clínica aqui' }
+                access_granted: false,
+                first_batch_used: false,
+                clinic_config: { ...DEFAULT_CLINIC_CONFIG, razaoSocial: 'CLINICA DEMONSTRACAO', cnpj: '00000000000191' }
             };
             enterAppView();
-            showToast('Modo Demonstração iniciado.', 'info');
+            loadSampleSpreadsheet();
         }
 
         function exitDemoMode() {
@@ -1756,7 +1723,6 @@
             state.profile = null;
             $('app-view')?.classList.add('hidden');
             $('landing-view')?.classList.remove('hidden');
-            switchLandingTab('home');
         }
 
         async function logoutUser() {
@@ -1769,58 +1735,55 @@
             state.isDemo = false;
             $('app-view')?.classList.add('hidden');
             $('landing-view')?.classList.remove('hidden');
-            switchLandingTab('home');
-            showToast('Sessão encerrada.', 'info');
         }
 
+        // 7. NAVEGAÇÃO INTERNA & MINHA CLÍNICA
         function enterAppView() {
             $('landing-view')?.classList.add('hidden');
             $('app-view')?.classList.remove('hidden');
             $('demo-banner')?.classList.toggle('hidden', !state.isDemo);
 
-            const isSupportSession = Boolean(state.originalAdminProfile);
-            $('support-session-banner')?.classList.toggle('hidden', !isSupportSession);
-            if (isSupportSession) {
-                $('support-session-text').textContent = `Modo Suporte Remoto Ativo: ${state.profile?.name || ''}`;
+            const isSupport = Boolean(state.originalAdminProfile);
+            $('support-session-banner')?.classList.toggle('hidden', !isSupport);
+            if (isSupport && $('support-session-text')) {
+                $('support-session-text').textContent = `Modo Suporte Remoto Ativo • Visualizando: ${state.profile?.name || 'Clínica'}`;
             }
 
-            const isAdmin = state.profile?.role === 'admin' && !isSupportSession;
+            const isAdmin = state.profile?.role === 'admin' && !isSupport;
             $('nav-admin-btn')?.classList.toggle('hidden', !isAdmin);
 
-            hydrateClinicConfigForm();
+            populateClinicForm();
             updateHeaderAndBillingUI();
-            if (!state.isDemo) {
-                loadClinicInvoices();
-                loadBillingHistory();
-                if (isAdmin) loadAdminClinics();
+
+            if (isAdmin) {
+                switchAppTab('admin');
+            } else {
+                switchAppTab('converter');
             }
-            switchAppTab(isAdmin ? 'admin' : 'converter');
             safeIcons();
         }
 
         function switchAppTab(tabName) {
             document.querySelectorAll('.app-tab-panel').forEach((p) => p.classList.add('hidden'));
-            $(`tab-${tabName}`)?.classList.remove('hidden');
-
-            document.querySelectorAll('.app-tab-btn').forEach((btn) => {
-                const active = btn.getAttribute('data-tab') === tabName;
+            document.querySelectorAll('.app-tab-btn').forEach((b) => {
+                const active = b.getAttribute('data-tab') === tabName;
                 if (active) {
-                    btn.classList.add('tab-active');
-                    btn.classList.remove('text-blue-100/80');
+                    b.classList.add('tab-active');
+                    b.classList.remove('text-blue-100/80');
                 } else {
-                    btn.classList.remove('tab-active');
-                    btn.classList.add('text-blue-100/80');
+                    b.classList.remove('tab-active');
+                    b.classList.add('text-blue-100/80');
                 }
             });
+            $(`tab-${tabName}`)?.classList.remove('hidden');
 
-            if (tabName === 'admin' && state.profile?.role === 'admin') loadAdminClinics();
-            if (tabName === 'billing' && !state.isDemo) loadClinicInvoices();
-            if (tabName === 'history' && !state.isDemo) loadBillingHistory();
+            if (tabName === 'history') loadBillingHistory();
+            if (tabName === 'billing') { updateHeaderAndBillingUI(); loadClinicInvoices(); }
+            if (tabName === 'admin') loadAdminClinics();
             safeIcons();
         }
 
-        // 7. CONFIGURAÇÃO DA CLÍNICA & SUPORTE 2H
-        function hydrateClinicConfigForm() {
+        function populateClinicForm() {
             const cfg = { ...DEFAULT_CLINIC_CONFIG, ...(state.profile?.clinic_config || {}) };
             if ($('cfg-razao')) $('cfg-razao').value = cfg.razaoSocial || state.profile?.name || '';
             if ($('cfg-cnpj')) $('cfg-cnpj').value = cfg.cnpj || '';
@@ -1836,6 +1799,7 @@
             if ($('cfg-consulta-tuss')) $('cfg-consulta-tuss').value = cfg.consultaTuss || '10101012';
             if ($('cfg-consulta-valor')) $('cfg-consulta-valor').value = cfg.consultaValor || '120.00';
 
+            renderOperatorPresetSelect();
             if (cfg.registroAns && $('conv-registro-ans') && !$('conv-registro-ans').value) {
                 $('conv-registro-ans').value = cfg.registroAns;
                 handleAnsInput(cfg.registroAns);
@@ -1847,12 +1811,12 @@
         async function saveClinicConfig(e) {
             e.preventDefault();
             if (state.isDemo) {
-                showToast('No modo demonstração as alterações não são salvas no banco.', 'warning');
+                showToast('Crie sua conta gratuita para salvar configurações permanentes.', 'warning');
                 return;
             }
-            const cfg = {
-                ...DEFAULT_CLINIC_CONFIG,
-                ...(state.profile?.clinic_config || {}),
+            const existing = { ...DEFAULT_CLINIC_CONFIG, ...(state.profile?.clinic_config || {}) };
+            const updatedCfg = {
+                ...existing,
                 razaoSocial: $('cfg-razao').value.trim(),
                 cnpj: $('cfg-cnpj').value.replace(/\D/g, ''),
                 cnes: $('cfg-cnes').value.replace(/\D/g, '').padStart(7, '0'),
@@ -1860,35 +1824,35 @@
                 profissionalNome: $('cfg-prof-nome').value.trim(),
                 conselho: $('cfg-conselho').value,
                 numeroConselho: $('cfg-num-conselho').value.trim(),
-                cbos: $('cfg-cbos').value.replace(/\D/g, '') || '251510',
+                cbos: $('cfg-cbos').value.replace(/\D/g, '').slice(0, 6),
                 indicacaoClinica: $('cfg-indicacao').value.trim(),
                 descricaoPadrao: $('cfg-desc-proc').value.trim(),
                 consultaTipo: $('cfg-consulta-tipo').value,
-                consultaTuss: $('cfg-consulta-tuss').value.trim() || '10101012',
-                consultaValor: $('cfg-consulta-valor').value.trim() || '120.00'
+                consultaTuss: $('cfg-consulta-tuss').value.replace(/\D/g, ''),
+                consultaValor: $('cfg-consulta-valor').value.trim()
             };
 
             const { error } = await supabaseClient
                 .from('profiles')
-                .update({ name: cfg.razaoSocial || state.profile.name, clinic_config: cfg })
+                .update({ name: updatedCfg.razaoSocial || state.profile.name, clinic_config: updatedCfg })
                 .eq('id', state.profile.id);
 
             if (error) {
                 showToast('Erro ao salvar configurações: ' + error.message, 'error');
                 return;
             }
-            state.profile.name = cfg.razaoSocial || state.profile.name;
-            state.profile.clinic_config = cfg;
+            state.profile.name = updatedCfg.razaoSocial || state.profile.name;
+            state.profile.clinic_config = updatedCfg;
             updateHeaderAndBillingUI();
             showToast('Configurações da clínica salvas com sucesso!', 'success');
         }
 
         function updateSupportBannerText() {
-            const until = state.profile?.support_access_until ? new Date(state.profile.support_access_until) : null;
             const desc = $('support-status-desc');
-            if (!desc) return;
+            if (!desc || !state.profile) return;
+            const until = state.profile.support_access_until ? new Date(state.profile.support_access_until) : null;
             if (until && until > new Date()) {
-                desc.innerHTML = `<span class="text-emerald-300 font-bold">Suporte Remoto ATIVO até ${until.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.</span> Nossa equipe técnica pode acessar sua conta para ajudar.`;
+                desc.innerHTML = `<strong class="text-emerald-300">Suporte Remoto ATIVO até ${until.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.</strong> Nossa equipe pode acessar sua conta para auxiliar.`;
             } else {
                 desc.textContent = 'Libere acesso temporário à nossa equipe técnica caso precise de ajuda para configurar seu XML.';
             }
@@ -1896,21 +1860,69 @@
 
         async function toggleSupportAccess(enable) {
             if (state.isDemo || !state.profile) return;
-            const until = enable ? new Date(Date.now() + 2 * 3600000).toISOString() : null;
-            const { error } = await supabaseClient
-                .from('profiles')
-                .update({ support_access_until: until })
-                .eq('id', state.profile.id);
-            if (error) {
-                showToast('Erro ao atualizar permissão de suporte.', 'error');
-                return;
-            }
+            const until = enable ? new Date(Date.now() + 2 * 3600 * 1000).toISOString() : null;
+            await supabaseClient.from('profiles').update({ support_access_until: until }).eq('id', state.profile.id);
             state.profile.support_access_until = until;
             updateSupportBannerText();
-            showToast(enable ? 'Suporte técnico autorizado por 2 horas!' : 'Autorização de suporte revogada.', 'success');
+            showToast(enable ? 'Suporte técnico liberado por 2 horas!' : 'Acesso de suporte revogado.', 'success');
+        }
+
+        function loadSampleSpreadsheet() {
+            const sampleRows = [
+                { 'Numero Guia': '9001001', 'Beneficiario': 'ANA CLARA SILVA', 'Matricula': '00123456789001', 'Data': '05/12/2026', 'Codigo': '50000470', 'Procedimento': 'Sessao de Psicoterapia Individual', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dra. Marina Costa', 'Status': 'Autorizada' },
+                { 'Numero Guia': '9001001', 'Beneficiario': 'ANA CLARA SILVA', 'Matricula': '00123456789001', 'Data': '12/12/2026', 'Codigo': '50000470', 'Procedimento': 'Sessao de Psicoterapia Individual', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dra. Marina Costa', 'Status': 'Autorizada' },
+                { 'Numero Guia': '9001002', 'Beneficiario': 'CARLOS EDUARDO LIMA', 'Matricula': '00123456789002', 'Data': '08/12/2026', 'Codigo': '20103662', 'Procedimento': 'Sessao de Fisioterapia Motora', 'Qtd': '2', 'Valor Autorizado': '160,00', 'Prestador': 'Dr. Rafael Mendes', 'Status': 'Realizada' },
+                { 'Numero Guia': '9001003', 'Beneficiario': 'JULIANA SOUZA', 'Matricula': '00123456789003', 'Data': '09/12/2026', 'Codigo': '50000470', 'Procedimento': 'Sessao de Psicoterapia Individual', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dra. Marina Costa', 'Status': 'Cancelada' }
+            ];
+            if ($('conv-registro-ans') && !$('conv-registro-ans').value) {
+                $('conv-registro-ans').value = '302147';
+                handleAnsInput('302147');
+            }
+            if ($('uploaded-file-label')) $('uploaded-file-label').textContent = 'Planilha exemplo carregada (4 linhas)';
+            ingestParsedRows(sampleRows);
         }
 
         // 8. CONVERSOR MULTI-CONVÊNIO & GERADOR XML TISS 4.03.00
+        function getAllOperatorsList() {
+            let localCustom = [];
+            try {
+                localCustom = JSON.parse(localStorage.getItem('tissclick_custom_operators') || '[]');
+            } catch (_) {}
+            const profileCustom = Array.isArray(state.profile?.clinic_config?.customOperators)
+                ? state.profile.clinic_config.customOperators
+                : [];
+            const merged = [...DEFAULT_OPERATORS];
+            [...localCustom, ...profileCustom].forEach((op) => {
+                const ans = String(op?.ans || '').replace(/\D/g, '').slice(0, 6);
+                const name = String(op?.name || '').trim();
+                if (ans.length === 6 && name) {
+                    const idx = merged.findIndex((m) => m.ans === ans);
+                    if (idx >= 0) merged[idx].name = name;
+                    else merged.push({ ans, name, custom: true });
+                }
+            });
+            return merged;
+        }
+
+        function renderOperatorPresetSelect(selectedAns = '') {
+            const sel = $('conv-ans-preset');
+            if (!sel) return;
+            const list = getAllOperatorsList();
+            const currentVal = selectedAns || ($('conv-registro-ans')?.value || '').replace(/\D/g, '');
+            const found = list.find((op) => op.ans === currentVal);
+
+            sel.innerHTML = [
+                `<option value="">${currentVal.length === 6 && !found ? `Operadora não mapeada (${currentVal})` : 'Atalho Operadora...'}</option>`,
+                ...list.map((op) => `<option value="${op.ans}" ${op.ans === currentVal ? 'selected' : ''}>${op.name} (${op.ans})</option>`)
+            ].join('');
+        }
+
+        function handleAnsPresetChange(ansVal) {
+            if (!ansVal) return;
+            if ($('conv-registro-ans')) $('conv-registro-ans').value = ansVal;
+            handleAnsInput(ansVal);
+        }
+
         function setGuideType(type) {
             state.guideType = type;
             const btnS = $('guide-type-sadt');
@@ -1929,30 +1941,77 @@
         function handleAnsInput(val) {
             const digits = String(val || '').replace(/\D/g, '').slice(0, 6);
             if ($('conv-registro-ans')) $('conv-registro-ans').value = digits;
+            renderOperatorPresetSelect(digits);
+
             const badge = $('ans-status-badge');
-            if (!badge) return;
-            if (digits.length === 6) {
-                badge.textContent = 'ANS OK ✓';
-                badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold';
-            } else {
-                badge.textContent = 'Informe 6 dígitos';
-                badge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono text-[10px] font-bold';
+            const regBox = $('custom-ans-register-box');
+            const list = getAllOperatorsList();
+            const found = list.find((op) => op.ans === digits);
+
+            if (badge) {
+                if (digits.length === 6) {
+                    badge.textContent = found ? `${found.name} ✓` : 'ANS OK ✓';
+                    badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold';
+                } else {
+                    badge.textContent = 'Informe 6 dígitos';
+                    badge.className = 'px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-mono text-[10px] font-bold';
+                }
+            }
+
+            if (regBox) {
+                const showRegister = digits.length === 6 && !found;
+                regBox.classList.toggle('hidden', !showRegister);
+                if (!showRegister && $('custom-ans-name-input')) {
+                    $('custom-ans-name-input').value = '';
+                }
             }
         }
 
-        function loadSampleSpreadsheet() {
-            const sample = [
-                { 'NUMERO GUIA': '20260001', 'BENEFICIARIO': 'MARIA OLIVEIRA SILVA', 'MATRICULA': '0012345678901234', 'DATA ATENDIMENTO': '05/12/2026', 'CODIGO TUSS': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA', 'QTD': 1, 'VALOR AUTORIZADO': '95,00', 'PRESTADOR': 'Dra. Ana Paula Souza', 'STATUS': 'Autorizada' },
-                { 'NUMERO GUIA': '20260002', 'BENEFICIARIO': 'JOAO CARLOS PEREIRA', 'MATRICULA': '0012345678909876', 'DATA ATENDIMENTO': '06/12/2026', 'CODIGO TUSS': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA', 'QTD': 2, 'VALOR AUTORIZADO': '190,00', 'PRESTADOR': 'Dra. Ana Paula Souza', 'STATUS': 'Realizada' },
-                { 'NUMERO GUIA': '20260003', 'BENEFICIARIO': 'LUCAS MENDES COSTA', 'MATRICULA': '0012345678905544', 'DATA ATENDIMENTO': '07/12/2026', 'CODIGO TUSS': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA', 'QTD': 1, 'VALOR AUTORIZADO': '95,00', 'PRESTADOR': 'Dr. Carlos Lima', 'STATUS': 'Cancelada' }
-            ];
-            if (!$('conv-registro-ans').value) {
-                $('conv-registro-ans').value = '302147';
-                handleAnsInput('302147');
+        async function saveCustomOperator() {
+            const ans = ($('conv-registro-ans')?.value || '').replace(/\D/g, '').slice(0, 6);
+            const nameInput = $('custom-ans-name-input');
+            const name = (nameInput?.value || '').trim();
+
+            if (ans.length !== 6) {
+                showToast('Informe um código ANS válido de 6 dígitos.', 'warning');
+                return;
             }
-            $('uploaded-file-label').textContent = 'Arquivo carregado: exemplo_faturamento_tissclick.xlsx (3 linhas)';
-            ingestParsedRows(sample);
-            showToast('Planilha de exemplo carregada!', 'success');
+            if (!name) {
+                showToast('Digite o nome da operadora antes de salvar.', 'warning');
+                nameInput?.focus();
+                return;
+            }
+
+            let localCustom = [];
+            try {
+                localCustom = JSON.parse(localStorage.getItem('tissclick_custom_operators') || '[]');
+            } catch (_) {}
+            localCustom = localCustom.filter((op) => op.ans !== ans);
+            localCustom.push({ ans, name });
+            try {
+                localStorage.setItem('tissclick_custom_operators', JSON.stringify(localCustom));
+            } catch (_) {}
+
+            if (!state.isDemo && state.profile?.id) {
+                const existingCfg = { ...DEFAULT_CLINIC_CONFIG, ...(state.profile.clinic_config || {}) };
+                const updatedOps = (Array.isArray(existingCfg.customOperators) ? existingCfg.customOperators : [])
+                    .filter((op) => op.ans !== ans);
+                updatedOps.push({ ans, name });
+                existingCfg.customOperators = updatedOps;
+
+                const { error } = await supabaseClient
+                    .from('profiles')
+                    .update({ clinic_config: existingCfg })
+                    .eq('id', state.profile.id);
+
+                if (!error) {
+                    state.profile.clinic_config = existingCfg;
+                }
+            }
+
+            if (nameInput) nameInput.value = '';
+            handleAnsInput(ans);
+            showToast(`Operadora "${name}" (${ans}) cadastrada na sua lista!`, 'success');
         }
 
         function handleFileUpload(event) {
@@ -2987,6 +3046,8 @@ ${guiasXml}
             toggleSupportAccess,
             setGuideType,
             handleAnsInput,
+            handleAnsPresetChange,
+            saveCustomOperator,
             loadSampleSpreadsheet,
             handleFileUpload,
             toggleStatusFilter,
