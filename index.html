@@ -2024,16 +2024,13 @@
 
         async function saveCustomOperator() {
             const ans = ($('conv-registro-ans')?.value || '').replace(/\D/g, '').slice(0, 6);
-            const nameInput = $('custom-ans-name-input');
-            const name = (nameInput?.value || '').trim();
-
+            const name = ($('custom-ans-name-input')?.value || '').trim();
             if (ans.length !== 6) {
                 showToast('Informe um código ANS válido de 6 dígitos.', 'warning');
                 return;
             }
             if (!name) {
                 showToast('Digite o nome da operadora antes de salvar.', 'warning');
-                nameInput?.focus();
                 return;
             }
 
@@ -2041,32 +2038,76 @@
             try {
                 localCustom = JSON.parse(localStorage.getItem('tissclick_custom_operators') || '[]');
             } catch (_) {}
-            localCustom = localCustom.filter((op) => op.ans !== ans);
-            localCustom.push({ ans, name });
+            const idxLocal = localCustom.findIndex((o) => o.ans === ans);
+            if (idxLocal >= 0) localCustom[idxLocal].name = name;
+            else localCustom.push({ ans, name });
             try {
                 localStorage.setItem('tissclick_custom_operators', JSON.stringify(localCustom));
             } catch (_) {}
 
             if (!state.isDemo && state.profile?.id) {
                 const existingCfg = { ...DEFAULT_CLINIC_CONFIG, ...(state.profile.clinic_config || {}) };
-                const updatedOps = (Array.isArray(existingCfg.customOperators) ? existingCfg.customOperators : [])
-                    .filter((op) => op.ans !== ans);
-                updatedOps.push({ ans, name });
-                existingCfg.customOperators = updatedOps;
-
-                const { error } = await supabaseClient
-                    .from('profiles')
-                    .update({ clinic_config: existingCfg })
-                    .eq('id', state.profile.id);
-
-                if (!error) {
-                    state.profile.clinic_config = existingCfg;
-                }
+                const profOps = Array.isArray(existingCfg.customOperators) ? [...existingCfg.customOperators] : [];
+                const idxProf = profOps.findIndex((o) => o.ans === ans);
+                if (idxProf >= 0) profOps[idxProf].name = name;
+                else profOps.push({ ans, name });
+                const updatedCfg = { ...existingCfg, customOperators: profOps };
+                await supabaseClient.from('profiles').update({ clinic_config: updatedCfg }).eq('id', state.profile.id);
+                state.profile.clinic_config = updatedCfg;
             }
 
-            if (nameInput) nameInput.value = '';
+            if ($('custom-ans-name-input')) $('custom-ans-name-input').value = '';
             handleAnsInput(ans);
-            showToast(`Operadora "${name}" (${ans}) cadastrada na sua lista!`, 'success');
+            showToast(`Operadora "${name}" (${ans}) salva na sua lista!`, 'success');
+        }
+
+        function parseCsvToRows(text) {
+            const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim().length > 0);
+            if (lines.length < 2) return [];
+
+            // Detecta delimitador predominante (; ou , ou tab)
+            const firstLine = lines[0];
+            const semiCount = (firstLine.match(/;/g) || []).length;
+            const commaCount = (firstLine.match(/,/g) || []).length;
+            const tabCount = (firstLine.match(/\t/g) || []).length;
+            const sep = tabCount > semiCount && tabCount > commaCount ? '\t' : (semiCount >= commaCount ? ';' : ',');
+
+            const splitCsvLine = (line) => {
+                const cells = [];
+                let cur = '';
+                let inQuotes = false;
+                for (let i = 0; i < line.length; i++) {
+                    const ch = line[i];
+                    if (ch === '"') {
+                        if (inQuotes && line[i + 1] === '"') {
+                            cur += '"';
+                            i++;
+                        } else {
+                            inQuotes = !inQuotes;
+                        }
+                    } else if (ch === sep && !inQuotes) {
+                        cells.push(cur.trim());
+                        cur = '';
+                    } else {
+                        cur += ch;
+                    }
+                }
+                cells.push(cur.trim());
+                return cells;
+            };
+
+            const headers = splitCsvLine(lines[0]).map((h, idx) => h || `COL_${idx + 1}`);
+            const rows = [];
+            for (let i = 1; i < lines.length; i++) {
+                const vals = splitCsvLine(lines[i]);
+                if (vals.every((v) => v === '')) continue;
+                const obj = {};
+                headers.forEach((h, idx) => {
+                    obj[h] = vals[idx] !== undefined ? vals[idx] : '';
+                });
+                rows.push(obj);
+            }
+            return rows;
         }
 
         function handleFileUpload(event) {
@@ -2077,20 +2118,20 @@
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    let wb;
+                    let rows = [];
                     if (isCsv) {
                         const buf = new Uint8Array(e.target.result);
                         let text = new TextDecoder('utf-8').decode(buf);
                         if (text.includes('\uFFFD')) {
                             text = new TextDecoder('iso-8859-1').decode(buf);
                         }
-                        wb = XLSX.read(text, { type: 'string', raw: true });
+                        rows = parseCsvToRows(text);
                     } else {
                         const data = new Uint8Array(e.target.result);
-                        wb = XLSX.read(data, { type: 'array', raw: true });
+                        const wb = XLSX.read(data, { type: 'array', raw: true });
+                        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                        rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: true });
                     }
-                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: true });
                     if (!rows.length) {
                         showToast('A planilha está vazia.', 'warning');
                         return;
