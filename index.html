@@ -126,8 +126,8 @@
 
         <!-- Navbar Superior -->
         <header class="w-full bg-navy-950/95 backdrop-blur border-b border-gold-400/20 sticky top-0 z-40">
-            <div class="w-full px-4 sm:px-8 lg:px-12 py-4 flex items-center justify-between gap-4">
-                <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'}); return false;" class="flex items-center gap-3">
+            <div class="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-wrap items-center justify-between gap-4">
+                <a href="#" onclick="window.switchLandingTab('home'); return false;" class="flex items-center gap-3">
                     <img src="/TISSCLICK-LOGO.jpg" alt="Logo TissClick"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                         class="w-10 h-10 rounded-full object-cover border border-gold-400/80 shadow-lg shrink-0">
@@ -140,10 +140,22 @@
                     </div>
                 </a>
 
-                <nav class="hidden md:flex items-center gap-7 text-xs font-semibold text-blue-100/80">
-                    <a href="#como-funciona" class="hover:text-gold-300 transition">Como Funciona</a>
-                    <a href="#planos-section" class="hover:text-gold-300 transition">Planos e Preços</a>
-                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20TissClick" target="_blank" rel="noopener" class="hover:text-gold-300 transition">Suporte WhatsApp</a>
+                <nav class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                    <button type="button" data-landing-tab="home" onclick="window.switchLandingTab('home')"
+                        class="landing-tab-btn px-3.5 py-2 rounded-xl bg-navy-800 text-gold-300 border border-gold-400/40 font-extrabold transition cursor-pointer">
+                        Início
+                    </button>
+                    <button type="button" data-landing-tab="como-funciona" onclick="window.switchLandingTab('como-funciona')"
+                        class="landing-tab-btn px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 border border-transparent transition cursor-pointer">
+                        Como Funciona
+                    </button>
+                    <button type="button" data-landing-tab="planos" onclick="window.switchLandingTab('planos')"
+                        class="landing-tab-btn px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 border border-transparent transition cursor-pointer">
+                        Planos e Preços
+                    </button>
+                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20TissClick" target="_blank" rel="noopener" class="hidden sm:inline-block px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 transition">
+                        Suporte WhatsApp
+                    </a>
                 </nav>
 
                 <div class="flex items-center gap-2.5">
@@ -159,8 +171,8 @@
             </div>
         </header>
 
-        <!-- Hero Principal -->
-        <section class="w-full hero-bg tech-grid text-white px-4 sm:px-8 lg:px-12 py-14 lg:py-20 border-b border-gold-400/25">
+        <!-- Aba Pública 1: Início (Hero Principal) -->
+        <section id="landing-tab-home" class="landing-tab-panel w-full flex-1 hero-bg tech-grid text-white px-4 sm:px-8 lg:px-12 py-14 lg:py-20 flex items-center">
             <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
                 <div class="lg:col-span-7 space-y-6">
                     <div class="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-navy-900/90 border border-gold-400/40 text-xs font-semibold text-gold-300">
@@ -186,6 +198,11 @@
                             class="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/20 text-white text-sm font-bold flex items-center gap-2 transition cursor-pointer">
                             <i data-lucide="play-circle" class="w-4 h-4 text-gold-300"></i>
                             <span>Demonstração Interativa</span>
+                        </button>
+                        <button type="button" onclick="window.switchLandingTab('planos')"
+                            class="px-5 py-3.5 rounded-2xl bg-navy-900/80 hover:bg-navy-800 border border-gold-400/40 text-gold-300 text-sm font-bold flex items-center gap-2 transition cursor-pointer">
+                            <i data-lucide="credit-card" class="w-4 h-4"></i>
+                            <span>Ver Planos e Preços</span>
                         </button>
                     </div>
 
@@ -241,13 +258,23 @@
             </div>
         </section>
 
-        <!-- Como Funciona -->
-        <section id="como-funciona" class="w-full bg-white px-4 sm:px-8 lg:px-12 py-14 border-b border-slate-200">
+        <!-- Aba Pública 2: Como Funciona -->
+        <section id="landing-tab-como-funciona" class="hidden landing-tab-panel w-full flex-1 bg-white px-4 sm:px-8 lg:px-12 py-12">
             <div class="w-full space-y-8">
-                <div class="max-w-2xl">
-                    <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Sem Trocar de Prontuário</span>
-                    <h2 class="text-2xl sm:text-3xl font-black text-navy-900 mt-1">Feito para faturistas, clínicas e consultórios</h2>
-                    <p class="text-sm text-slate-600 mt-2">Continue usando sua planilha ou sistema atual. O TissClick cuida da validação técnica exigida pela ANS.</p>
+                <div class="flex flex-wrap items-end justify-between gap-4 border-b border-slate-200 pb-6">
+                    <div class="max-w-2xl">
+                        <span class="text-xs font-extrabold uppercase tracking-widest text-gold-600">Sem Trocar de Prontuário</span>
+                        <h2 class="text-2xl sm:text-3xl font-black text-navy-900 mt-1">Como o TissClick funciona na prática</h2>
+                        <p class="text-sm text-slate-600 mt-2">Continue usando sua planilha ou sistema atual. O TissClick cuida da validação técnica exigida pela ANS.</p>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="window.startDemoMode()" class="px-4 py-2.5 rounded-xl bg-navy-900 text-gold-300 text-xs font-extrabold cursor-pointer">
+                            Testar Demonstração
+                        </button>
+                        <button type="button" onclick="window.openAuthModal('signup')" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                            Criar Conta Grátis
+                        </button>
+                    </div>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -275,8 +302,8 @@
             </div>
         </section>
 
-        <!-- Planos e Preços -->
-        <section id="planos-section" class="w-full bg-slate-100 px-4 sm:px-8 lg:px-12 py-14 flex-1">
+        <!-- Aba Pública 3: Planos e Preços -->
+        <section id="landing-tab-planos" class="hidden landing-tab-panel w-full flex-1 bg-slate-100 px-4 sm:px-8 lg:px-12 py-12">
             <div class="w-full space-y-8">
                 <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                     <div>
@@ -1446,14 +1473,34 @@
         }
 
         // 5. PLANOS NA LANDING PAGE & MODAL DE UPGRADE
+        function switchLandingTab(tabName) {
+            document.querySelectorAll('.landing-tab-panel').forEach((panel) => panel.classList.add('hidden'));
+            const target = $(`landing-tab-${tabName}`) || $('landing-tab-home');
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.landing-tab-btn').forEach((btn) => {
+                const active = btn.getAttribute('data-landing-tab') === tabName;
+                btn.className = active
+                    ? 'landing-tab-btn px-3.5 py-2 rounded-xl bg-navy-800 text-gold-300 border border-gold-400/40 font-extrabold transition cursor-pointer'
+                    : 'landing-tab-btn px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 border border-transparent transition cursor-pointer';
+            });
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            safeIcons();
+        }
+
         function setLandingCycle(cycle) {
             state.landingCycle = cycle;
-            $('landing-cycle-annual').className = cycle === 'annual'
-                ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-300 transition cursor-pointer'
-                : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
-            $('landing-cycle-monthly').className = cycle === 'monthly'
-                ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-300 transition cursor-pointer'
-                : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+            const btnA = $('landing-cycle-annual');
+            const btnM = $('landing-cycle-monthly');
+            if (btnA && btnM) {
+                btnA.className = cycle === 'annual'
+                    ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-300 transition cursor-pointer'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+                btnM.className = cycle === 'monthly'
+                    ? 'px-4 py-2 rounded-xl text-xs font-extrabold bg-navy-900 text-gold-300 transition cursor-pointer'
+                    : 'px-4 py-2 rounded-xl text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+            }
             renderLandingPlans();
         }
 
@@ -1462,30 +1509,25 @@
             if (!grid) return;
             const isAnnual = state.landingCycle === 'annual';
             grid.innerHTML = Object.values(PRICING_PLANS).map((p) => {
-                const price = isAnnual ? p.annual : p.monthly;
-                const monthlyEq = isAnnual ? (p.annual / 12) : p.monthly;
-                const isPro = p.code === 'pro';
+                const price = isAnnual ? (p.annual / 12) : p.monthly;
+                const totalAnnualText = isAnnual ? `<p class="text-[11px] text-emerald-700 font-semibold mt-0.5">Cobrança anual de ${formatBRL(p.annual)}</p>` : `<p class="text-[11px] text-slate-400 mt-0.5">Sem fidelidade</p>`;
+                const highlight = p.code === 'pro';
                 return `
-                    <div class="rounded-3xl p-5 flex flex-col justify-between border ${isPro ? 'bg-navy-950 text-white border-gold-400 shadow-xl' : 'bg-white text-slate-800 border-slate-200 shadow-sm'}">
-                        <div class="space-y-3">
+                    <div class="rounded-2xl ${highlight ? 'bg-navy-950 text-white border-2 border-gold-400 shadow-xl' : 'bg-white text-slate-800 border border-slate-200'} p-5 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2">
                             <div class="flex items-center justify-between gap-2">
-                                <span class="text-xs font-black uppercase tracking-wider ${isPro ? 'text-gold-300' : 'text-navy-900'}">${p.name}</span>
-                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isPro ? 'bg-gold-400 text-navy-950' : 'bg-slate-100 text-slate-600'}">${p.badge}</span>
+                                <span class="text-xs font-black uppercase tracking-wider ${highlight ? 'text-gold-300' : 'text-navy-900'}">${p.name}</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${highlight ? 'bg-gold-400 text-navy-950' : 'bg-slate-100 text-slate-600'}">${p.badge}</span>
                             </div>
-                            <div>
-                                <p class="text-2xl font-black font-mono ${isPro ? 'text-white' : 'text-navy-900'}">${formatBRL(monthlyEq)}<span class="text-xs font-normal opacity-75">/mês</span></p>
-                                <p class="text-[11px] ${isPro ? 'text-blue-200/80' : 'text-slate-500'} mt-0.5">
-                                    ${isAnnual ? `Cobrado ${formatBRL(price)}/ano (15% OFF)` : 'Cobrança mensal sem fidelidade'}
-                                </p>
+                            <p class="text-xs ${highlight ? 'text-blue-200/80' : 'text-slate-500'}">Até <strong>${p.limit.toLocaleString('pt-BR')} guias/mês</strong></p>
+                            <div class="pt-2">
+                                <span class="text-2xl font-black font-mono ${highlight ? 'text-white' : 'text-navy-900'}">${formatBRL(price)}</span>
+                                <span class="text-xs ${highlight ? 'text-blue-200/70' : 'text-slate-500'}">/mês</span>
+                                ${totalAnnualText}
                             </div>
-                            <ul class="space-y-1.5 text-xs pt-2 border-t ${isPro ? 'border-white/10 text-blue-100/90' : 'border-slate-100 text-slate-600'}">
-                                <li>• Até <strong>${p.limit.toLocaleString('pt-BR')} guias/mês</strong></li>
-                                <li>• Guia SP/SADT + Consulta</li>
-                                <li>• <strong>1º faturamento grátis</strong></li>
-                            </ul>
                         </div>
                         <button type="button" onclick="window.openAuthModal('signup')"
-                            class="mt-5 w-full py-2.5 rounded-xl text-xs font-extrabold cursor-pointer ${isPro ? 'gold-btn' : 'bg-navy-900 hover:bg-navy-800 text-gold-300'}">
+                            class="w-full py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer ${highlight ? 'gold-btn' : 'bg-navy-900 hover:bg-navy-800 text-gold-300'}">
                             Testar 1º Lote Grátis
                         </button>
                     </div>
@@ -1494,200 +1536,200 @@
         }
 
         function openUpgradeModal() {
-            state.upgradeCycle = state.profile?.billing_cycle === 'monthly' ? 'monthly' : 'annual';
+            state.upgradeCycle = state.profile?.billing_cycle || 'annual';
             setUpgradeCycle(state.upgradeCycle);
-            $('upgrade-modal').classList.remove('hidden');
-            safeIcons();
+            $('upgrade-modal')?.classList.remove('hidden');
         }
 
         function closeUpgradeModal() {
-            $('upgrade-modal').classList.add('hidden');
+            $('upgrade-modal')?.classList.add('hidden');
         }
 
         function setUpgradeCycle(cycle) {
             state.upgradeCycle = cycle;
-            $('upg-cycle-annual').className = cycle === 'annual'
-                ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 cursor-pointer'
-                : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
-            $('upg-cycle-monthly').className = cycle === 'monthly'
-                ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 cursor-pointer'
-                : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
-
+            const btnA = $('upg-cycle-annual');
+            const btnM = $('upg-cycle-monthly');
+            if (btnA && btnM) {
+                btnA.className = cycle === 'annual'
+                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 cursor-pointer'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
+                btnM.className = cycle === 'monthly'
+                    ? 'px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 cursor-pointer'
+                    : 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
+            }
             const grid = $('upgrade-plans-grid');
             if (!grid) return;
             const isAnnual = cycle === 'annual';
             grid.innerHTML = Object.values(PRICING_PLANS).map((p) => {
-                const price = isAnnual ? p.annual : p.monthly;
-                const monthlyEq = isAnnual ? (p.annual / 12) : p.monthly;
-                const isCurrent = state.profile?.plan_code === p.code && state.profile?.billing_cycle === cycle;
+                const chargeVal = isAnnual ? p.annual : p.monthly;
                 return `
-                    <div class="rounded-2xl border ${isCurrent ? 'border-gold-500 bg-amber-50/40' : 'border-slate-200 bg-slate-50'} p-4 flex flex-col justify-between gap-3">
-                        <div class="space-y-1.5">
-                            <div class="flex items-center justify-between">
-                                <span class="font-black text-navy-900 text-xs">${p.name}</span>
-                                <span class="text-[10px] font-mono font-bold text-slate-500">${p.limit.toLocaleString('pt-BR')} guias</span>
-                            </div>
-                            <p class="text-lg font-black font-mono text-navy-900">${formatBRL(monthlyEq)}<span class="text-[11px] font-normal text-slate-500">/mês</span></p>
-                            <p class="text-[11px] text-slate-500">${isAnnual ? `Total anual: ${formatBRL(price)}` : 'Cobrança mensal'}</p>
+                    <div class="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between space-y-3 bg-slate-50">
+                        <div>
+                            <p class="font-black text-navy-900 text-sm">${p.name}</p>
+                            <p class="text-[11px] text-slate-500">Até ${p.limit.toLocaleString('pt-BR')} guias/mês</p>
+                            <p class="text-lg font-black font-mono text-navy-900 mt-2">${formatBRL(chargeVal)}</p>
+                            <p class="text-[10px] text-slate-500">${isAnnual ? 'Pagamento anual (15% OFF)' : 'Cobrança mensal'}</p>
                         </div>
-                        <button type="button" onclick="window.selectPlanAndGenerateCharge('${p.code}')"
-                            class="w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer ${isCurrent ? 'bg-navy-900 text-gold-300' : 'gold-btn'}">
-                            ${isCurrent ? 'Selecionar e Gerar Boleto' : 'Escolher Este Plano'}
+                        <button type="button" onclick="window.selectPlanAndGenerateCharge('${p.code}', '${cycle}')"
+                            class="w-full gold-btn py-2 rounded-xl text-xs font-extrabold cursor-pointer">
+                            Escolher e Gerar Boleto
                         </button>
                     </div>
                 `;
             }).join('');
         }
 
-        async function selectPlanAndGenerateCharge(planCode) {
+        async function selectPlanAndGenerateCharge(planCode, cycle) {
+            closeUpgradeModal();
             if (!state.profile || state.isDemo) return;
             const plan = PRICING_PLANS[planCode] || PRICING_PLANS.pro;
-            const cycle = state.upgradeCycle || 'annual';
             const price = cycle === 'annual' ? plan.annual : plan.monthly;
-
+            await supabaseClient.from('profiles').update({
+                plan_code: planCode,
+                billing_cycle: cycle,
+                monthly_price: price
+            }).eq('id', state.profile.id);
             state.profile.plan_code = planCode;
             state.profile.billing_cycle = cycle;
             state.profile.monthly_price = price;
-
-            await supabaseClient
-                .from('profiles')
-                .update({ plan_code: planCode, billing_cycle: cycle, monthly_price: price })
-                .eq('id', state.profile.id);
-
-            closeUpgradeModal();
-            updateHeaderBadges();
-            await generateOrOpenAsaasCharge(true);
+            updateHeaderAndBillingUI();
+            await generateAsaasCharge(true);
         }
 
-        // 6. AUTENTICAÇÃO, CADASTRO E NAVEGAÇÃO
+        // 6. AUTENTICAÇÃO, CADASTRO E MODO DEMONSTRAÇÃO
         let currentAuthMode = 'login';
 
         function openAuthModal(mode = 'login') {
+            $('auth-modal')?.classList.remove('hidden');
             switchAuthTab(mode);
-            $('auth-error-box').classList.add('hidden');
-            $('auth-modal').classList.remove('hidden');
             safeIcons();
         }
 
         function closeAuthModal() {
-            $('auth-modal').classList.add('hidden');
+            $('auth-modal')?.classList.add('hidden');
         }
 
         function switchAuthTab(mode) {
             currentAuthMode = mode;
             const isSignup = mode === 'signup';
+            $('signup-extra-fields')?.classList.toggle('hidden', !isSignup);
+            $('auth-error-box')?.classList.add('hidden');
+            $('auth-modal-title').textContent = isSignup ? 'Criar Conta Grátis' : 'Acessar TissClick';
+            $('auth-modal-subtitle').textContent = isSignup ? '1º faturamento completo grátis sem compromisso' : 'Entre com suas credenciais';
+            $('auth-submit-btn').textContent = isSignup ? 'Criar Conta e Liberar Teste Grátis' : 'Entrar na Plataforma';
             $('auth-tab-login').className = !isSignup
                 ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-navy-900 shadow-sm cursor-pointer'
                 : 'py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
             $('auth-tab-signup').className = isSignup
                 ? 'py-2 rounded-lg text-xs font-extrabold bg-white text-navy-900 shadow-sm cursor-pointer'
                 : 'py-2 rounded-lg text-xs font-bold text-slate-600 cursor-pointer';
-
-            $('signup-extra-fields').classList.toggle('hidden', !isSignup);
-            $('auth-modal-title').textContent = isSignup ? 'Criar Conta Grátis' : 'Acessar TissClick';
-            $('auth-modal-subtitle').textContent = isSignup ? 'Teste 1 faturamento completo sem custo' : 'Entre com suas credenciais';
-            $('auth-submit-btn').textContent = isSignup ? 'Criar Conta e Começar Grátis' : 'Entrar na Plataforma';
-            $('auth-error-box').classList.add('hidden');
         }
 
         async function handleAuthSubmit(e) {
             e.preventDefault();
             const errBox = $('auth-error-box');
-            const btn = $('auth-submit-btn');
-            errBox.classList.add('hidden');
+            const submitBtn = $('auth-submit-btn');
+            errBox?.classList.add('hidden');
 
-            const email = $('auth-email').value.trim();
+            const email = $('auth-email').value.trim().toLowerCase();
             const password = $('auth-password').value;
 
-            btn.disabled = true;
-            btn.textContent = 'Aguarde...';
+            submitBtn.disabled = true;
+            const originalText = submitBtn.textContent;
+            submitBtn.textContent = 'Aguarde...';
 
             try {
                 if (currentAuthMode === 'signup') {
                     const name = $('auth-name').value.trim();
-                    const cnpj = $('auth-cnpj').value.replace(/\D/g, '');
+                    const rawDoc = $('auth-cnpj').value.replace(/\D/g, '');
                     const whatsapp = $('auth-whatsapp').value.trim();
 
-                    if (!name) throw new Error('Informe o nome da clínica ou profissional.');
-                    if (cnpj.length !== 11 && cnpj.length !== 14) throw new Error('Informe um CNPJ (14 dígitos) ou CPF (11 dígitos) válido.');
-
-                    const { data, error } = await supabaseClient.auth.signUp({
-                        email,
-                        password,
-                        options: { data: { name } }
-                    });
-                    if (error) throw error;
-
-                    const userId = data?.user?.id;
-                    if (userId) {
-                        const cfg = { ...DEFAULT_CLINIC_CONFIG, razaoSocial: name, cnpj };
-                        await supabaseClient.from('profiles').upsert({
-                            id: userId,
-                            role: 'clinic',
-                            email,
-                            name,
-                            whatsapp,
-                            access_granted: false,
-                            first_batch_used: false,
-                            plan_code: '',
-                            billing_cycle: 'annual',
-                            monthly_price: 0,
-                            clinic_config: cfg
-                        });
-
-                        // Notifica novo cadastro por e-mail (se Edge Function estiver ativa)
-                        try {
-                            await supabaseClient.functions.invoke('notify-new-signup', {
-                                body: { name, cnpj, whatsapp, email, plan_code: 'teste_gratis', plan_name: 'Teste Grátis (Plano ainda não escolhido)', billing_cycle: 'annual' }
-                            });
-                        } catch (_) {}
+                    if (!name || (rawDoc.length !== 11 && rawDoc.length !== 14)) {
+                        throw new Error('Informe o nome da clínica e um CNPJ (14 dígitos) ou CPF (11 dígitos) válido.');
                     }
 
+                    const { data: trialUsed } = await supabaseClient
+                        .from('used_free_trials')
+                        .select('cnpj_cpf')
+                        .eq('cnpj_cpf', rawDoc)
+                        .maybeSingle();
+
+                    const { data: signData, error: signErr } = await supabaseClient.auth.signUp({
+                        email,
+                        password,
+                        options: { data: { name, whatsapp } }
+                    });
+                    if (signErr) throw signErr;
+                    if (!signData.user) throw new Error('Não foi possível concluir o cadastro.');
+
+                    const initialCfg = {
+                        ...DEFAULT_CLINIC_CONFIG,
+                        razaoSocial: name,
+                        cnpj: rawDoc
+                    };
+
+                    const newProfile = {
+                        id: signData.user.id,
+                        role: 'clinic',
+                        email,
+                        name,
+                        whatsapp,
+                        email_verified: true,
+                        access_granted: false,
+                        first_batch_used: Boolean(trialUsed),
+                        plan_code: 'pro',
+                        billing_cycle: 'annual',
+                        monthly_price: PRICING_PLANS.pro.annual,
+                        clinic_config: initialCfg
+                    };
+
+                    await supabaseClient.from('profiles').upsert(newProfile);
+
+                    try {
+                        await supabaseClient.functions.invoke('notify-new-signup', {
+                            body: { name, cnpj: rawDoc, whatsapp, email, plan_code: 'pro', plan_name: 'TissClick Pro', billing_cycle: 'annual' }
+                        });
+                    } catch (_) {}
+
+                    state.user = signData.user;
+                    state.profile = newProfile;
+                    state.isDemo = false;
                     closeAuthModal();
-                    showToast('Conta criada com sucesso! Seu 1º faturamento grátis está liberado.', 'success');
-                    await loadSessionAndEnterApp();
+                    enterAppView();
+                    showToast('Conta criada! Seu 1º faturamento completo grátis está liberado.', 'success');
                 } else {
-                    const { error } = await supabaseClient.auth.signInWithPassword({ email, password });
-                    if (error) throw error;
+                    const { data: loginData, error: loginErr } = await supabaseClient.auth.signInWithPassword({
+                        email,
+                        password
+                    });
+                    if (loginErr) throw loginErr;
+
+                    state.user = loginData.user;
+                    state.isDemo = false;
+                    await loadUserProfile(loginData.user.id);
                     closeAuthModal();
-                    await loadSessionAndEnterApp();
+                    enterAppView();
+                    showToast('Bem-vindo ao TissClick!', 'success');
                 }
             } catch (err) {
-                errBox.textContent = err.message || 'Erro ao autenticar.';
-                errBox.classList.remove('hidden');
+                if (errBox) {
+                    errBox.textContent = err.message || 'Erro ao autenticar.';
+                    errBox.classList.remove('hidden');
+                }
             } finally {
-                btn.disabled = false;
-                btn.textContent = currentAuthMode === 'signup' ? 'Criar Conta e Começar Grátis' : 'Entrar na Plataforma';
+                submitBtn.disabled = false;
+                submitBtn.textContent = originalText;
             }
         }
 
-        async function loadSessionAndEnterApp() {
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (!session?.user) return;
-
-            state.user = session.user;
-            state.isDemo = false;
-
-            const { data: prof } = await supabaseClient
+        async function loadUserProfile(userId) {
+            const { data, error } = await supabaseClient
                 .from('profiles')
                 .select('*')
-                .eq('id', session.user.id)
+                .eq('id', userId)
                 .single();
-
-            state.profile = prof || {
-                id: session.user.id,
-                role: 'clinic',
-                email: session.user.email,
-                name: session.user.user_metadata?.name || 'Minha Clínica',
-                access_granted: false,
-                first_batch_used: false,
-                plan_code: 'pro',
-                billing_cycle: 'annual',
-                monthly_price: 916.98,
-                clinic_config: { ...DEFAULT_CLINIC_CONFIG }
-            };
-
-            enterAppView();
+            if (error || !data) throw new Error('Perfil não encontrado.');
+            state.profile = data;
         }
 
         function startDemoMode() {
@@ -1696,204 +1738,199 @@
             state.profile = {
                 id: 'demo',
                 role: 'clinic',
-                name: 'Clínica Demonstração (Adicione os dados da sua clínica)',
+                name: 'Clínica Demonstração',
+                email: 'demo@tissclick.com.br',
                 access_granted: false,
                 first_batch_used: false,
                 plan_code: 'pro',
                 billing_cycle: 'annual',
-                clinic_config: { ...DEFAULT_CLINIC_CONFIG }
+                monthly_price: PRICING_PLANS.pro.annual,
+                clinic_config: { ...DEFAULT_CLINIC_CONFIG, razaoSocial: 'Adicione os dados de sua clínica aqui' }
             };
             enterAppView();
-            loadSampleSpreadsheet();
+            showToast('Modo Demonstração iniciado.', 'info');
         }
 
         function exitDemoMode() {
             state.isDemo = false;
             state.profile = null;
-            $('app-view').classList.add('hidden');
-            $('landing-view').classList.remove('hidden');
+            $('app-view')?.classList.add('hidden');
+            $('landing-view')?.classList.remove('hidden');
+            switchLandingTab('home');
         }
 
         async function logoutUser() {
-            await supabaseClient.auth.signOut();
+            if (!state.isDemo) {
+                await supabaseClient.auth.signOut();
+            }
             state.user = null;
             state.profile = null;
             state.originalAdminProfile = null;
             state.isDemo = false;
-            $('app-view').classList.add('hidden');
-            $('landing-view').classList.remove('hidden');
+            $('app-view')?.classList.add('hidden');
+            $('landing-view')?.classList.remove('hidden');
+            switchLandingTab('home');
+            showToast('Sessão encerrada.', 'info');
         }
 
         function enterAppView() {
-            $('landing-view').classList.add('hidden');
-            $('app-view').classList.remove('hidden');
-            $('demo-banner').classList.toggle('hidden', !state.isDemo);
-            $('support-session-banner').classList.toggle('hidden', !state.originalAdminProfile);
+            $('landing-view')?.classList.add('hidden');
+            $('app-view')?.classList.remove('hidden');
+            $('demo-banner')?.classList.toggle('hidden', !state.isDemo);
 
-            const isAdmin = state.profile?.role === 'admin' && !state.originalAdminProfile;
-            $('nav-admin-btn').classList.toggle('hidden', !isAdmin);
-
-            hydrateClinicForm();
-            updateHeaderBadges();
-            if ($('billing-due-input')) $('billing-due-input').value = getFutureBrDate(5);
-
-            if (isAdmin) {
-                switchAppTab('admin');
-            } else {
-                switchAppTab('converter');
-                if (!state.isDemo) {
-                    loadClinicInvoices();
-                    loadBillingHistory();
-                }
+            const isSupportSession = Boolean(state.originalAdminProfile);
+            $('support-session-banner')?.classList.toggle('hidden', !isSupportSession);
+            if (isSupportSession) {
+                $('support-session-text').textContent = `Modo Suporte Remoto Ativo: ${state.profile?.name || ''}`;
             }
+
+            const isAdmin = state.profile?.role === 'admin' && !isSupportSession;
+            $('nav-admin-btn')?.classList.toggle('hidden', !isAdmin);
+
+            hydrateClinicConfigForm();
+            updateHeaderAndBillingUI();
+            if (!state.isDemo) {
+                loadClinicInvoices();
+                loadBillingHistory();
+                if (isAdmin) loadAdminClinics();
+            }
+            switchAppTab(isAdmin ? 'admin' : 'converter');
             safeIcons();
-        }
-
-        function updateHeaderBadges() {
-            const p = state.profile || {};
-            const hasChosenPlan = Boolean(p.plan_code && PRICING_PLANS[p.plan_code]);
-            const plan = hasChosenPlan ? PRICING_PLANS[p.plan_code] : null;
-            $('header-clinic-name').textContent = p.clinic_config?.razaoSocial || p.name || 'Minha Clínica';
-            $('header-plan-badge').textContent = plan ? plan.name.replace('TissClick ', '') : 'Teste Grátis';
-
-            const pill = $('header-access-pill');
-            if (state.isDemo) {
-                pill.textContent = 'Modo Demonstração';
-                pill.className = 'px-2.5 py-1 rounded-full bg-amber-400/20 border border-amber-400/40 text-gold-300 text-[11px] font-bold';
-            } else if (p.access_granted || p.role === 'admin') {
-                pill.textContent = 'Assinatura Ativa';
-                pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold';
-            } else if (!p.first_batch_used) {
-                pill.textContent = '1º Lote Grátis Liberado';
-                pill.className = 'px-2.5 py-1 rounded-full bg-blue-500/20 border border-blue-400/40 text-blue-200 text-[11px] font-bold';
-            } else {
-                pill.textContent = 'Escolha um Plano';
-                pill.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-gold-300 text-[11px] font-bold';
-            }
         }
 
         function switchAppTab(tabName) {
-            document.querySelectorAll('.app-tab-panel').forEach((el) => el.classList.add('hidden'));
-            const target = $(`tab-${tabName}`);
-            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.app-tab-panel').forEach((p) => p.classList.add('hidden'));
+            $(`tab-${tabName}`)?.classList.remove('hidden');
 
             document.querySelectorAll('.app-tab-btn').forEach((btn) => {
                 const active = btn.getAttribute('data-tab') === tabName;
-                btn.classList.toggle('tab-active', active);
+                if (active) {
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('text-blue-100/80');
+                } else {
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('text-blue-100/80');
+                }
             });
 
+            if (tabName === 'admin' && state.profile?.role === 'admin') loadAdminClinics();
             if (tabName === 'billing' && !state.isDemo) loadClinicInvoices();
             if (tabName === 'history' && !state.isDemo) loadBillingHistory();
-            if (tabName === 'admin') loadAdminClinics();
             safeIcons();
         }
 
-        // 7. CONFIGURAÇÃO DA CLÍNICA & SUPORTE REMOTO 2H
-        function hydrateClinicForm() {
+        // 7. CONFIGURAÇÃO DA CLÍNICA & SUPORTE 2H
+        function hydrateClinicConfigForm() {
             const cfg = { ...DEFAULT_CLINIC_CONFIG, ...(state.profile?.clinic_config || {}) };
-            $('cfg-razao').value = cfg.razaoSocial || state.profile?.name || '';
-            $('cfg-cnpj').value = cfg.cnpj || '';
-            $('cfg-cnes').value = cfg.cnes || '0000000';
-            $('cfg-ans').value = cfg.registroAns || '';
-            $('cfg-prof-nome').value = cfg.profissionalNome || '';
-            $('cfg-conselho').value = cfg.conselho || '09';
-            $('cfg-num-conselho').value = cfg.numeroConselho || '';
-            $('cfg-cbos').value = cfg.cbos || '251510';
-            $('cfg-indicacao').value = cfg.indicacaoClinica || '';
-            $('cfg-desc-proc').value = cfg.descricaoPadrao || '';
-            $('cfg-consulta-tipo').value = cfg.consultaTipo || '1';
-            $('cfg-consulta-tuss').value = cfg.consultaTuss || '10101012';
-            $('cfg-consulta-valor').value = cfg.consultaValor || '120.00';
+            if ($('cfg-razao')) $('cfg-razao').value = cfg.razaoSocial || state.profile?.name || '';
+            if ($('cfg-cnpj')) $('cfg-cnpj').value = cfg.cnpj || '';
+            if ($('cfg-cnes')) $('cfg-cnes').value = cfg.cnes || '0000000';
+            if ($('cfg-ans')) $('cfg-ans').value = cfg.registroAns || '';
+            if ($('cfg-prof-nome')) $('cfg-prof-nome').value = cfg.profissionalNome || '';
+            if ($('cfg-conselho')) $('cfg-conselho').value = cfg.conselho || '09';
+            if ($('cfg-num-conselho')) $('cfg-num-conselho').value = cfg.numeroConselho || '';
+            if ($('cfg-cbos')) $('cfg-cbos').value = cfg.cbos || '251510';
+            if ($('cfg-indicacao')) $('cfg-indicacao').value = cfg.indicacaoClinica || '';
+            if ($('cfg-desc-proc')) $('cfg-desc-proc').value = cfg.descricaoPadrao || '';
+            if ($('cfg-consulta-tipo')) $('cfg-consulta-tipo').value = cfg.consultaTipo || '1';
+            if ($('cfg-consulta-tuss')) $('cfg-consulta-tuss').value = cfg.consultaTuss || '10101012';
+            if ($('cfg-consulta-valor')) $('cfg-consulta-valor').value = cfg.consultaValor || '120.00';
 
             if (cfg.registroAns && $('conv-registro-ans') && !$('conv-registro-ans').value) {
                 $('conv-registro-ans').value = cfg.registroAns;
                 handleAnsInput(cfg.registroAns);
             }
-            if (cfg.proximoLote && $('conv-lote-num')) {
-                $('conv-lote-num').value = cfg.proximoLote;
-            }
+            if ($('conv-lote-num')) $('conv-lote-num').value = cfg.proximoLote || 1;
+            updateSupportBannerText();
         }
 
         async function saveClinicConfig(e) {
             e.preventDefault();
+            if (state.isDemo) {
+                showToast('No modo demonstração as alterações não são salvas no banco.', 'warning');
+                return;
+            }
             const cfg = {
+                ...DEFAULT_CLINIC_CONFIG,
+                ...(state.profile?.clinic_config || {}),
                 razaoSocial: $('cfg-razao').value.trim(),
                 cnpj: $('cfg-cnpj').value.replace(/\D/g, ''),
                 cnes: $('cfg-cnes').value.replace(/\D/g, '').padStart(7, '0'),
-                registroAns: $('cfg-ans').value.replace(/\D/g, ''),
+                registroAns: $('cfg-ans').value.replace(/\D/g, '').slice(0, 6),
                 profissionalNome: $('cfg-prof-nome').value.trim(),
                 conselho: $('cfg-conselho').value,
                 numeroConselho: $('cfg-num-conselho').value.trim(),
-                uf: '35',
                 cbos: $('cfg-cbos').value.replace(/\D/g, '') || '251510',
                 indicacaoClinica: $('cfg-indicacao').value.trim(),
                 descricaoPadrao: $('cfg-desc-proc').value.trim(),
                 consultaTipo: $('cfg-consulta-tipo').value,
                 consultaTuss: $('cfg-consulta-tuss').value.trim() || '10101012',
-                consultaValor: $('cfg-consulta-valor').value.trim() || '120.00',
-                proximoLote: Number($('conv-lote-num').value || 1)
+                consultaValor: $('cfg-consulta-valor').value.trim() || '120.00'
             };
-
-            state.profile.clinic_config = cfg;
-            state.profile.name = cfg.razaoSocial || state.profile.name;
-
-            if (state.isDemo) {
-                showToast('Configurações aplicadas nesta sessão de demonstração!', 'success');
-                updateHeaderBadges();
-                return;
-            }
 
             const { error } = await supabaseClient
                 .from('profiles')
-                .update({ name: state.profile.name, clinic_config: cfg })
+                .update({ name: cfg.razaoSocial || state.profile.name, clinic_config: cfg })
                 .eq('id', state.profile.id);
 
             if (error) {
-                showToast('Erro ao salvar: ' + error.message, 'error');
+                showToast('Erro ao salvar configurações: ' + error.message, 'error');
+                return;
+            }
+            state.profile.name = cfg.razaoSocial || state.profile.name;
+            state.profile.clinic_config = cfg;
+            updateHeaderAndBillingUI();
+            showToast('Configurações da clínica salvas com sucesso!', 'success');
+        }
+
+        function updateSupportBannerText() {
+            const until = state.profile?.support_access_until ? new Date(state.profile.support_access_until) : null;
+            const desc = $('support-status-desc');
+            if (!desc) return;
+            if (until && until > new Date()) {
+                desc.innerHTML = `<span class="text-emerald-300 font-bold">Suporte Remoto ATIVO até ${until.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.</span> Nossa equipe técnica pode acessar sua conta para ajudar.`;
             } else {
-                showToast('Configurações da clínica salvas com sucesso!', 'success');
-                updateHeaderBadges();
+                desc.textContent = 'Libere acesso temporário à nossa equipe técnica caso precise de ajuda para configurar seu XML.';
             }
         }
 
         async function toggleSupportAccess(enable) {
-            if (state.isDemo || !state.profile?.id) {
-                showToast('Disponível apenas para contas cadastradas.', 'warning');
-                return;
-            }
-            const until = enable ? new Date(Date.now() + 2 * 3600 * 1000).toISOString() : null;
+            if (state.isDemo || !state.profile) return;
+            const until = enable ? new Date(Date.now() + 2 * 3600000).toISOString() : null;
             const { error } = await supabaseClient
                 .from('profiles')
                 .update({ support_access_until: until })
                 .eq('id', state.profile.id);
-
             if (error) {
-                showToast('Erro ao atualizar suporte: ' + error.message, 'error');
-            } else {
-                state.profile.support_access_until = until;
-                $('support-status-desc').textContent = enable
-                    ? `Suporte remoto liberado até ${new Date(until).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}.`
-                    : 'Acesso de suporte remoto revogado.';
-                showToast(enable ? 'Suporte técnico liberado por 2 horas!' : 'Acesso de suporte revogado.', 'success');
+                showToast('Erro ao atualizar permissão de suporte.', 'error');
+                return;
             }
+            state.profile.support_access_until = until;
+            updateSupportBannerText();
+            showToast(enable ? 'Suporte técnico autorizado por 2 horas!' : 'Autorização de suporte revogada.', 'success');
         }
 
         // 8. CONVERSOR MULTI-CONVÊNIO & GERADOR XML TISS 4.03.00
         function setGuideType(type) {
             state.guideType = type;
-            $('guide-type-sadt').className = type === 'sadt'
-                ? 'py-2 px-3 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 shadow-sm transition cursor-pointer'
-                : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
-            $('guide-type-consulta').className = type === 'consulta'
-                ? 'py-2 px-3 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 shadow-sm transition cursor-pointer'
-                : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+            const btnS = $('guide-type-sadt');
+            const btnC = $('guide-type-consulta');
+            if (btnS && btnC) {
+                btnS.className = type === 'sadt'
+                    ? 'py-2 px-3 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 shadow-sm transition cursor-pointer'
+                    : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+                btnC.className = type === 'consulta'
+                    ? 'py-2 px-3 rounded-lg text-xs font-extrabold bg-navy-900 text-gold-300 shadow-sm transition cursor-pointer'
+                    : 'py-2 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition cursor-pointer';
+            }
             if (state.rawRows.length > 0) processAndGenerateLots();
         }
 
         function handleAnsInput(val) {
             const digits = String(val || '').replace(/\D/g, '').slice(0, 6);
-            $('conv-registro-ans').value = digits;
+            if ($('conv-registro-ans')) $('conv-registro-ans').value = digits;
             const badge = $('ans-status-badge');
+            if (!badge) return;
             if (digits.length === 6) {
                 badge.textContent = 'ANS OK ✓';
                 badge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono text-[10px] font-bold';
@@ -1903,159 +1940,159 @@
             }
         }
 
-        function handleFileUpload(e) {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            $('uploaded-file-label').textContent = `Arquivo carregado: ${file.name}`;
-
-            const reader = new FileReader();
-            reader.onload = (evt) => {
-                try {
-                    const data = new Uint8Array(evt.target.result);
-                    const wb = XLSX.read(data, { type: 'array' });
-                    const ws = wb.Sheets[wb.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
-                    if (!rows.length) {
-                        showToast('A planilha está vazia.', 'warning');
-                        return;
-                    }
-                    ingestSpreadsheetRows(rows);
-                } catch (err) {
-                    showToast('Erro ao ler planilha: ' + err.message, 'error');
-                }
-            };
-            reader.readAsArrayBuffer(file);
-        }
-
         function loadSampleSpreadsheet() {
             const sample = [
-                { 'Numero Guia': '900101', 'Beneficiario': 'MARIA SILVA SANTOS', 'Matricula': '004512345678900', 'Data Atendimento': '05/12/2026', 'Codigo TUSS': '50000470', 'Procedimento': 'Sessao de Psicoterapia', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dra. Ana Paula', 'Status': 'Autorizada' },
-                { 'Numero Guia': '900101', 'Beneficiario': 'MARIA SILVA SANTOS', 'Matricula': '004512345678900', 'Data Atendimento': '12/12/2026', 'Codigo TUSS': '50000470', 'Procedimento': 'Sessao de Psicoterapia', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dra. Ana Paula', 'Status': 'Autorizada' },
-                { 'Numero Guia': '900102', 'Beneficiario': 'JOAO PEDRO OLIVEIRA', 'Matricula': '004598765432100', 'Data Atendimento': '08/12/2026', 'Codigo TUSS': '50000470', 'Procedimento': 'Sessao de Psicoterapia', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dr. Carlos Mendes', 'Status': 'Autorizada' },
-                { 'Numero Guia': '900103', 'Beneficiario': 'CARLA SOUZA LIMA', 'Matricula': '004511122233300', 'Data Atendimento': '09/12/2026', 'Codigo TUSS': '50000470', 'Procedimento': 'Sessao de Psicoterapia', 'Qtd': '1', 'Valor Autorizado': '95,00', 'Prestador': 'Dra. Ana Paula', 'Status': 'Cancelada' }
+                { 'NUMERO GUIA': '20260001', 'BENEFICIARIO': 'MARIA OLIVEIRA SILVA', 'MATRICULA': '0012345678901234', 'DATA ATENDIMENTO': '05/12/2026', 'CODIGO TUSS': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA', 'QTD': 1, 'VALOR AUTORIZADO': '95,00', 'PRESTADOR': 'Dra. Ana Paula Souza', 'STATUS': 'Autorizada' },
+                { 'NUMERO GUIA': '20260002', 'BENEFICIARIO': 'JOAO CARLOS PEREIRA', 'MATRICULA': '0012345678909876', 'DATA ATENDIMENTO': '06/12/2026', 'CODIGO TUSS': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA', 'QTD': 2, 'VALOR AUTORIZADO': '190,00', 'PRESTADOR': 'Dra. Ana Paula Souza', 'STATUS': 'Realizada' },
+                { 'NUMERO GUIA': '20260003', 'BENEFICIARIO': 'LUCAS MENDES COSTA', 'MATRICULA': '0012345678905544', 'DATA ATENDIMENTO': '07/12/2026', 'CODIGO TUSS': '50000470', 'PROCEDIMENTO': 'SESSAO DE PSICOTERAPIA', 'QTD': 1, 'VALOR AUTORIZADO': '95,00', 'PRESTADOR': 'Dr. Carlos Lima', 'STATUS': 'Cancelada' }
             ];
             if (!$('conv-registro-ans').value) {
                 $('conv-registro-ans').value = '302147';
                 handleAnsInput('302147');
             }
-            $('uploaded-file-label').textContent = 'Planilha Exemplo Carregada (4 linhas • 1 Cancelada filtrada)';
-            ingestSpreadsheetRows(sample);
+            $('uploaded-file-label').textContent = 'Arquivo carregado: exemplo_faturamento_tissclick.xlsx (3 linhas)';
+            ingestParsedRows(sample);
+            showToast('Planilha de exemplo carregada!', 'success');
         }
 
-        function ingestSpreadsheetRows(rows) {
+        function handleFileUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            $('uploaded-file-label').textContent = `Arquivo carregado: ${file.name}`;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const wb = XLSX.read(data, { type: 'array', raw: false });
+                    const firstSheet = wb.Sheets[wb.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    if (!rows.length) {
+                        showToast('A planilha está vazia.', 'warning');
+                        return;
+                    }
+                    ingestParsedRows(rows);
+                    showToast(`${rows.length} linhas importadas com sucesso!`, 'success');
+                } catch (err) {
+                    showToast('Erro ao ler arquivo: ' + err.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function ingestParsedRows(rows) {
             state.rawRows = rows;
             state.headers = Object.keys(rows[0] || {});
             autoDetectColumns();
             buildStatusFilters();
-            $('converter-workspace').classList.remove('hidden');
+            $('converter-workspace')?.classList.remove('hidden');
             processAndGenerateLots();
         }
 
         function autoDetectColumns() {
-            const synonyms = {
-                guia: ['guia', 'numero guia', 'num guia', 'senha', 'autorizacao'],
-                paciente: ['beneficiario', 'paciente', 'nome', 'cliente'],
-                carteira: ['matricula', 'carteira', 'carteirinha', 'codigo beneficiario'],
-                data: ['data', 'atendimento', 'execucao', 'realizacao'],
-                codigo: ['codigo', 'tuss', 'procedimento codigo', 'cod'],
-                descricao: ['procedimento', 'descricao', 'servico', 'exame'],
-                qtd: ['qtd', 'quantidade', 'qtde', 'sessoes'],
-                valor: ['valor', 'valor autorizado', 'valor total', 'preco'],
-                prestador: ['prestador', 'medico', 'profissional', 'executante'],
-                status: ['status', 'situacao', 'estado']
+            const findHeader = (keywords) => {
+                return state.headers.find((h) => {
+                    const norm = h.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+                    return keywords.some((k) => norm.includes(k));
+                }) || '';
             };
 
-            const detected = {};
-            for (const [field, keys] of Object.entries(synonyms)) {
-                const found = state.headers.find((h) => {
-                    const norm = sanitizeXmlText(h).toLowerCase();
-                    return keys.some((k) => norm.includes(k));
-                });
-                detected[field] = found || '';
-            }
-            state.colMap = detected;
+            state.colMap = {
+                guia: findHeader(['NUMERO GUIA', 'GUIA', 'SENHA', 'AUTORIZACAO']),
+                beneficiario: findHeader(['BENEFICIARIO', 'PACIENTE', 'NOME']),
+                carteirinha: findHeader(['MATRICULA', 'CARTEIRA', 'CARTEIRINHA', 'BENEF']),
+                data: findHeader(['DATA', 'ATENDIMENTO', 'EXECUCAO', 'REALIZACAO']),
+                codigo: findHeader(['CODIGO', 'TUSS', 'PROCEDIMENTO COD']),
+                descricao: findHeader(['PROCEDIMENTO', 'DESCRICAO', 'SERVICO']),
+                qtd: findHeader(['QTD', 'QUANTIDADE', 'SESSOES']),
+                valor: findHeader(['VALOR AUTORIZADO', 'VALOR TOTAL', 'VALOR', 'PRECO']),
+                prestador: findHeader(['PRESTADOR', 'PROFISSIONAL', 'MEDICO', 'TERAPEUTA']),
+                status: findHeader(['STATUS', 'SITUACAO', 'ESTADO'])
+            };
 
             const labels = {
                 guia: 'Nº da Guia',
-                paciente: 'Beneficiário',
-                carteira: 'Carteirinha',
-                data: 'Data Execução',
+                beneficiario: 'Beneficiário',
+                carteirinha: 'Carteirinha',
+                data: 'Data Atendimento',
                 codigo: 'Código TUSS',
                 descricao: 'Procedimento',
                 qtd: 'Quantidade',
-                valor: 'Valor (R$)',
+                valor: 'Valor Total',
                 prestador: 'Prestador',
                 status: 'Status'
             };
 
             const grid = $('column-mapping-grid');
-            grid.innerHTML = Object.entries(labels).map(([field, label]) => `
+            if (!grid) return;
+            grid.innerHTML = Object.entries(labels).map(([key, label]) => `
                 <div class="space-y-1">
-                    <label class="font-bold text-slate-600">${label}</label>
-                    <select onchange="window.state.colMap['${field}']=this.value"
-                        class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-navy-900 font-semibold">
+                    <label class="font-bold text-slate-600 text-[11px]">${label}</label>
+                    <select onchange="window.state.colMap['${key}']=this.value" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs">
                         <option value="">-- Automático --</option>
-                        ${state.headers.map((h) => `<option value="${h}" ${state.colMap[field] === h ? 'selected' : ''}>${h}</option>`).join('')}
+                        ${state.headers.map((h) => `<option value="${h}" ${state.colMap[key] === h ? 'selected' : ''}>${h}</option>`).join('')}
                     </select>
                 </div>
             `).join('');
         }
 
         function buildStatusFilters() {
-            const statusCol = state.colMap.status;
             const counts = {};
+            const statusCol = state.colMap.status;
             state.rawRows.forEach((r) => {
-                const st = statusCol ? String(r[statusCol] || 'Sem Status').trim() : 'Ativa';
+                const st = statusCol ? String(r[statusCol] || 'Sem Status').trim() : 'Faturável';
                 counts[st] = (counts[st] || 0) + 1;
             });
             state.statusCounts = counts;
-            state.selectedStatuses = new Set();
+            state.selectedStatuses = new Set(
+                Object.keys(counts).filter((st) => !/cancel|glos|negad|recus|estorn|exclu|rejeit|inativ/i.test(st))
+            );
 
-            const blockedWords = ['cancelad', 'glosad', 'negad', 'recusad', 'estornad', 'excluid', 'rejeitad', 'inativ'];
             const container = $('status-filter-list');
-            container.innerHTML = Object.entries(counts).map(([st, count], idx) => {
-                const norm = sanitizeXmlText(st).toLowerCase();
-                const isBlocked = blockedWords.some((w) => norm.includes(w));
-                if (!isBlocked) state.selectedStatuses.add(st);
+            if (!container) return;
+            container.innerHTML = Object.entries(counts).map(([st, count]) => {
+                const checked = state.selectedStatuses.has(st);
                 return `
-                    <label class="flex items-center justify-between p-2 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
-                        <span class="flex items-center gap-2 font-semibold text-navy-900">
-                            <input type="checkbox" ${!isBlocked ? 'checked' : ''} onchange="window.toggleStatusSelection('${st.replace(/'/g, "\\'")}', this.checked)">
-                            <span>${st}</span>
+                    <label class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 cursor-pointer">
+                        <span class="flex items-center gap-2">
+                            <input type="checkbox" ${checked ? 'checked' : ''} onchange="window.toggleStatusFilter('${st.replace(/'/g, "\\'")}', this.checked)">
+                            <span class="font-semibold text-navy-900">${st}</span>
                         </span>
-                        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-white border border-slate-200">${count}</span>
+                        <span class="font-mono text-[11px] text-slate-500">${count}</span>
                     </label>
                 `;
             }).join('');
         }
 
-        function toggleStatusSelection(st, checked) {
-            if (checked) state.selectedStatuses.add(st);
-            else state.selectedStatuses.delete(st);
+        function toggleStatusFilter(statusName, isChecked) {
+            if (isChecked) state.selectedStatuses.add(statusName);
+            else state.selectedStatuses.delete(statusName);
         }
 
         function normalizeIsoDate(raw) {
             const s = String(raw || '').trim();
-            const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})/);
-            if (br) return `${br[3]}-${br[2]}-${br[1]}`;
+            const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+            if (br) {
+                const yyyy = br[3].length === 2 ? `20${br[3]}` : br[3];
+                return `${yyyy}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}`;
+            }
             const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
             if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
             return new Date().toISOString().slice(0, 10);
         }
 
-        async function processAndGenerateLots() {
-            const ans = $('conv-registro-ans').value.replace(/\D/g, '');
+        function processAndGenerateLots() {
+            const ans = $('conv-registro-ans')?.value.replace(/\D/g, '') || '';
             if (ans.length !== 6) {
-                showToast('Informe o Registro ANS com 6 dígitos antes de gerar.', 'warning');
+                showToast('Informe o Registro ANS de 6 dígitos da operadora antes de gerar os lotes.', 'warning');
                 return;
             }
 
             const cfg = { ...DEFAULT_CLINIC_CONFIG, ...(state.profile?.clinic_config || {}) };
-            const dupMode = $('duplicate-mode').value;
+            const dupMode = $('duplicate-mode')?.value || 'group';
             const statusCol = state.colMap.status;
 
             const filteredRows = state.rawRows.filter((r) => {
-                const st = statusCol ? String(r[statusCol] || 'Sem Status').trim() : 'Ativa';
+                const st = statusCol ? String(r[statusCol] || 'Sem Status').trim() : 'Faturável';
                 return state.selectedStatuses.has(st);
             });
 
@@ -2064,304 +2101,286 @@
 
             filteredRows.forEach((r) => {
                 const rawGuia = state.colMap.guia ? String(r[state.colMap.guia] || '').trim() : '';
-                const guiaNum = rawGuia || `AUTO${String(autoSeq++).padStart(5, '0')}`;
-                const paciente = sanitizeXmlText(state.colMap.paciente ? r[state.colMap.paciente] : 'BENEFICIARIO') || 'BENEFICIARIO';
-                const carteira = String(state.colMap.carteira ? r[state.colMap.carteira] : '').replace(/\D/g, '') || '000000000000000';
-                const dataIso = normalizeIsoDate(state.colMap.data ? r[state.colMap.data] : '');
-                const codigo = String(state.colMap.codigo ? r[state.colMap.codigo] : '').replace(/\D/g, '') || (state.guideType === 'consulta' ? cfg.consultaTuss : '50000470');
-                const descricao = sanitizeXmlText(state.colMap.descricao ? r[state.colMap.descricao] : '') || cfg.descricaoPadrao;
+                const guiaNum = rawGuia.replace(/\D/g, '') || String(Date.now()).slice(-6) + String(autoSeq++).padStart(2, '0');
+                const benef = sanitizeXmlText(state.colMap.beneficiario ? r[state.colMap.beneficiario] : 'BENEFICIARIO') || 'BENEFICIARIO';
+                const cart = (state.colMap.carteirinha ? String(r[state.colMap.carteirinha] || '') : '').replace(/\D/g, '') || '0000000000000000';
+                const dataExec = normalizeIsoDate(state.colMap.data ? r[state.colMap.data] : '');
+                const codProc = (state.colMap.codigo ? String(r[state.colMap.codigo] || '') : '').replace(/\D/g, '') || (state.guideType === 'consulta' ? cfg.consultaTuss : '50000470');
+                const descProc = sanitizeXmlText(state.colMap.descricao ? r[state.colMap.descricao] : '') || cfg.descricaoPadrao;
                 const qtd = Math.max(1, parseInt(state.colMap.qtd ? r[state.colMap.qtd] : '1', 10) || 1);
-                const valRaw = state.colMap.valor ? parseMoney(r[state.colMap.valor]) : parseMoney(cfg.consultaValor);
-                const unitVal = valRaw > 0 ? valRaw : parseMoney(cfg.consultaValor);
+                const valTotal = parseMoney(state.colMap.valor ? r[state.colMap.valor] : (state.guideType === 'consulta' ? cfg.consultaValor : 0));
+                const valUnit = qtd > 0 ? (valTotal / qtd) : valTotal;
                 const prestador = sanitizeXmlText(state.colMap.prestador ? r[state.colMap.prestador] : '') || sanitizeXmlText(cfg.profissionalNome);
 
-                const item = {
-                    dataExecucao: dataIso,
-                    codigoProcedimento: codigo,
-                    descricaoProcedimento: descricao,
-                    quantidadeExecutada: qtd,
-                    valorUnitario: unitVal,
-                    valorTotal: Number((unitVal * qtd).toFixed(2))
-                };
+                const item = { dataExec, codProc, descProc, qtd, valUnit, valTotal };
 
                 if (dupMode === 'group' && guidesMap.has(guiaNum)) {
-                    const existing = guidesMap.get(guiaNum);
-                    existing.itens.push(item);
-                    existing.valorTotal = Number((existing.valorTotal + item.valorTotal).toFixed(2));
+                    guidesMap.get(guiaNum).items.push(item);
                 } else if (dupMode === 'dedupe' && guidesMap.has(guiaNum)) {
-                    // ignora duplicada
+                    return;
                 } else {
                     const key = dupMode === 'keep' ? `${guiaNum}_${autoSeq++}` : guiaNum;
                     guidesMap.set(key, {
                         numeroGuia: guiaNum,
-                        paciente,
-                        carteira,
-                        dataAtendimento: dataIso,
+                        beneficiario: benef,
+                        carteirinha: cart,
+                        dataAtendimento: dataExec,
                         prestador,
-                        itens: [item],
-                        valorTotal: item.valorTotal
+                        items: [item]
                     });
                 }
             });
 
-            state.processedGuides = Array.from(guidesMap.values());
-            state.generatedLots = [];
+            const guides = Array.from(guidesMap.values()).map((g) => ({
+                ...g,
+                valorTotalGuia: g.items.reduce((acc, it) => acc + it.valTotal, 0)
+            }));
+
+            state.processedGuides = guides;
             state.doneLotIndices = new Set();
 
-            const startLot = Math.max(1, parseInt($('conv-lote-num').value || '1', 10));
-            const version = $('conv-tiss-version').value || '4.03.00';
-
-            for (let i = 0; i < state.processedGuides.length; i += 100) {
-                const slice = state.processedGuides.slice(i, i + 100);
-                const lotNumber = startLot + Math.floor(i / 100);
-                const built = buildOfficialTissXml(slice, { ans, lotNumber, version, cfg, guideType: state.guideType });
-                state.generatedLots.push(built);
+            const startLote = Math.max(1, parseInt($('conv-lote-num')?.value || '1', 10));
+            const version = $('conv-tiss-version')?.value || '4.03.00';
+            const lots = [];
+            for (let i = 0; i < guides.length; i += 100) {
+                const chunk = guides.slice(i, i + 100);
+                const loteNum = startLote + lots.length;
+                const xmlContent = buildTissXmlString(chunk, { ans, version, loteNum, cfg, guideType: state.guideType });
+                const fileName = `lote_tiss_${loteNum}_ans${ans}_v${version.replace(/\./g, '_')}.xml`;
+                lots.push({
+                    index: lots.length,
+                    loteNum,
+                    fileName,
+                    guidesCount: chunk.length,
+                    totalValue: chunk.reduce((acc, g) => acc + g.valorTotalGuia, 0),
+                    xmlContent
+                });
             }
 
-            const totalVal = state.processedGuides.reduce((acc, g) => acc + g.valorTotal, 0);
-            $('kpi-valid-guides').textContent = state.processedGuides.length.toLocaleString('pt-BR');
-            $('kpi-total-value').textContent = formatBRL(totalVal);
-            $('kpi-lots-count').textContent = state.generatedLots.length;
-            updateDoneProgress();
+            state.generatedLots = lots;
+            const totalGeral = guides.reduce((acc, g) => acc + g.valorTotalGuia, 0);
 
-            renderLotsCards();
+            $('kpi-valid-guides').textContent = guides.length.toLocaleString('pt-BR');
+            $('kpi-total-value').textContent = formatBRL(totalGeral);
+            $('kpi-lots-count').textContent = lots.length;
+            $('results-area')?.classList.remove('hidden');
+
+            renderLotsLists();
             renderGuidesPreviewTable();
-            $('xml-sample-preview').textContent = state.generatedLots[0]?.xml?.slice(0, 2200) || '';
-            $('results-area').classList.remove('hidden');
 
-            // Marca uso do 1º teste grátis e registra histórico mensal
-            if (!state.isDemo && state.user && state.profile && state.processedGuides.length > 0) {
-                const comp = `${String(new Date().getMonth() + 1).padStart(2, '0')}/${new Date().getFullYear()}`;
-                await supabaseClient.from('billing_batches').insert({
-                    user_id: state.user.id,
-                    month_key: comp,
-                    registro_ans: ans,
-                    guias_count: state.processedGuides.length,
-                    lots_count: state.generatedLots.length,
-                    total_value: totalVal
-                });
-
-                const updates = { last_batch_guias: state.processedGuides.length };
-                if (!state.profile.access_granted && !state.profile.first_batch_used) {
-                    updates.first_batch_used = true;
-                    state.profile.first_batch_used = true;
-                    state.profile._freeBatchJustGenerated = true;
-                    const docClean = String(cfg.cnpj || '').replace(/\D/g, '');
-                    if (docClean) {
-                        await supabaseClient.from('used_free_trials').upsert({
-                            cnpj_cpf: docClean,
-                            user_id: state.user.id,
-                            guias_count: state.processedGuides.length
-                        });
-                    }
-                    showToast('1º faturamento grátis gerado! Baixe seus lotes XML agora.', 'success');
-                }
-                await supabaseClient.from('profiles').update(updates).eq('id', state.user.id);
-                updateHeaderBadges();
+            if (lots.length > 0) {
+                $('xml-sample-preview').textContent = lots[0].xmlContent.slice(0, 2600) + (lots[0].xmlContent.length > 2600 ? '\n  ...\n</ans:mensagemTISS>' : '');
             }
         }
 
-        function buildOfficialTissXml(guides, { ans, lotNumber, version, cfg, guideType }) {
+        function buildTissXmlString(guides, { ans, version, loteNum, cfg, guideType }) {
             const now = new Date();
             const dataRegistro = now.toISOString().slice(0, 10);
             const horaRegistro = now.toTimeString().slice(0, 8);
-            const cnpj = String(cfg.cnpj || '00000000000100').replace(/\D/g, '').padStart(14, '0');
-            const cnes = String(cfg.cnes || '0000000').replace(/\D/g, '').padStart(7, '0');
-            const verUnderscore = version.replace(/\./g, '_');
-
-            let hashConcat = '';
-            const addTag = (tag, val) => {
-                const clean = sanitizeXmlText(val);
-                hashConcat += clean;
-                return `<${tag}>${clean}</${tag}>`;
-            };
+            const cnpj = (cfg.cnpj || '00000000000000').replace(/\D/g, '').padStart(14, '0');
+            const cnes = (cfg.cnes || '0000000').replace(/\D/g, '').padStart(7, '0');
+            const nomeContratado = sanitizeXmlText(cfg.razaoSocial || 'CLINICA PRESTADORA');
+            const schemaVer = version.replace(/\./g, '_');
 
             const guiasXml = guides.map((g) => {
                 if (guideType === 'consulta') {
-                    const item = g.itens[0];
-                    return `
-      <ans:guiaConsulta>
-        <ans:cabecalhoConsulta>
-          ${addTag('ans:registroANS', ans)}
-          ${addTag('ans:numeroGuiaPrestador', g.numeroGuia)}
-        </ans:cabecalhoConsulta>
-        <ans:dadosBeneficiario>
-          ${addTag('ans:numeroCarteira', g.carteira)}
-          ${addTag('ans:atendimentoRN', 'N')}
-        </ans:dadosBeneficiario>
-        <ans:contratadoExecutante>
-          ${addTag('ans:cnpjContratado', cnpj)}
-          ${addTag('ans:CNES', cnes)}
-        </ans:contratadoExecutante>
-        <ans:profissionalExecutante>
-          ${addTag('ans:nomeProfissional', g.prestador || cfg.profissionalNome)}
-          ${addTag('ans:conselhoProfissional', cfg.conselho)}
-          ${addTag('ans:numeroConselhoProfissional', cfg.numeroConselho || '00000')}
-          ${addTag('ans:UF', cfg.uf || '35')}
-          ${addTag('ans:CBOS', cfg.cbos || '251510')}
-        </ans:profissionalExecutante>
-        ${addTag('ans:indicacaoAcidente', '9')}
-        <ans:dadosAtendimento>
-          ${addTag('ans:regimeAtendimento', '01')}
-          <ans:consulta>
-            ${addTag('ans:dataAtendimento', g.dataAtendimento)}
-            ${addTag('ans:tipoConsulta', cfg.consultaTipo || '1')}
-            <ans:procedimento>
-              ${addTag('ans:codigoTabela', '22')}
-              ${addTag('ans:codigoProcedimento', item.codigoProcedimento)}
-              ${addTag('ans:valorProcedimento', item.valorTotal.toFixed(2))}
-            </ans:procedimento>
-          </ans:consulta>
-        </ans:dadosAtendimento>
-      </ans:guiaConsulta>`;
+                    const it = g.items[0] || { codProc: cfg.consultaTuss, valTotal: parseMoney(cfg.consultaValor) };
+                    return `<ans:guiaConsulta>
+<ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoConsulta>
+<ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
+<ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado><ans:CNES>${cnes}</ans:CNES></ans:contratadoExecutante>
+<ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${cfg.cbos}</ans:CBOS></ans:profissionalExecutante>
+<ans:indicacaoAcidente>9</ans:indicacaoAcidente>
+<ans:dadosAtendimento><ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento><ans:tipoConsulta>${cfg.consultaTipo}</ans:tipoConsulta><ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:valorProcedimento>${it.valTotal.toFixed(2)}</ans:valorProcedimento></ans:procedimento></ans:dadosAtendimento>
+</ans:guiaConsulta>`;
                 }
 
-                const procsXml = g.itens.map((it, idx) => `
-          <ans:procedimentoExecutado>
-            ${addTag('ans:sequencialItem', idx + 1)}
-            ${addTag('ans:dataExecucao', it.dataExecucao)}
-            ${addTag('ans:horaInicial', '00:00:00')}
-            ${addTag('ans:horaFinal', '00:00:00')}
-            <ans:procedimento>
-              ${addTag('ans:codigoTabela', '22')}
-              ${addTag('ans:codigoProcedimento', it.codigoProcedimento)}
-              ${addTag('ans:descricaoProcedimento', it.descricaoProcedimento)}
-            </ans:procedimento>
-            ${addTag('ans:quantidadeExecutada', it.quantidadeExecutada)}
-            ${addTag('ans:reducaoAcrescimo', '1.00')}
-            ${addTag('ans:valorUnitario', it.valorUnitario.toFixed(2))}
-            ${addTag('ans:valorTotal', it.valorTotal.toFixed(2))}
-          </ans:procedimentoExecutado>`).join('');
+                const procsXml = g.items.map((it, idx) => `<ans:procedimentoExecutado>
+<ans:sequencialItem>${idx + 1}</ans:sequencialItem>
+<ans:dataExecucao>${it.dataExec}</ans:dataExecucao>
+<ans:horaInicial>00:00:00</ans:horaInicial>
+<ans:horaFinal>00:00:00</ans:horaFinal>
+<ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:descricaoProcedimento>${it.descProc}</ans:descricaoProcedimento></ans:procedimento>
+<ans:quantidadeExecutada>${it.qtd}</ans:quantidadeExecutada>
+<ans:reducaoAcrescimo>1</ans:reducaoAcrescimo>
+<ans:valorUnitario>${it.valUnit.toFixed(2)}</ans:valorUnitario>
+<ans:valorTotal>${it.valTotal.toFixed(2)}</ans:valorTotal>
+</ans:procedimentoExecutado>`).join('\n');
 
-                return `
-      <ans:guiaSP-SADT>
-        <ans:cabecalhoGuia>
-          ${addTag('ans:registroANS', ans)}
-          ${addTag('ans:numeroGuiaPrestador', g.numeroGuia)}
-        </ans:cabecalhoGuia>
-        <ans:dadosBeneficiario>
-          ${addTag('ans:numeroCarteira', g.carteira)}
-          ${addTag('ans:atendimentoRN', 'N')}
-        </ans:dadosBeneficiario>
-        <ans:dadosSolicitante>
-          <ans:contratadoSolicitante>
-            ${addTag('ans:cnpjContratado', cnpj)}
-            ${addTag('ans:nomeContratadoSolicitante', cfg.razaoSocial || 'CLINICA')}
-          </ans:contratadoSolicitante>
-          <ans:profissionalSolicitante>
-            ${addTag('ans:nomeProfissional', g.prestador || cfg.profissionalNome)}
-            ${addTag('ans:conselhoProfissional', cfg.conselho)}
-            ${addTag('ans:numeroConselhoProfissional', cfg.numeroConselho || '00000')}
-            ${addTag('ans:UF', cfg.uf || '35')}
-            ${addTag('ans:CBOS', cfg.cbos || '251510')}
-          </ans:profissionalSolicitante>
-        </ans:dadosSolicitante>
-        <ans:dadosSolicitacao>
-          ${addTag('ans:dataSolicitacao', g.dataAtendimento)}
-          ${addTag('ans:caraterAtendimento', '1')}
-          ${addTag('ans:indicacaoClinica', cfg.indicacaoClinica)}
-        </ans:dadosSolicitacao>
-        <ans:dadosExecutante>
-          <ans:contratadoExecutante>
-            ${addTag('ans:cnpjContratado', cnpj)}
-            ${addTag('ans:CNES', cnes)}
-          </ans:contratadoExecutante>
-        </ans:dadosExecutante>
-        <ans:dadosAtendimento>
-          ${addTag('ans:tipoAtendimento', '03')}
-          ${addTag('ans:indicacaoAcidente', '9')}
-          ${addTag('ans:regimeAtendimento', '01')}
-        </ans:dadosAtendimento>
-        <ans:procedimentosExecutados>${procsXml}
-        </ans:procedimentosExecutados>
-        <ans:valorTotal>
-          ${addTag('ans:valorProcedimentos', g.valorTotal.toFixed(2))}
-          ${addTag('ans:valorDiarias', '0.00')}
-          ${addTag('ans:valorTaxasAlugueis', '0.00')}
-          ${addTag('ans:valorMateriais', '0.00')}
-          ${addTag('ans:valorMedicamentos', '0.00')}
-          ${addTag('ans:valorOPME', '0.00')}
-          ${addTag('ans:valorGasesMedicinais', '0.00')}
-          ${addTag('ans:valorTotalGeral', g.valorTotal.toFixed(2))}
-        </ans:valorTotal>
-      </ans:guiaSP-SADT>`;
-            }).join('');
+                const tot = g.valorTotalGuia.toFixed(2);
+                return `<ans:guiaSP-SADT>
+<ans:cabecalhoGuia><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoGuia>
+<ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
+<ans:dadosSolicitante><ans:contratadoSolicitante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado></ans:contratadoSolicitante><ans:nomeContratadoSolicitante>${nomeContratado}</ans:nomeContratadoSolicitante><ans:profissionalSolicitante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${cfg.cbos}</ans:CBOS></ans:profissionalSolicitante></ans:dadosSolicitante>
+<ans:dadosSolicitacao><ans:dataSolicitacao>${g.dataAtendimento}</ans:dataSolicitacao><ans:caraterAtendimento>1</ans:caraterAtendimento><ans:indicacaoClinica>${sanitizeXmlText(cfg.indicacaoClinica)}</ans:indicacaoClinica></ans:dadosSolicitacao>
+<ans:dadosExecutante><ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado></ans:contratadoExecutante><ans:CNES>${cnes}</ans:CNES></ans:dadosExecutante>
+<ans:dadosAtendimento><ans:tipoAtendimento>03</ans:tipoAtendimento><ans:indicacaoAcidente>9</ans:indicacaoAcidente><ans:regimeAtendimento>01</ans:regimeAtendimento></ans:dadosAtendimento>
+<ans:procedimentosExecutados>
+${procsXml}
+</ans:procedimentosExecutados>
+<ans:valorTotal><ans:valorProcedimentos>${tot}</ans:valorProcedimentos><ans:valorDiarias>0.00</ans:valorDiarias><ans:valorTaxasAlugueis>0.00</ans:valorTaxasAlugueis><ans:valorMateriais>0.00</ans:valorMateriais><ans:valorMedicamentos>0.00</ans:valorMedicamentos><ans:valorOPME>0.00</ans:valorOPME><ans:valorGasesMedicinais>0.00</ans:valorGasesMedicinais><ans:valorTotalGeral>${tot}</ans:valorTotalGeral></ans:valorTotal>
+</ans:guiaSP-SADT>`;
+            }).join('\n');
 
-            const headerHash = sanitizeXmlText(`ENVIO_LOTE_GUIAS${lotNumber}${dataRegistro}${horaRegistro}${cnpj}${ans}${version}`);
-            const hash = md5(headerHash + hashConcat);
-            const totalLote = guides.reduce((s, g) => s + g.valorTotal, 0);
+            const bodyWithoutHash = `<?xml version="1.0" encoding="ISO-8859-1"?>
+<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/tissV${schemaVer}.xsd">
+<ans:cabecalho>
+<ans:identificacaoTransacao><ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao><ans:sequencialTransacao>${loteNum}</ans:sequencialTransacao><ans:dataRegistroTransacao>${dataRegistro}</ans:dataRegistroTransacao><ans:horaRegistroTransacao>${horaRegistro}</ans:horaRegistroTransacao></ans:identificacaoTransacao>
+<ans:origem><ans:identificacaoPrestador><ans:CNPJ>${cnpj}</ans:CNPJ></ans:identificacaoPrestador></ans:origem>
+<ans:destino><ans:registroANS>${ans}</ans:registroANS></ans:destino>
+<ans:Padrao>${version}</ans:Padrao>
+</ans:cabecalho>
+<ans:prestadorParaOperadora>
+<ans:loteGuias>
+<ans:numeroLote>${loteNum}</ans:numeroLote>
+<ans:guiasTISS>
+${guiasXml}
+</ans:guiasTISS>
+</ans:loteGuias>
+</ans:prestadorParaOperadora>`;
 
-            const xml = `<?xml version="1.0" encoding="ISO-8859-1"?>
-<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas tissV${verUnderscore}.xsd">
-  <ans:cabecalho>
-    <ans:identificacaoTransacao>
-      <ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao>
-      <ans:sequencialTransacao>${lotNumber}</ans:sequencialTransacao>
-      <ans:dataRegistroTransacao>${dataRegistro}</ans:dataRegistroTransacao>
-      <ans:horaRegistroTransacao>${horaRegistro}</ans:horaRegistroTransacao>
-    </ans:identificacaoTransacao>
-    <ans:origem>
-      <ans:identificacaoPrestador>
-        <ans:cnpjContratado>${cnpj}</ans:cnpjContratado>
-      </ans:identificacaoPrestador>
-    </ans:origem>
-    <ans:destino>
-      <ans:registroANS>${ans}</ans:registroANS>
-    </ans:destino>
-    <ans:Padrao>${version}</ans:Padrao>
-  </ans:cabecalho>
-  <ans:prestadorParaOperadora>
-    <ans:loteGuias>
-      <ans:numeroLote>${lotNumber}</ans:numeroLote>
-      <ans:guiasTISS>${guiasXml}
-      </ans:guiasTISS>
-    </ans:loteGuias>
-  </ans:prestadorParaOperadora>
-  <ans:epilogo>
-    <ans:hash>${hash}</ans:hash>
-  </ans:epilogo>
+            const concatValues = bodyWithoutHash.replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+            const hash = md5(concatValues);
+
+            return `${bodyWithoutHash}
+<ans:epilogo><ans:hash>${hash}</ans:hash></ans:epilogo>
 </ans:mensagemTISS>`;
-
-            return {
-                lotNumber,
-                fileName: `lote_tiss_${lotNumber}_ans${ans}_v${version}.xml`,
-                guiasCount: guides.length,
-                totalValue: totalLote,
-                hash,
-                xml
-            };
         }
 
-        function canDownloadXmlNow() {
+        function renderLotsLists() {
+            const pendingList = $('pending-lots-list');
+            const doneList = $('done-lots-list');
+            const doneWrapper = $('done-lots-wrapper');
+            if (!pendingList || !doneList) return;
+
+            const pending = state.generatedLots.filter((l) => !state.doneLotIndices.has(l.index));
+            const done = state.generatedLots.filter((l) => state.doneLotIndices.has(l.index));
+
+            $('kpi-done-progress').textContent = `${done.length} / ${state.generatedLots.length} feitos`;
+
+            pendingList.innerHTML = pending.length === 0
+                ? `<div class="col-span-full p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">Todos os lotes desta remessa já foram baixados!</div>`
+                : pending.map((l) => `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-mono font-extrabold text-navy-900 text-xs truncate">${l.fileName}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${l.guidesCount} guias • <strong>${formatBRL(l.totalValue)}</strong></p>
+                        </div>
+                        <button type="button" onclick="window.downloadSingleLot(${l.index})"
+                            class="gold-btn px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
+                            Baixar XML
+                        </button>
+                    </div>
+                `).join('');
+
+            doneWrapper?.classList.toggle('hidden', done.length === 0);
+            doneList.innerHTML = done.map((l) => `
+                <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">Feito</span>
+                            <p class="font-mono font-bold text-navy-900 text-xs truncate">${l.fileName}</p>
+                        </div>
+                        <p class="text-[11px] text-slate-600 mt-0.5">${l.guidesCount} guias • ${formatBRL(l.totalValue)}</p>
+                    </div>
+                    <button type="button" onclick="window.downloadSingleLot(${l.index})"
+                        class="px-3 py-1.5 rounded-xl bg-white border border-emerald-300 text-emerald-800 text-xs font-bold shrink-0 cursor-pointer">
+                        2ª Via
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function renderGuidesPreviewTable() {
+            const tbody = $('guides-preview-tbody');
+            if (!tbody) return;
+            const q = ($('guides-search-input')?.value || '').toLowerCase();
+            const list = state.processedGuides.filter((g) =>
+                !q || g.numeroGuia.includes(q) || g.beneficiario.toLowerCase().includes(q) || g.carteirinha.includes(q)
+            ).slice(0, 150);
+
+            tbody.innerHTML = list.map((g) => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-3.5 py-2 font-mono font-bold text-navy-900">${g.numeroGuia}</td>
+                    <td class="px-3.5 py-2 font-semibold">${g.beneficiario}</td>
+                    <td class="px-3.5 py-2 font-mono text-slate-600">${g.carteirinha}</td>
+                    <td class="px-3.5 py-2 font-mono">${g.dataAtendimento}</td>
+                    <td class="px-3.5 py-2 font-mono">${g.items[0]?.codProc || ''} (${g.items.length}x)</td>
+                    <td class="px-3.5 py-2 text-slate-600">${g.prestador}</td>
+                    <td class="px-3.5 py-2 text-right font-mono font-bold text-emerald-700">${formatBRL(g.valorTotalGuia)}</td>
+                </tr>
+            `).join('');
+        }
+
+        async function authorizeDownloadAndConsumeTrial() {
             if (state.isDemo) {
                 $('lock-modal-title').textContent = 'Para acessar o download, entre em contato ou crie sua conta agora';
                 $('lock-modal-desc').textContent = 'Crie sua conta gratuita para liberar seu 1º faturamento completo sem custo.';
                 $('lock-primary-btn').textContent = 'Criar minha conta agora';
                 $('lock-primary-btn').onclick = () => { closeDownloadLockModal(); openAuthModal('signup'); };
-                $('download-lock-modal').classList.remove('hidden');
+                $('download-lock-modal')?.classList.remove('hidden');
                 return false;
             }
-            const p = state.profile || {};
-            if (p.role === 'admin' || p.access_granted || p._freeBatchJustGenerated) return true;
+
+            if (state.profile?.role === 'admin' || state.profile?.access_granted) {
+                return true;
+            }
+
+            if (!state.profile?.first_batch_used) {
+                const rawDoc = String(state.profile?.clinic_config?.cnpj || '').replace(/\D/g, '');
+                await supabaseClient.from('profiles').update({
+                    first_batch_used: true,
+                    last_batch_guias: state.processedGuides.length
+                }).eq('id', state.profile.id);
+                if (rawDoc) {
+                    await supabaseClient.from('used_free_trials').upsert({
+                        cnpj_cpf: rawDoc,
+                        user_id: state.profile.id,
+                        guias_count: state.processedGuides.length
+                    });
+                }
+                state.profile.first_batch_used = true;
+                state.profile.last_batch_guias = state.processedGuides.length;
+                updateHeaderAndBillingUI();
+                showToast('1º faturamento gratuito utilizado com sucesso! XML liberado.', 'success');
+                return true;
+            }
 
             $('lock-modal-title').textContent = 'Seu 1º faturamento grátis já foi utilizado';
-            $('lock-modal-desc').textContent = 'Escolha agora o plano ideal para sua clínica e libere seus downloads.';
-            $('lock-primary-btn').textContent = 'Escolher Meu Plano Agora';
+            $('lock-modal-desc').textContent = 'Escolha seu plano na aba Planos e Boletos para gerar seu boleto/Pix (vencimento em até 5 dias) e liberar downloads ilimitados.';
+            $('lock-primary-btn').textContent = 'Escolher Plano e Gerar Boleto';
             $('lock-primary-btn').onclick = () => { closeDownloadLockModal(); switchAppTab('billing'); openUpgradeModal(); };
-            $('download-lock-modal').classList.remove('hidden');
+            $('download-lock-modal')?.classList.remove('hidden');
             return false;
         }
 
         function closeDownloadLockModal() {
-            $('download-lock-modal').classList.add('hidden');
+            $('download-lock-modal')?.classList.add('hidden');
         }
 
-        function downloadSingleLot(idx) {
-            if (!canDownloadXmlNow()) return;
-            const lot = state.generatedLots[idx];
+        async function recordBatchHistoryIfNeeded() {
+            if (state.isDemo || !state.profile || state._batchRecordedForCurrent) return;
+            state._batchRecordedForCurrent = true;
+            const now = new Date();
+            const monthKey = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+            const totalVal = state.processedGuides.reduce((acc, g) => acc + g.valorTotalGuia, 0);
+            await supabaseClient.from('billing_batches').insert({
+                user_id: state.profile.id,
+                month_key: monthKey,
+                registro_ans: $('conv-registro-ans')?.value || '',
+                guias_count: state.processedGuides.length,
+                lots_count: state.generatedLots.length,
+                total_value: totalVal
+            });
+        }
+
+        async function downloadSingleLot(lotIndex) {
+            const allowed = await authorizeDownloadAndConsumeTrial();
+            if (!allowed) return;
+            const lot = state.generatedLots[lotIndex];
             if (!lot) return;
 
-            const blob = new Blob([lot.xml], { type: 'application/xml;charset=iso-8859-1' });
+            const blob = new Blob([lot.xmlContent], { type: 'application/xml;charset=iso-8859-1' });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -2369,18 +2388,20 @@
             a.click();
             URL.revokeObjectURL(url);
 
-            state.doneLotIndices.add(idx);
-            updateDoneProgress();
-            renderLotsCards();
+            state.doneLotIndices.add(lotIndex);
+            renderLotsLists();
+            await recordBatchHistoryIfNeeded();
         }
 
         async function downloadAllLotsZip() {
-            if (!canDownloadXmlNow()) return;
+            const allowed = await authorizeDownloadAndConsumeTrial();
+            if (!allowed) return;
             if (!state.generatedLots.length) return;
+
             const zip = new JSZip();
-            state.generatedLots.forEach((lot, idx) => {
-                zip.file(lot.fileName, lot.xml);
-                state.doneLotIndices.add(idx);
+            state.generatedLots.forEach((l) => {
+                zip.file(l.fileName, l.xmlContent);
+                state.doneLotIndices.add(l.index);
             });
             const blob = await zip.generateAsync({ type: 'blob' });
             const url = URL.createObjectURL(blob);
@@ -2390,290 +2411,221 @@
             a.click();
             URL.revokeObjectURL(url);
 
-            updateDoneProgress();
-            renderLotsCards();
-            showToast('Pacote .ZIP baixado com sucesso!', 'success');
-        }
-
-        function updateDoneProgress() {
-            $('kpi-done-progress').textContent = `${state.doneLotIndices.size} / ${state.generatedLots.length} feitos`;
-        }
-
-        function renderLotsCards() {
-            const pending = [];
-            const done = [];
-            state.generatedLots.forEach((lot, idx) => {
-                const isDone = state.doneLotIndices.has(idx);
-                const card = `
-                    <div class="p-4 rounded-2xl border ${isDone ? 'bg-emerald-50/70 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between gap-3">
-                        <div class="space-y-1">
-                            <div class="flex items-center justify-between gap-2">
-                                <span class="font-mono font-extrabold text-xs text-navy-900">Lote #${lot.lotNumber}</span>
-                                ${isDone ? '<span class="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-extrabold">Feito ✓</span>' : '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">Pendente</span>'}
-                            </div>
-                            <p class="font-mono text-[11px] text-slate-600 truncate">${lot.fileName}</p>
-                            <p class="text-xs font-bold text-navy-900">${lot.guiasCount} guias • ${formatBRL(lot.totalValue)}</p>
-                        </div>
-                        <button type="button" onclick="window.downloadSingleLot(${idx})"
-                            class="w-full py-2 rounded-xl text-xs font-extrabold cursor-pointer ${isDone ? 'bg-emerald-700 text-white' : 'gold-btn'}">
-                            ${isDone ? 'Baixar 2ª Via XML' : 'Baixar Lote XML'}
-                        </button>
-                    </div>
-                `;
-                if (isDone) done.push(card);
-                else pending.push(card);
-            });
-
-            $('pending-lots-list').innerHTML = pending.length ? pending.join('') : '<p class="text-xs text-emerald-700 font-bold">Todos os lotes foram baixados!</p>';
-            $('done-lots-wrapper').classList.toggle('hidden', done.length === 0);
-            $('done-lots-list').innerHTML = done.join('');
-        }
-
-        function renderGuidesPreviewTable() {
-            const q = sanitizeXmlText($('guides-search-input')?.value || '').toLowerCase();
-            const list = state.processedGuides.filter((g) =>
-                !q || g.numeroGuia.toLowerCase().includes(q) || g.paciente.toLowerCase().includes(q) || g.carteira.includes(q)
-            ).slice(0, 150);
-
-            $('guides-preview-tbody').innerHTML = list.map((g) => `
-                <tr class="hover:bg-slate-50">
-                    <td class="px-3.5 py-2.5 font-mono font-bold text-navy-900">${g.numeroGuia}</td>
-                    <td class="px-3.5 py-2.5 font-semibold">${g.paciente}</td>
-                    <td class="px-3.5 py-2.5 font-mono text-slate-600">${g.carteira}</td>
-                    <td class="px-3.5 py-2.5 font-mono">${g.dataAtendimento}</td>
-                    <td class="px-3.5 py-2.5">${g.itens.length} item(ns) • ${g.itens[0]?.codigoProcedimento}</td>
-                    <td class="px-3.5 py-2.5 text-slate-600">${g.prestador}</td>
-                    <td class="px-3.5 py-2.5 text-right font-mono font-bold text-navy-900">${formatBRL(g.valorTotal)}</td>
-                </tr>
-            `).join('');
+            renderLotsLists();
+            await recordBatchHistoryIfNeeded();
         }
 
         function copySampleXml() {
-            if (!canDownloadXmlNow()) return;
-            const txt = $('xml-sample-preview').textContent;
+            if (state.isDemo) {
+                authorizeDownloadAndConsumeTrial();
+                return;
+            }
+            const txt = $('xml-sample-preview')?.textContent || '';
             navigator.clipboard?.writeText(txt);
             showToast('Prévia XML copiada!', 'success');
         }
 
-        // 9. HISTÓRICO MENSAL & PLANOS / BOLETOS / ATIVAÇÃO PÓS-TESTE GRÁTIS
+        // 9. HISTÓRICO DE FATURAMENTOS & PLANOS / BOLETOS ASAAS
         async function loadBillingHistory() {
-            if (!state.user) return;
+            if (state.isDemo || !state.profile) return;
             const { data } = await supabaseClient
                 .from('billing_batches')
                 .select('*')
-                .eq('user_id', state.user.id)
+                .eq('user_id', state.profile.id)
                 .order('created_at', { ascending: false });
 
             const list = data || [];
-            const totalGuias = list.reduce((s, r) => s + Number(r.guias_count || 0), 0);
-            const totalValor = list.reduce((s, r) => s + Number(r.total_value || 0), 0);
+            const totalGuias = list.reduce((a, b) => a + (b.guias_count || 0), 0);
+            const totalVal = list.reduce((a, b) => a + Number(b.total_value || 0), 0);
 
-            $('history-kpi-row').innerHTML = `
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="text-[11px] font-bold uppercase text-slate-500">Remessas Convertidas</p>
-                    <p class="text-xl font-black text-navy-900 font-mono mt-1">${list.length}</p>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="text-[11px] font-bold uppercase text-slate-500">Total de Guias Faturadas</p>
-                    <p class="text-xl font-black text-navy-900 font-mono mt-1">${totalGuias.toLocaleString('pt-BR')}</p>
-                </div>
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                    <p class="text-[11px] font-bold uppercase text-slate-500">Volume Total Faturado</p>
-                    <p class="text-xl font-black text-emerald-700 font-mono mt-1">${formatBRL(totalValor)}</p>
-                </div>
-            `;
-
-            $('history-tbody').innerHTML = list.length ? list.map((b) => `
-                <tr>
-                    <td class="px-4 py-3 font-mono font-bold text-navy-900">${b.month_key}</td>
-                    <td class="px-4 py-3 font-mono">${b.registro_ans || '-'}</td>
-                    <td class="px-4 py-3 font-mono">${b.guias_count}</td>
-                    <td class="px-4 py-3 font-mono">${b.lots_count}</td>
-                    <td class="px-4 py-3 text-right font-mono font-bold text-emerald-700">${formatBRL(b.total_value)}</td>
-                    <td class="px-4 py-3 text-slate-500">${new Date(b.created_at).toLocaleDateString('pt-BR')}</td>
-                </tr>
-            `).join('') : '<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhum faturamento registrado ainda.</td></tr>';
-        }
-
-        async function loadClinicInvoices() {
-            if (!state.user) return;
-            const { data } = await supabaseClient
-                .from('invoices')
-                .select('*')
-                .eq('user_id', state.user.id)
-                .order('created_at', { ascending: false });
-
-            state.invoices = data || [];
-            renderBillingStatusAndInvoices();
-        }
-
-        function renderBillingStatusAndInvoices() {
-            const p = state.profile || {};
-            const hasChosenPlan = Boolean(p.plan_code && PRICING_PLANS[p.plan_code]);
-            const plan = hasChosenPlan ? PRICING_PLANS[p.plan_code] : PRICING_PLANS.pro;
-            const isAnnual = p.billing_cycle !== 'monthly';
-            const price = isAnnual ? plan.annual : plan.monthly;
-            const openInv = state.invoices.find((i) => i.status === 'Em Aberto' || i.status === 'Vencido');
-
-            $('billing-plan-name').textContent = hasChosenPlan
-                ? `${plan.name} • ${isAnnual ? 'Anual (15% OFF)' : 'Mensal'} (${formatBRL(price)})`
-                : 'Nenhum plano selecionado (Período de Teste Grátis)';
-
-            const pill = $('billing-status-pill');
-            const msg = $('billing-status-message');
-            const actionsBox = $('billing-actions-box');
-
-            // CASO 1: Ainda está no teste grátis (não usou 1º lote, sem acesso pago e sem boleto gerado)
-            if (!p.access_granted && !p.first_batch_used && state.invoices.length === 0) {
-                pill.textContent = '1º Faturamento Grátis Disponível';
-                pill.className = 'px-3 py-1 rounded-full bg-blue-100 text-navy-900 text-xs font-extrabold';
-                msg.innerHTML = 'Você ainda não utilizou seu <strong>1º faturamento completo grátis</strong>. Não é necessário escolher plano nem gerar boleto agora, mas se desejar já pode escolher e fechar um plano antecipadamente.';
-                actionsBox.innerHTML = `
-                    <button type="button" onclick="window.switchAppTab('converter')" class="gold-btn px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
-                        Ir para 1º Faturamento Grátis
-                    </button>
-                    <button type="button" onclick="window.openUpgradeModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-bold cursor-pointer">
-                        Escolher e Fechar Plano Agora
-                    </button>
+            if ($('history-kpi-row')) {
+                $('history-kpi-row').innerHTML = `
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">REMESSAS CONVERTIDAS</p><p class="text-2xl font-black font-mono text-navy-900 mt-1">${list.length}</p></div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">TOTAL DE GUIAS</p><p class="text-2xl font-black font-mono text-navy-900 mt-1">${totalGuias.toLocaleString('pt-BR')}</p></div>
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200"><p class="text-[11px] font-bold text-slate-500">VOLUME FATURADO</p><p class="text-2xl font-black font-mono text-emerald-700 mt-1">${formatBRL(totalVal)}</p></div>
                 `;
             }
-            // CASO 2: Já usou o teste grátis e ainda não ativou/pagou o plano -> Escolha obrigatória do plano + boleto em até 5 dias
-            else if (!p.access_granted && p.first_batch_used) {
-                pill.textContent = openInv ? 'Aguardando Pagamento para Ativação' : 'Teste Grátis Concluído • Escolha seu Plano';
-                pill.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-extrabold';
-                if (openInv) {
-                    msg.innerHTML = `Seu boleto/Pix de ativação do plano <strong>${plan.name}</strong> já está disponível abaixo. Após o pagamento, seu acesso é liberado automaticamente.`;
-                    actionsBox.innerHTML = `
-                        <button type="button" onclick="window.generateOrOpenAsaasCharge(false)" class="gold-btn px-5 py-3 rounded-xl text-xs font-extrabold cursor-pointer">
-                            Ver Boleto / Pix de Ativação
-                        </button>
-                        <button type="button" onclick="window.openUpgradeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold cursor-pointer">
-                            Trocar Plano
-                        </button>
-                    `;
-                } else if (hasChosenPlan) {
-                    msg.innerHTML = `Seu 1º faturamento grátis foi concluído! Clique abaixo para <strong>ativar o plano ${plan.name}</strong> com boleto/Pix de vencimento em até 5 dias.`;
-                    actionsBox.innerHTML = `
-                        <button type="button" onclick="window.generateOrOpenAsaasCharge(false)" class="gold-btn px-5 py-3 rounded-xl text-xs font-extrabold cursor-pointer">
-                            Ativar Plano ${plan.name} e Gerar Boleto
-                        </button>
-                        <button type="button" onclick="window.openUpgradeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold cursor-pointer">
-                            Trocar Plano
-                        </button>
-                    `;
+
+            if ($('history-tbody')) {
+                $('history-tbody').innerHTML = list.length === 0
+                    ? `<tr><td colspan="6" class="px-4 py-6 text-center text-slate-500">Nenhuma remessa faturada ainda.</td></tr>`
+                    : list.map((b) => `
+                        <tr>
+                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${b.month_key}</td>
+                            <td class="px-4 py-3 font-mono">${b.registro_ans || '-'}</td>
+                            <td class="px-4 py-3 font-mono">${b.guias_count}</td>
+                            <td class="px-4 py-3 font-mono">${b.lots_count}</td>
+                            <td class="px-4 py-3 text-right font-mono font-bold text-emerald-700">${formatBRL(b.total_value)}</td>
+                            <td class="px-4 py-3 text-slate-500">${new Date(b.created_at).toLocaleDateString('pt-BR')}</td>
+                        </tr>
+                    `).join('');
+            }
+        }
+
+        function updateHeaderAndBillingUI() {
+            const p = state.profile;
+            if (!p) return;
+            const plan = PRICING_PLANS[p.plan_code] || PRICING_PLANS.pro;
+            const cycleLabel = p.billing_cycle === 'monthly' ? 'Mensal' : 'Anual (15% OFF)';
+
+            if ($('header-plan-badge')) $('header-plan-badge').textContent = plan.name.replace('TissClick ', '');
+            if ($('header-clinic-name')) $('header-clinic-name').textContent = p.name || 'Minha Clínica';
+
+            const pill = $('header-access-pill');
+            if (pill) {
+                if (p.access_granted || p.role === 'admin') {
+                    pill.textContent = 'Acesso Ativo';
+                    pill.className = 'px-2.5 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 text-[11px] font-bold';
+                } else if (!p.first_batch_used) {
+                    pill.textContent = '1º Lote Grátis Disponível';
+                    pill.className = 'px-2.5 py-1 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 text-[11px] font-bold';
                 } else {
-                    msg.innerHTML = 'Seu <strong>1º faturamento grátis foi concluído</strong>! Escolha abaixo o plano ideal para sua clínica e gere seu boleto/Pix com vencimento em até 5 dias para continuar faturando.';
-                    actionsBox.innerHTML = `
-                        <button type="button" onclick="window.openUpgradeModal()" class="gold-btn px-5 py-3 rounded-xl text-xs font-extrabold cursor-pointer">
-                            Escolher Plano e Gerar Boleto
-                        </button>
-                    `;
+                    pill.textContent = 'Aguardando Ativação';
+                    pill.className = 'px-2.5 py-1 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-200 text-[11px] font-bold';
                 }
             }
-            // CASO 3: Plano já pago / ativo -> Exibe opção de Upgrade
-            else {
-                pill.textContent = 'Plano Ativo ✓';
-                pill.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold';
-                msg.innerHTML = `Sua assinatura <strong>${plan.name}</strong> (${plan.limit.toLocaleString('pt-BR')} guias/mês) está ativa.`;
-                actionsBox.innerHTML = `
-                    <button type="button" onclick="window.openUpgradeModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-extrabold cursor-pointer">
+
+            if ($('billing-due-input') && !$('billing-due-input').value) {
+                $('billing-due-input').value = getFutureBrDate(5);
+            }
+
+            const bPill = $('billing-status-pill');
+            const bPlan = $('billing-plan-name');
+            const bMsg = $('billing-status-message');
+            const bBox = $('billing-actions-box');
+            if (!bPill || !bPlan || !bMsg || !bBox) return;
+
+            if (p.access_granted) {
+                bPill.textContent = 'Assinatura Ativa ✓';
+                bPill.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold';
+                bPlan.textContent = `${plan.name} • ${cycleLabel}`;
+                bMsg.innerHTML = `Seu acesso está ativo com franquia de até <strong>${plan.limit.toLocaleString('pt-BR')} guias/mês</strong> (SP/SADT e Consulta).`;
+                bBox.innerHTML = `
+                    <button type="button" onclick="window.openUpgradeModal()" class="px-4 py-2.5 rounded-xl bg-navy-900 text-gold-300 text-xs font-extrabold cursor-pointer">
                         Fazer Upgrade de Plano
                     </button>
                 `;
-            }
-
-            $('clinic-invoices-tbody').innerHTML = state.invoices.length ? state.invoices.map((inv, idx) => {
-                const stClass = inv.status === 'Pago'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : inv.status === 'Vencido'
-                        ? 'bg-red-100 text-red-800'
-                        : 'bg-amber-100 text-amber-800';
-                return `
-                    <tr>
-                        <td class="px-4 py-3 font-mono font-bold text-navy-900">${inv.comp}</td>
-                        <td class="px-4 py-3 font-mono">${formatDisplayDueDate(inv)}</td>
-                        <td class="px-4 py-3 font-mono font-bold">${formatBRL(inv.value)}</td>
-                        <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${stClass}">${inv.status}</span></td>
-                        <td class="px-4 py-3 text-right">
-                            <button type="button" onclick="window.openInvoiceModal(${idx})"
-                                class="px-3.5 py-1.5 rounded-xl bg-navy-900 text-gold-300 font-bold cursor-pointer">
-                                Ver Boleto / Pix
-                            </button>
-                        </td>
-                    </tr>
+            } else if (!p.first_batch_used) {
+                bPill.textContent = '1º Faturamento Grátis Disponível';
+                bPill.className = 'px-3 py-1 rounded-full bg-blue-100 text-navy-900 text-xs font-extrabold';
+                bPlan.textContent = 'Período de Teste Gratuito';
+                bMsg.innerHTML = 'Você ainda não utilizou seu <strong>1º faturamento completo grátis</strong>. Vá até <strong>Faturar Guias</strong> para testar sem custo, ou escolha seu plano antecipadamente quando desejar.';
+                bBox.innerHTML = `
+                    <button type="button" onclick="window.switchAppTab('converter')" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
+                        Ir para Faturar Guias
+                    </button>
+                    <button type="button" onclick="window.openUpgradeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-bold cursor-pointer">
+                        Escolher e Fechar Plano Agora
+                    </button>
                 `;
-            }).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Nenhuma fatura gerada até o momento.</td></tr>';
+            } else {
+                bPill.textContent = 'Teste Grátis Concluído • Escolha seu Plano';
+                bPill.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold';
+                bPlan.textContent = `${plan.name} • ${cycleLabel}`;
+                bMsg.innerHTML = 'Você já concluiu seu <strong>1º faturamento gratuito</strong>! Escolha o plano ideal para sua clínica e gere o Boleto/Pix com vencimento em até <strong>5 dias</strong> para liberar downloads ilimitados.';
+                bBox.innerHTML = `
+                    <button type="button" onclick="window.openUpgradeModal()" class="gold-btn px-5 py-3 rounded-xl text-xs font-extrabold cursor-pointer">
+                        Escolher Plano e Gerar Boleto
+                    </button>
+                `;
+            }
         }
 
-        async function generateOrOpenAsaasCharge(allowReplace = false) {
-            if (!state.user || !state.profile) return;
+        async function loadClinicInvoices() {
+            if (state.isDemo || !state.profile) return;
+            const { data } = await supabaseClient
+                .from('invoices')
+                .select('*')
+                .eq('user_id', state.profile.id)
+                .order('created_at', { ascending: false });
 
-            const existingOpen = state.invoices.find((i) => i.status === 'Em Aberto' || i.status === 'Vencido');
-            if (existingOpen && !allowReplace) {
-                const idx = state.invoices.indexOf(existingOpen);
-                openInvoiceModal(idx);
-                return;
-            }
+            state.invoices = data || [];
+            const tbody = $('clinic-invoices-tbody');
+            if (!tbody) return;
 
+            tbody.innerHTML = state.invoices.length === 0
+                ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Nenhuma fatura gerada até o momento.</td></tr>`
+                : state.invoices.map((inv) => {
+                    const isPaid = inv.status === 'Pago';
+                    const badgeClass = isPaid ? 'bg-emerald-100 text-emerald-800' : (inv.status === 'Vencido' ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800');
+                    return `
+                        <tr>
+                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${inv.comp}</td>
+                            <td class="px-4 py-3 font-mono">${formatDisplayDueDate(inv)}</td>
+                            <td class="px-4 py-3 font-mono font-bold">${formatBRL(inv.value)}</td>
+                            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${badgeClass}">${inv.status}</span></td>
+                            <td class="px-4 py-3 text-right">
+                                <button type="button" onclick="window.openBoletoModal('${inv.id}')"
+                                    class="px-3 py-1.5 rounded-xl bg-navy-900 text-gold-300 text-xs font-bold cursor-pointer">
+                                    Ver Boleto / Pix
+                                </button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+        }
+
+        async function generateAsaasCharge(allowReplace = false) {
+            if (state.isDemo || !state.profile) return;
             const dueBr = $('billing-due-input')?.value || getFutureBrDate(5);
             const dueIso = brDateToIso(dueBr);
-            if (!dueIso) {
-                showToast('Informe uma data de vencimento válida no formato dd/mm/aaaa.', 'warning');
+            showToast('Gerando Boleto e Pix...', 'info');
+
+            const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
+                body: {
+                    plan_code: state.profile.plan_code || 'pro',
+                    billing_cycle: state.profile.billing_cycle || 'annual',
+                    due_date: dueIso || undefined,
+                    allow_replace: allowReplace
+                }
+            });
+
+            if (error || data?.error) {
+                showToast(data?.error || error?.message || 'Erro ao gerar cobrança.', 'error');
                 return;
             }
 
-            showToast('Gerando Boleto / Pix no Asaas...', 'info');
-            try {
-                const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
-                    body: {
-                        plan_code: state.profile.plan_code || 'pro',
-                        billing_cycle: state.profile.billing_cycle || 'annual',
-                        due_date: dueIso,
-                        allow_replace: allowReplace
-                    }
-                });
-
-                if (error) throw error;
-                if (data?.error) throw new Error(data.error);
-
-                await loadClinicInvoices();
-                if (state.invoices.length > 0) {
-                    openInvoiceModal(0);
-                }
-                showToast('Boleto e Pix gerados com sucesso!', 'success');
-            } catch (err) {
-                showToast(err.message || 'Erro ao gerar cobrança. Verifique CNPJ/CPF em Minha Clínica.', 'error');
+            await loadClinicInvoices();
+            if (state.invoices.length > 0) {
+                openBoletoModal(state.invoices[0].id);
             }
+            showToast('Boleto e Pix prontos!', 'success');
         }
 
-        function openInvoiceModal(idx) {
-            const inv = state.invoices[idx];
+        function openBoletoModal(invoiceId) {
+            const inv = state.invoices.find((i) => i.id === invoiceId);
             if (!inv) return;
             $('boleto-modal-meta').textContent = `Competência ${inv.comp} • Vencimento: ${formatDisplayDueDate(inv)}`;
             $('boleto-modal-value').textContent = formatBRL(inv.value);
             $('boleto-modal-status').textContent = inv.status;
-            $('boleto-pix-input').value = inv.pix_payload || 'Pix indisponível para esta fatura';
-            $('boleto-linha-input').value = inv.linha_digitavel || 'Linha digitável indisponível';
+            $('boleto-pix-input').value = inv.pix_payload || 'Pix disponível no PDF do boleto';
+            $('boleto-linha-input').value = inv.linha_digitavel || 'Linha digitável disponível no PDF';
             const pdfLink = $('boleto-pdf-link');
-            if (inv.bank_slip_url) {
-                pdfLink.href = inv.bank_slip_url;
-                pdfLink.classList.remove('hidden');
-            } else {
-                pdfLink.classList.add('hidden');
-            }
-            $('boleto-modal').classList.remove('hidden');
+            if (pdfLink) pdfLink.href = inv.bank_slip_url || '#';
+            $('boleto-modal')?.classList.remove('hidden');
             safeIcons();
         }
 
         function closeBoletoModal() {
-            $('boleto-modal').classList.add('hidden');
+            $('boleto-modal')?.classList.add('hidden');
         }
 
-        // 10. PAINEL DO ADMINISTRADOR (ALERTAS, FILTROS, VENCIMENTOS E BAIXA)
-        function setAdminStatusFilter(filterKey) {
-            state.adminStatusFilter = filterKey;
+        // 10. PAINEL DO ADMINISTRADOR (GESTÃO DE CLIENTES, ALERTAS E VENCIMENTOS)
+        async function loadAdminClinics() {
+            if (state.profile?.role !== 'admin') return;
+            const [{ data: profiles }, { data: invoices }] = await Promise.all([
+                supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
+                supabaseClient.from('invoices').select('*').order('created_at', { ascending: false })
+            ]);
+            state.adminClinics = (profiles || []).filter((p) => p.role !== 'admin');
+            state.adminInvoices = invoices || [];
+            renderAdminKPIsAndTable();
+        }
+
+        function setAdminStatusFilter(filter) {
+            state.adminStatusFilter = filter;
             document.querySelectorAll('.admin-filter-pill').forEach((btn) => {
-                const active = btn.getAttribute('data-admin-filter') === filterKey;
+                const active = btn.getAttribute('data-admin-filter') === filter;
                 btn.className = active
                     ? 'admin-filter-pill px-3 py-1.5 rounded-xl text-xs font-extrabold transition cursor-pointer bg-navy-900 text-gold-300'
                     : 'admin-filter-pill px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer bg-slate-100 text-slate-700 hover:bg-slate-200';
@@ -2681,327 +2633,197 @@
             renderAdminClinicsTable();
         }
 
-        async function loadAdminClinics() {
-            const [{ data: profiles }, { data: invoices }] = await Promise.all([
-                supabaseClient.from('profiles').select('*').order('created_at', { ascending: false }),
-                supabaseClient.from('invoices').select('*').order('created_at', { ascending: false })
-            ]);
-
-            state.adminClinics = (profiles || []).filter((p) => p.role !== 'admin');
-            state.adminInvoices = invoices || [];
-            renderAdminClinicsTable();
-        }
-
-        function evaluateClinicFinance(clinic) {
+        function classifyClinicFinance(clinic) {
             const clinicInvs = state.adminInvoices.filter((i) => i.user_id === clinic.id);
             const now = new Date();
             const currentComp = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-            const currentMonthInv = clinicInvs.find((i) => i.comp === currentComp) || null;
+            const monthInv = clinicInvs.find((i) => i.comp === currentComp) || clinicInvs[0] || null;
+            const totalPaid = clinicInvs.filter((i) => i.status === 'Pago').reduce((a, b) => a + Number(b.value || 0), 0);
 
-            let overdueInv = null;
-            let daysLate = 0;
+            let statusKey = 'trial';
+            let overdueDays = 0;
 
-            for (const inv of clinicInvs) {
-                if (inv.status === 'Pago') continue;
-                const dueObj = parseAnyDueDateToDateObj(inv.due_date);
-                if (inv.status === 'Vencido' || (dueObj && dueObj < now)) {
-                    overdueInv = inv;
-                    if (dueObj) {
-                        daysLate = Math.max(1, Math.floor((now - dueObj) / 86400000));
+            if (monthInv) {
+                if (monthInv.status === 'Pago') {
+                    statusKey = 'paid';
+                } else {
+                    const dueObj = parseAnyDueDateToDateObj(monthInv.due_date);
+                    if (monthInv.status === 'Vencido' || (dueObj && dueObj < now)) {
+                        statusKey = 'overdue';
+                        overdueDays = dueObj ? Math.max(1, Math.floor((now - dueObj) / 86400000)) : 1;
+                    } else {
+                        statusKey = 'open';
                     }
-                    break;
+                }
+            } else if (clinic.access_granted) {
+                statusKey = 'paid';
+            } else if (clinic.first_batch_used) {
+                statusKey = 'trial-done';
+            }
+
+            return { clinicInvs, monthInv, currentComp, totalPaid, statusKey, overdueDays };
+        }
+
+        function renderAdminKPIsAndTable() {
+            const clinics = state.adminClinics;
+            let paidCount = 0, overdueCount = 0, overdueSum = 0, openCount = 0, trialDoneCount = 0, annualCount = 0, monthlyCount = 0, mrr = 0;
+
+            clinics.forEach((c) => {
+                if (c.billing_cycle === 'monthly') monthlyCount++;
+                else annualCount++;
+
+                const info = classifyClinicFinance(c);
+                const plan = PRICING_PLANS[c.plan_code] || PRICING_PLANS.pro;
+                const monthlyEq = c.billing_cycle === 'monthly' ? plan.monthly : (plan.annual / 12);
+
+                if (info.statusKey === 'paid') {
+                    paidCount++;
+                    mrr += monthlyEq;
+                } else if (info.statusKey === 'overdue') {
+                    overdueCount++;
+                    overdueSum += Number(info.monthInv?.value || 0);
+                } else if (info.statusKey === 'open') {
+                    openCount++;
+                } else if (info.statusKey === 'trial-done') {
+                    trialDoneCount++;
+                }
+            });
+
+            const alertBox = $('admin-overdue-alert');
+            if (alertBox) {
+                alertBox.classList.toggle('hidden', overdueCount === 0);
+                if (overdueCount > 0) {
+                    $('admin-overdue-title').textContent = `Alerta de Cobrança: ${overdueCount} clínica(s) com fatura vencida (${formatBRL(overdueSum)})`;
+                    $('admin-overdue-desc').textContent = 'Clique ao lado para filtrar apenas os clientes em atraso e cobrar no WhatsApp ou ajustar o vencimento.';
                 }
             }
 
-            const latestOpen = clinicInvs.find((i) => i.status === 'Em Aberto' || i.status === 'Vencido') || null;
-            const latestPaid = clinicInvs.find((i) => i.status === 'Pago') || null;
-            const latestInv = clinicInvs[0] || null;
-            const totalPaid = clinicInvs.filter((i) => i.status === 'Pago').reduce((s, i) => s + Number(i.value || 0), 0);
+            const kpiGrid = $('admin-kpi-grid');
+            if (kpiGrid) {
+                kpiGrid.innerHTML = `
+                    <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                        <p class="text-[11px] font-bold uppercase text-slate-500">Total de Clínicas</p>
+                        <p class="text-2xl font-black text-navy-900 font-mono mt-1">${clinics.length}</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Anual: <strong>${annualCount}</strong> • Mensal: <strong>${monthlyCount}</strong></p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-emerald-200 p-4">
+                        <p class="text-[11px] font-bold uppercase text-emerald-700">Pagos / Ativos</p>
+                        <p class="text-2xl font-black text-emerald-700 font-mono mt-1">${paidCount}</p>
+                        <p class="text-[11px] text-slate-500 mt-1">Acesso liberado na plataforma</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border ${overdueCount > 0 ? 'border-red-300 bg-red-50/40' : 'border-slate-200'} p-4">
+                        <p class="text-[11px] font-bold uppercase text-red-700">Atrasados / Vencidos</p>
+                        <p class="text-2xl font-black text-red-700 font-mono mt-1">${overdueCount}</p>
+                        <p class="text-[11px] text-red-600 font-semibold mt-1">${formatBRL(overdueSum)} em atraso</p>
+                    </div>
+                    <div class="bg-white rounded-2xl border border-amber-200 p-4">
+                        <p class="text-[11px] font-bold uppercase text-amber-700">Em Aberto / Pós-Teste</p>
+                        <p class="text-2xl font-black text-amber-700 font-mono mt-1">${openCount + trialDoneCount}</p>
+                        <p class="text-[11px] text-slate-500 mt-1">${openCount} boleto(s) • ${trialDoneCount} pós-teste</p>
+                    </div>
+                    <div class="bg-navy-950 text-white rounded-2xl border border-gold-400/40 p-4">
+                        <p class="text-[11px] font-bold uppercase text-gold-300">Receita Mensal (MRR)</p>
+                        <p class="text-2xl font-black text-white font-mono mt-1">${formatBRL(mrr)}</p>
+                        <p class="text-[11px] text-blue-200/75 mt-1">Base assinantes ativos</p>
+                    </div>
+                `;
+            }
 
-            let statusKey = 'trial';
-            if (overdueInv) statusKey = 'overdue';
-            else if (latestOpen) statusKey = 'open';
-            else if (latestPaid || clinic.access_granted) statusKey = 'paid';
-
-            return { clinicInvs, currentComp, currentMonthInv, overdueInv, daysLate, latestOpen, latestPaid, latestInv, totalPaid, statusKey };
+            renderAdminClinicsTable();
         }
 
         function renderAdminClinicsTable() {
-            const queryText = sanitizeXmlText($('admin-search-input')?.value || '').toLowerCase();
-            const filterKey = state.adminStatusFilter;
+            const tbody = $('admin-clinics-tbody');
+            if (!tbody) return;
+            const q = ($('admin-search-input')?.value || '').toLowerCase();
+            const f = state.adminStatusFilter;
 
-            const enriched = state.adminClinics.map((c) => {
-                const fin = evaluateClinicFinance(c);
-                const isAnnual = c.billing_cycle === 'annual';
-                return { clinic: c, fin, isAnnual };
+            const filtered = state.adminClinics.filter((c) => {
+                const doc = String(c.clinic_config?.cnpj || '');
+                const matchesSearch = !q || (c.name || '').toLowerCase().includes(q) || (c.email || '').toLowerCase().includes(q) || doc.includes(q);
+                if (!matchesSearch) return false;
+
+                const info = classifyClinicFinance(c);
+                if (f === 'paid') return info.statusKey === 'paid';
+                if (f === 'overdue') return info.statusKey === 'overdue';
+                if (f === 'open') return info.statusKey === 'open';
+                if (f === 'trial-done') return info.statusKey === 'trial-done';
+                if (f === 'trial') return info.statusKey === 'trial';
+                if (f === 'no-month-invoice') return !info.monthInv && info.statusKey !== 'trial';
+                if (f === 'annual') return c.billing_cycle !== 'monthly';
+                if (f === 'monthly') return c.billing_cycle === 'monthly';
+                return true;
             });
 
-            // Atualiza KPIs do topo
-            const totalClinics = enriched.length;
-            const annualCount = enriched.filter((e) => e.isAnnual).length;
-            const monthlyCount = totalClinics - annualCount;
-            const paidItems = enriched.filter((e) => e.fin.statusKey === 'paid');
-            const overdueItems = enriched.filter((e) => e.fin.statusKey === 'overdue');
-            const openItems = enriched.filter((e) => e.fin.statusKey === 'open');
-            const mrrEst = paidItems.reduce((s, e) => {
-                const plan = PRICING_PLANS[e.clinic.plan_code] || PRICING_PLANS.pro;
-                return s + (e.isAnnual ? plan.annual / 12 : plan.monthly);
-            }, 0);
-            const overdueSum = overdueItems.reduce((s, e) => s + Number(e.fin.overdueInv?.value || 0), 0);
+            tbody.innerHTML = filtered.length === 0
+                ? `<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nenhuma clínica encontrada neste filtro.</td></tr>`
+                : filtered.map((c) => {
+                    const info = classifyClinicFinance(c);
+                    const plan = PRICING_PLANS[c.plan_code] || PRICING_PLANS.pro;
+                    const doc = c.clinic_config?.cnpj || '-';
+                    const wa = String(c.whatsapp || '').replace(/\D/g, '');
+                    const waLink = wa ? `https://wa.me/55${wa}?text=${encodeURIComponent(`Olá ${c.name}! Aqui é da equipe TissClick.`)}` : '';
+                    const supportActive = c.support_access_until && new Date(c.support_access_until) > new Date();
 
-            $('admin-overdue-alert').classList.toggle('hidden', overdueItems.length === 0);
-            if (overdueItems.length > 0) {
-                $('admin-overdue-title').textContent = `Alerta: ${overdueItems.length} clínica(s) com fatura vencida (${formatBRL(overdueSum)})`;
-            }
+                    let finBadge = '';
+                    if (info.statusKey === 'paid') {
+                        finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">Pago / Ativo</span>`;
+                    } else if (info.statusKey === 'overdue') {
+                        finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 font-extrabold text-[11px]">Atrasado (${info.overdueDays}d)</span>`;
+                    } else if (info.statusKey === 'open') {
+                        finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px]">Boleto Em Aberto</span>`;
+                    } else if (info.statusKey === 'trial-done') {
+                        finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-800 font-extrabold text-[11px]">Teste Concluído (Aguardando Ativação)</span>`;
+                    } else {
+                        finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-navy-900 font-extrabold text-[11px]">Em Teste (1º Lote Disponível)</span>`;
+                    }
 
-            $('admin-kpi-grid').innerHTML = `
-                <div class="bg-white rounded-2xl border border-slate-200 p-4">
-                    <p class="text-[11px] font-bold uppercase text-slate-500">Total de Clínicas</p>
-                    <p class="text-2xl font-black text-navy-900 font-mono mt-1">${totalClinics}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">${annualCount} Anual • ${monthlyCount} Mensal</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-emerald-200 p-4">
-                    <p class="text-[11px] font-bold uppercase text-emerald-700">Pagos / Ativos</p>
-                    <p class="text-2xl font-black text-emerald-700 font-mono mt-1">${paidItems.length}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">MRR est.: ${formatBRL(mrrEst)}/mês</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-red-200 p-4">
-                    <p class="text-[11px] font-bold uppercase text-red-700">Atrasados / Vencidos</p>
-                    <p class="text-2xl font-black text-red-600 font-mono mt-1">${overdueItems.length}</p>
-                    <p class="text-[11px] text-red-600 font-semibold mt-0.5">${formatBRL(overdueSum)} em atraso</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-amber-200 p-4">
-                    <p class="text-[11px] font-bold uppercase text-amber-700">Boletos em Aberto</p>
-                    <p class="text-2xl font-black text-amber-700 font-mono mt-1">${openItems.length}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Aguardando compensação</p>
-                </div>
-                <div class="bg-white rounded-2xl border border-blue-200 p-4">
-                    <p class="text-[11px] font-bold uppercase text-blue-700">Teste Concluído (Leads)</p>
-                    <p class="text-2xl font-black text-navy-900 font-mono mt-1">${enriched.filter((e) => !e.clinic.access_granted && e.clinic.first_batch_used && !e.fin.latestOpen).length}</p>
-                    <p class="text-[11px] text-slate-500 mt-0.5">Prontos para fechar plano</p>
-                </div>
-            `;
+                    const monthInvText = info.monthInv
+                        ? `<p class="text-[11px] text-slate-600 mt-1">Boleto ${info.currentComp}: <strong>${info.monthInv.status}</strong> (Venc. ${formatDisplayDueDate(info.monthInv)})</p>`
+                        : (info.statusKey === 'trial'
+                            ? `<p class="text-[11px] text-slate-500 mt-1">1º lote grátis ainda não utilizado</p>`
+                            : `<p class="text-[11px] text-orange-700 font-semibold mt-1">Boleto ${info.currentComp}: Não gerado</p>`);
 
-            const filtered = enriched.filter(({ clinic: c, fin, isAnnual }) => {
-                const isClinicInTrial = !c.access_granted && !c.first_batch_used && !fin.latestInv;
-                const isTrialDoneWaitingActivation = !c.access_granted && Boolean(c.first_batch_used) && !fin.latestOpen;
-                if (filterKey === 'paid' && fin.statusKey !== 'paid' && !c.access_granted) return false;
-                if (filterKey === 'overdue' && fin.statusKey !== 'overdue') return false;
-                if (filterKey === 'open' && fin.statusKey !== 'open') return false;
-                if (filterKey === 'no-month-invoice' && (fin.currentMonthInv || isClinicInTrial)) return false;
-                if (filterKey === 'trial-done' && !isTrialDoneWaitingActivation) return false;
-                if (filterKey === 'trial' && !isClinicInTrial) return false;
-                if (filterKey === 'annual' && !isAnnual) return false;
-                if (filterKey === 'monthly' && isAnnual) return false;
-
-                if (!queryText) return true;
-                const hay = sanitizeXmlText(`${c.name} ${c.email} ${c.clinic_config?.cnpj || ''}`).toLowerCase();
-                return hay.includes(queryText);
-            });
-
-            $('admin-clinics-tbody').innerHTML = filtered.length ? filtered.map(({ clinic: c, fin, isAnnual }) => {
-                const hasPlan = Boolean(c.plan_code && PRICING_PLANS[c.plan_code]);
-                const plan = hasPlan ? PRICING_PLANS[c.plan_code] : PRICING_PLANS.pro;
-                const cnpj = c.clinic_config?.cnpj || '-';
-                const waDigits = String(c.whatsapp || '').replace(/\D/g, '');
-                const isClinicInTrial = !c.access_granted && !c.first_batch_used && !fin.latestInv;
-                const isTrialDone = !c.access_granted && Boolean(c.first_batch_used) && !fin.latestOpen;
-
-                let finBadge = '';
-                if (fin.overdueInv) {
-                    finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-red-100 text-red-800 font-extrabold text-[11px]">Vencido (${fin.daysLate}d atraso) • ${formatBRL(fin.overdueInv.value)}</span>`;
-                } else if (fin.latestOpen) {
-                    finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold text-[11px]">Em Aberto • Venc. ${formatDisplayDueDate(fin.latestOpen)}</span>`;
-                } else if (fin.latestPaid || c.access_granted) {
-                    finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold text-[11px]">Pago / Ativo • Total: ${formatBRL(fin.totalPaid)}</span>`;
-                } else if (isTrialDone) {
-                    finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold text-[11px]">Teste Concluído (Aguardando Escolha/Ativação)</span>`;
-                } else {
-                    finBadge = `<span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-navy-900 font-bold text-[11px]">Em Teste Grátis (1º lote disponível)</span>`;
-                }
-
-                let monthBadge = '';
-                if (fin.currentMonthInv) {
-                    monthBadge = `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono text-[10px]">Boleto ${fin.currentComp}: ${fin.currentMonthInv.status} (Venc. ${formatDisplayDueDate(fin.currentMonthInv)})</span>`;
-                } else if (!isClinicInTrial) {
-                    monthBadge = `<span class="inline-block mt-1 px-2 py-0.5 rounded bg-orange-100 text-orange-800 font-mono text-[10px] font-bold">Boleto ${fin.currentComp}: Não gerado</span>`;
-                }
-
-                const supportActive = c.support_access_until && new Date(c.support_access_until) > new Date();
-
-                return `
-                    <tr class="hover:bg-slate-50 align-top">
-                        <td class="px-4 py-3.5 space-y-1">
-                            <p class="font-extrabold text-navy-900 text-sm">${c.name}</p>
-                            <p class="text-slate-500">${c.email}</p>
-                            <p class="font-mono text-[11px] text-slate-500">Doc: ${cnpj} • Cadastro: ${new Date(c.created_at).toLocaleDateString('pt-BR')}</p>
-                            ${waDigits ? `<a href="https://wa.me/55${waDigits}?text=${encodeURIComponent(`Olá ${c.name}! Aqui é da equipe TissClick.`)}" target="_blank" rel="noopener" class="inline-flex items-center gap-1 text-emerald-700 font-bold hover:underline">WhatsApp: ${c.whatsapp}</a>` : ''}
-                        </td>
-                        <td class="px-4 py-3.5 space-y-1">
-                            <div class="flex items-center gap-1.5">
-                                ${hasPlan
-                                    ? `<span class="px-2 py-0.5 rounded bg-navy-900 text-gold-300 font-bold">${plan.name.replace('TissClick ', '')}</span>
-                                       <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold">${isAnnual ? 'Anual 15% OFF' : 'Mensal'}</span>`
-                                    : `<span class="px-2 py-0.5 rounded bg-slate-200 text-slate-700 font-bold">Ainda não escolhido</span>`}
-                            </div>
-                            <p class="text-[11px] text-slate-500">Último lote: ${c.last_batch_guias || 0}${hasPlan ? ` / ${plan.limit} guias` : ' guias'}</p>
-                        </td>
-                        <td class="px-4 py-3.5 space-y-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded bg-navy-900 text-gold-300 font-bold">${plan.name.replace('TissClick ', '')}</span>
-                                <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold">${isAnnual ? 'Anual 15% OFF' : 'Mensal'}</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500">Último lote: ${c.last_batch_guias || 0} / ${plan.limit} guias</p>
-                        </td>
-                        <td class="px-4 py-3.5 space-y-1">
-                            <div>${finBadge}</div>
-                            <div>${monthBadge}</div>
-                        </td>
-                        <td class="px-4 py-3.5 space-y-1.5">
-                            <div>
-                                ${c.access_granted
-                                    ? '<span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">Acesso Liberado</span>'
-                                    : '<span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 border border-red-200 font-bold">Acesso Bloqueado</span>'}
-                            </div>
-                            ${supportActive ? `<button type="button" onclick="window.enterSupportSession('${c.id}')" class="px-2.5 py-1 rounded-lg bg-gold-400 text-navy-950 font-extrabold text-[11px] cursor-pointer">Entrar (Suporte 2h)</button>` : ''}
-                        </td>
-                        <td class="px-4 py-3.5 text-right space-y-1.5">
-                            <div class="flex flex-wrap justify-end gap-1.5">
-                                <button type="button" onclick="window.openAdminInvoicesModal('${c.id}')"
-                                    class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-bold cursor-pointer">
-                                    Faturas / Vencimento
-                                </button>
-                                <button type="button" onclick="window.toggleClinicAccess('${c.id}', ${!c.access_granted})"
-                                    class="px-3 py-1.5 rounded-lg font-bold text-white cursor-pointer ${c.access_granted ? 'bg-red-600 hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'}">
-                                    ${c.access_granted ? 'Bloquear' : 'Liberar'}
-                                </button>
-                                <button type="button" onclick="window.openAdminEditModal('${c.id}')"
-                                    class="px-3 py-1.5 rounded-lg bg-navy-900 text-gold-300 font-bold cursor-pointer">
-                                    Editar
-                                </button>
-                            </div>
-                        </td>
-                    </tr>
-                `;
-            }).join('') : '<tr><td colspan="5" class="px-4 py-8 text-center text-slate-500">Nenhuma clínica encontrada para este filtro.</td></tr>';
+                    return `
+                        <tr class="hover:bg-slate-50">
+                            <td class="px-4 py-3.5">
+                                <p class="font-extrabold text-navy-900 text-sm">${c.name}</p>
+                                <p class="text-slate-500">${c.email}</p>
+                                <p class="text-[11px] font-mono text-slate-500 mt-0.5">Doc: ${doc} • Cad: ${new Date(c.created_at).toLocaleDateString('pt-BR')}</p>
+                                ${waLink ? `<a href="${waLink}" target="_blank" rel="noopener" class="inline-block mt-1 text-emerald-700 font-bold hover:underline">WhatsApp: ${c.whatsapp}</a>` : ''}
+                            </td>
+                            <td class="px-4 py-3.5">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="px-2 py-0.5 rounded bg-navy-900 text-gold-300 font-bold text-[11px]">${plan.name.replace('TissClick ', '')}</span>
+                                    <span class="px-2 py-0.5 rounded bg-indigo-50 text-indigo-800 font-bold text-[11px]">${c.billing_cycle === 'monthly' ? 'Mensal' : 'Anual 15% OFF'}</span>
+                                </div>
+                                <p class="text-[11px] text-slate-500 mt-1">Último lote: ${c.last_batch_guias || 0} / ${plan.limit} guias</p>
+                                <p class="text-[11px] text-slate-500">Total já pago: <strong>${formatBRL(info.totalPaid)}</strong></p>
+                            </td>
+                            <td class="px-4 py-3.5">
+                                ${finBadge}
+                                ${monthInvText}
+                            </td>
+                            <td class="px-4 py-3.5 space-y-1.5">
+                                <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${c.access_granted ? 'bg-emerald-100 text-emerald-800' : 'bg-red-50 text-red-700'}">
+                                    ${c.access_granted ? 'Acesso Liberado' : 'Acesso Bloqueado'}
+                                </span>
+                                ${supportActive ? `<div><button type="button" onclick="window.enterSupportSession('${c.id}')" class="px-2.5 py-1 rounded-lg bg-gold-400 text-navy-950 font-extrabold text-[11px] cursor-pointer">Entrar (Suporte 2h)</button></div>` : ''}
+                            </td>
+                            <td class="px-4 py-3.5 text-right space-x-1.5 whitespace-nowrap">
+                                <button type="button" onclick="window.openAdminInvoicesModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 text-white font-bold text-[11px] cursor-pointer">Faturas / Vencimento</button>
+                                <button type="button" onclick="window.toggleClinicAccess('${c.id}', ${!c.access_granted})" class="px-2.5 py-1.5 rounded-lg ${c.access_granted ? 'bg-amber-600' : 'bg-emerald-600'} text-white font-bold text-[11px] cursor-pointer">${c.access_granted ? 'Bloquear' : 'Liberar'}</button>
+                                <button type="button" onclick="window.openAdminEditModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-navy-900 text-gold-300 font-bold text-[11px] cursor-pointer">Editar</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
         }
 
         async function toggleClinicAccess(clinicId, grant) {
-            const { error } = await supabaseClient
-                .from('profiles')
-                .update({ access_granted: grant })
-                .eq('id', clinicId);
-            if (error) {
-                showToast('Erro: ' + error.message, 'error');
-            } else {
-                showToast(grant ? 'Acesso da clínica liberado!' : 'Acesso bloqueado.', 'success');
-                loadAdminClinics();
-            }
-        }
-
-        function openAdminInvoicesModal(clinicId) {
-            state.adminManagingClinicId = clinicId;
-            const clinic = state.adminClinics.find((c) => c.id === clinicId);
-            if (!clinic) return;
-            $('admin-inv-modal-title').textContent = `Faturas & Vencimentos • ${clinic.name}`;
-            $('admin-new-inv-due').value = getFutureBrDate(5);
-            renderAdminInvoicesModalRows();
-            $('admin-invoices-modal').classList.remove('hidden');
-        }
-
-        function closeAdminInvoicesModal() {
-            $('admin-invoices-modal').classList.add('hidden');
-            state.adminManagingClinicId = null;
-        }
-
-        function renderAdminInvoicesModalRows() {
-            const clinicId = state.adminManagingClinicId;
-            const list = state.adminInvoices.filter((i) => i.user_id === clinicId);
-            $('admin-inv-modal-tbody').innerHTML = list.length ? list.map((inv) => `
-                <tr>
-                    <td class="px-3.5 py-2.5 font-mono font-bold">${inv.comp}</td>
-                    <td class="px-3.5 py-2.5">
-                        <div class="flex items-center gap-1.5">
-                            <input id="inv-due-${inv.id}" type="text" maxlength="10" value="${formatDisplayDueDate(inv)}"
-                                oninput="window.maskBrDate(this)"
-                                class="w-28 px-2 py-1 rounded border border-slate-300 font-mono text-xs">
-                            <button type="button" onclick="window.adminUpdateInvoiceDueDate('${inv.id}')"
-                                class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 font-bold text-[11px] cursor-pointer">
-                                Salvar
-                            </button>
-                        </div>
-                    </td>
-                    <td class="px-3.5 py-2.5 font-mono font-bold">${formatBRL(inv.value)}</td>
-                    <td class="px-3.5 py-2.5 font-bold ${inv.status === 'Pago' ? 'text-emerald-700' : 'text-amber-700'}">${inv.status}</td>
-                    <td class="px-3.5 py-2.5 text-right">
-                        ${inv.status !== 'Pago' ? `
-                            <button type="button" onclick="window.adminMarkInvoicePaid('${inv.id}', '${clinicId}')"
-                                class="px-3 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold cursor-pointer">
-                                Dar Baixa (Pago)
-                            </button>
-                        ` : '<span class="text-emerald-700 font-bold">Quitado ✓</span>'}
-                    </td>
-                </tr>
-            `).join('') : '<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Nenhuma fatura registrada para esta clínica.</td></tr>';
-        }
-
-        async function adminUpdateInvoiceDueDate(invId) {
-            const br = $(`inv-due-${invId}`)?.value || '';
-            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(br)) {
-                showToast('Use o formato dd/mm/aaaa.', 'warning');
-                return;
-            }
-            const comp = `${br.slice(3, 5)}/${br.slice(6, 10)}`;
-            const { error } = await supabaseClient
-                .from('invoices')
-                .update({ due_date: br, comp })
-                .eq('id', invId);
-            if (error) {
-                showToast('Erro ao atualizar vencimento: ' + error.message, 'error');
-            } else {
-                showToast('Vencimento atualizado com sucesso!', 'success');
-                await loadAdminClinics();
-                renderAdminInvoicesModalRows();
-            }
-        }
-
-        async function adminMarkInvoicePaid(invId, clinicId) {
-            await supabaseClient.from('invoices').update({ status: 'Pago' }).eq('id', invId);
-            await supabaseClient.from('profiles').update({ access_granted: true }).eq('id', clinicId);
-            showToast('Pagamento registrado e acesso da clínica liberado!', 'success');
-            await loadAdminClinics();
-            renderAdminInvoicesModalRows();
-        }
-
-        async function adminCreateManualInvoice() {
-            const clinicId = state.adminManagingClinicId;
-            const clinic = state.adminClinics.find((c) => c.id === clinicId);
-            if (!clinic) return;
-
-            const dueBr = $('admin-new-inv-due').value;
-            if (!/^\d{2}\/\d{2}\/\d{4}$/.test(dueBr)) {
-                showToast('Informe a data de vencimento em dd/mm/aaaa.', 'warning');
-                return;
-            }
-            const plan = PRICING_PLANS[clinic.plan_code] || PRICING_PLANS.pro;
-            const value = clinic.billing_cycle === 'annual' ? plan.annual : plan.monthly;
-            const comp = `${dueBr.slice(3, 5)}/${dueBr.slice(6, 10)}`;
-
-            const { error } = await supabaseClient.from('invoices').insert({
-                user_id: clinicId,
-                comp,
-                due_date: dueBr,
-                value,
-                status: 'Em Aberto'
-            });
-
-            if (error) {
-                showToast('Erro ao criar fatura: ' + error.message, 'error');
-            } else {
-                showToast('Fatura registrada com sucesso!', 'success');
-                await loadAdminClinics();
-                renderAdminInvoicesModalRows();
-            }
+            await supabaseClient.from('profiles').update({ access_granted: grant }).eq('id', clinicId);
+            showToast(grant ? 'Acesso da clínica liberado!' : 'Acesso bloqueado.', 'success');
+            loadAdminClinics();
         }
 
         function openAdminEditModal(clinicId) {
@@ -3013,11 +2835,11 @@
             $('edit-clinic-whatsapp').value = c.whatsapp || '';
             $('edit-clinic-plan').value = c.plan_code || 'pro';
             $('edit-clinic-cycle').value = c.billing_cycle || 'annual';
-            $('admin-edit-clinic-modal').classList.remove('hidden');
+            $('admin-edit-clinic-modal')?.classList.remove('hidden');
         }
 
         function closeAdminEditModal() {
-            $('admin-edit-clinic-modal').classList.add('hidden');
+            $('admin-edit-clinic-modal')?.classList.add('hidden');
         }
 
         async function saveAdminEditClinic(e) {
@@ -3025,37 +2847,115 @@
             const id = $('edit-clinic-id').value;
             const c = state.adminClinics.find((x) => x.id === id);
             if (!c) return;
-
             const planCode = $('edit-clinic-plan').value;
             const cycle = $('edit-clinic-cycle').value;
             const plan = PRICING_PLANS[planCode] || PRICING_PLANS.pro;
-            const price = cycle === 'annual' ? plan.annual : plan.monthly;
-            const cfg = { ...(c.clinic_config || {}), razaoSocial: $('edit-clinic-name').value.trim(), cnpj: $('edit-clinic-cnpj').value.replace(/\D/g, '') };
+            const updatedCfg = { ...(c.clinic_config || {}), razaoSocial: $('edit-clinic-name').value.trim(), cnpj: $('edit-clinic-cnpj').value.replace(/\D/g, '') };
 
-            const { error } = await supabaseClient.from('profiles').update({
+            await supabaseClient.from('profiles').update({
                 name: $('edit-clinic-name').value.trim(),
                 whatsapp: $('edit-clinic-whatsapp').value.trim(),
                 plan_code: planCode,
                 billing_cycle: cycle,
-                monthly_price: price,
-                clinic_config: cfg
+                monthly_price: cycle === 'monthly' ? plan.monthly : plan.annual,
+                clinic_config: updatedCfg
             }).eq('id', id);
 
-            if (error) {
-                showToast('Erro ao salvar: ' + error.message, 'error');
-            } else {
-                closeAdminEditModal();
-                showToast('Dados da clínica atualizados!', 'success');
-                loadAdminClinics();
+            closeAdminEditModal();
+            showToast('Cadastro da clínica atualizado!', 'success');
+            loadAdminClinics();
+        }
+
+        function openAdminInvoicesModal(clinicId) {
+            state.adminManagingClinicId = clinicId;
+            const c = state.adminClinics.find((x) => x.id === clinicId);
+            if (!c) return;
+            $('admin-inv-modal-title').textContent = `Faturas & Vencimentos • ${c.name}`;
+            $('admin-new-inv-due').value = getFutureBrDate(5);
+            renderAdminInvoicesModalRows();
+            $('admin-invoices-modal')?.classList.remove('hidden');
+        }
+
+        function closeAdminInvoicesModal() {
+            $('admin-invoices-modal')?.classList.add('hidden');
+        }
+
+        function renderAdminInvoicesModalRows() {
+            const tbody = $('admin-inv-modal-tbody');
+            if (!tbody) return;
+            const invs = state.adminInvoices.filter((i) => i.user_id === state.adminManagingClinicId);
+            tbody.innerHTML = invs.length === 0
+                ? `<tr><td colspan="5" class="px-4 py-6 text-center text-slate-500">Nenhuma fatura registrada para esta clínica.</td></tr>`
+                : invs.map((inv) => `
+                    <tr>
+                        <td class="px-3.5 py-2.5 font-mono font-bold">${inv.comp}</td>
+                        <td class="px-3.5 py-2.5">
+                            <div class="flex items-center gap-1.5">
+                                <input id="inv-due-${inv.id}" type="text" maxlength="10" value="${formatDisplayDueDate(inv)}" oninput="window.maskBrDate(this)"
+                                    class="w-28 px-2 py-1 rounded border border-slate-300 font-mono text-xs">
+                                <button type="button" onclick="window.adminUpdateInvoiceDue('${inv.id}')" class="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 font-bold text-[11px] cursor-pointer">Salvar</button>
+                            </div>
+                        </td>
+                        <td class="px-3.5 py-2.5 font-mono font-bold">${formatBRL(inv.value)}</td>
+                        <td class="px-3.5 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${inv.status === 'Pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${inv.status}</span></td>
+                        <td class="px-3.5 py-2.5 text-right">
+                            ${inv.status !== 'Pago' ? `<button type="button" onclick="window.adminMarkInvoicePaid('${inv.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold text-[11px] cursor-pointer">Dar Baixa (Pago)</button>` : '<span class="text-emerald-700 font-bold">Quitado ✓</span>'}
+                        </td>
+                    </tr>
+                `).join('');
+        }
+
+        async function adminUpdateInvoiceDue(invId) {
+            const newDue = $(`inv-due-${invId}`)?.value || '';
+            if (!brDateToIso(newDue)) {
+                showToast('Informe uma data válida no formato dd/mm/aaaa.', 'warning');
+                return;
             }
+            await supabaseClient.from('invoices').update({ due_date: newDue, status: 'Em Aberto' }).eq('id', invId);
+            showToast(`Vencimento atualizado para ${newDue}!`, 'success');
+            await loadAdminClinics();
+            renderAdminInvoicesModalRows();
+        }
+
+        async function adminMarkInvoicePaid(invId) {
+            await supabaseClient.from('invoices').update({ status: 'Pago' }).eq('id', invId);
+            if (state.adminManagingClinicId) {
+                await supabaseClient.from('profiles').update({ access_granted: true }).eq('id', state.adminManagingClinicId);
+            }
+            showToast('Fatura baixada como Paga e acesso da clínica liberado!', 'success');
+            await loadAdminClinics();
+            renderAdminInvoicesModalRows();
+        }
+
+        async function adminCreateManualInvoice() {
+            const c = state.adminClinics.find((x) => x.id === state.adminManagingClinicId);
+            if (!c) return;
+            const dueBr = $('admin-new-inv-due')?.value || getFutureBrDate(5);
+            if (!brDateToIso(dueBr)) {
+                showToast('Informe a data de vencimento no formato dd/mm/aaaa.', 'warning');
+                return;
+            }
+            const plan = PRICING_PLANS[c.plan_code] || PRICING_PLANS.pro;
+            const val = c.billing_cycle === 'monthly' ? plan.monthly : plan.annual;
+            const comp = `${dueBr.slice(3, 5)}/${dueBr.slice(6, 10)}`;
+
+            await supabaseClient.from('invoices').insert({
+                user_id: c.id,
+                comp,
+                due_date: dueBr,
+                value: val,
+                status: 'Em Aberto'
+            });
+            showToast('Fatura registrada com sucesso!', 'success');
+            await loadAdminClinics();
+            renderAdminInvoicesModalRows();
         }
 
         function enterSupportSession(clinicId) {
-            const target = state.adminClinics.find((c) => c.id === clinicId);
-            if (!target) return;
+            const c = state.adminClinics.find((x) => x.id === clinicId);
+            if (!c) return;
             state.originalAdminProfile = state.profile;
-            state.profile = target;
-            $('support-session-text').textContent = `Suporte Remoto Ativo na conta: ${target.name}`;
+            state.profile = c;
             enterAppView();
         }
 
@@ -3069,6 +2969,7 @@
         // 11. EXPOSIÇÃO GLOBAL E INICIALIZAÇÃO
         Object.assign(window, {
             state,
+            switchLandingTab,
             setLandingCycle,
             openUpgradeModal,
             closeUpgradeModal,
@@ -3086,33 +2987,34 @@
             toggleSupportAccess,
             setGuideType,
             handleAnsInput,
-            handleFileUpload,
             loadSampleSpreadsheet,
-            toggleStatusSelection,
+            handleFileUpload,
+            toggleStatusFilter,
             processAndGenerateLots,
+            renderGuidesPreviewTable,
             downloadSingleLot,
             downloadAllLotsZip,
-            renderGuidesPreviewTable,
             copySampleXml,
             closeDownloadLockModal,
             loadBillingHistory,
-            generateOrOpenAsaasCharge,
-            openInvoiceModal,
+            loadClinicInvoices,
+            generateAsaasCharge,
+            openBoletoModal,
             closeBoletoModal,
             copyInputText,
             maskBrDate,
-            setAdminStatusFilter,
             loadAdminClinics,
+            setAdminStatusFilter,
             renderAdminClinicsTable,
             toggleClinicAccess,
-            openAdminInvoicesModal,
-            closeAdminInvoicesModal,
-            adminUpdateInvoiceDueDate,
-            adminMarkInvoicePaid,
-            adminCreateManualInvoice,
             openAdminEditModal,
             closeAdminEditModal,
             saveAdminEditClinic,
+            openAdminInvoicesModal,
+            closeAdminInvoicesModal,
+            adminUpdateInvoiceDue,
+            adminMarkInvoicePaid,
+            adminCreateManualInvoice,
             enterSupportSession,
             exitSupportSession
         });
@@ -3120,10 +3022,14 @@
         window.addEventListener('DOMContentLoaded', async () => {
             renderLandingPlans();
             safeIcons();
-            const { data: { session } } = await supabaseClient.auth.getSession();
-            if (session?.user) {
-                await loadSessionAndEnterApp();
-            }
+            try {
+                const { data: { session } } = await supabaseClient.auth.getSession();
+                if (session?.user) {
+                    state.user = session.user;
+                    await loadUserProfile(session.user.id);
+                    enterAppView();
+                }
+            } catch (_) {}
         });
     </script>
 </body>
