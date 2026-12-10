@@ -1341,14 +1341,39 @@
         }
 
         function parseMoney(raw) {
-            if (typeof raw === 'number') return raw;
-            const cleaned = String(raw || '0').replace(/[^\d,.-]/g, '');
-            if (cleaned.includes(',') && cleaned.includes('.')) {
-                return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
+            if (typeof raw === 'number' && !Number.isNaN(raw)) return raw;
+            let cleaned = String(raw ?? '0').trim().replace(/[R$\s\u00A0]/g, '').replace(/[^\d,.-]/g, '');
+            if (!cleaned) return 0;
+
+            const hasComma = cleaned.includes(',');
+            const hasDot = cleaned.includes('.');
+
+            if (hasComma && hasDot) {
+                // O último separador define os centavos (ex: 1.234,56 vs 1,234.56)
+                if (cleaned.lastIndexOf(',') > cleaned.lastIndexOf('.')) {
+                    return parseFloat(cleaned.replace(/\./g, '').replace(',', '.')) || 0;
+                }
+                return parseFloat(cleaned.replace(/,/g, '')) || 0;
             }
-            if (cleaned.includes(',')) {
-                return parseFloat(cleaned.replace(',', '.')) || 0;
+
+            if (hasComma) {
+                const parts = cleaned.split(',');
+                // Se houver 2 vírgulas (ex: 1,234,567), são milhares; caso contrário (ex: 42,76 ou 120,0), é decimal BR
+                if (parts.length === 2) {
+                    return parseFloat(`${parts[0]}.${parts[1]}`) || 0;
+                }
+                return parseFloat(cleaned.replace(/,/g, '')) || 0;
             }
+
+            if (hasDot) {
+                const parts = cleaned.split('.');
+                // Se houver apenas 1 ponto com 3 dígitos depois e 1-3 antes (ex: 1.500), trata como decimal se <=2 casas ou milhar se 3 casas exatas com mais de 1 bloco
+                if (parts.length > 2) {
+                    return parseFloat(cleaned.replace(/\./g, '')) || 0;
+                }
+                return parseFloat(cleaned) || 0;
+            }
+
             return parseFloat(cleaned) || 0;
         }
 
@@ -2048,13 +2073,24 @@
             const file = event.target.files?.[0];
             if (!file) return;
             $('uploaded-file-label').textContent = `Arquivo carregado: ${file.name}`;
+            const isCsv = /\.csv$/i.test(file.name);
             const reader = new FileReader();
             reader.onload = (e) => {
                 try {
-                    const data = new Uint8Array(e.target.result);
-                    const wb = XLSX.read(data, { type: 'array', raw: false });
+                    let wb;
+                    if (isCsv) {
+                        const buf = new Uint8Array(e.target.result);
+                        let text = new TextDecoder('utf-8').decode(buf);
+                        if (text.includes('\uFFFD')) {
+                            text = new TextDecoder('iso-8859-1').decode(buf);
+                        }
+                        wb = XLSX.read(text, { type: 'string', raw: true });
+                    } else {
+                        const data = new Uint8Array(e.target.result);
+                        wb = XLSX.read(data, { type: 'array', raw: true });
+                    }
                     const firstSheet = wb.Sheets[wb.SheetNames[0]];
-                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '' });
+                    const rows = XLSX.utils.sheet_to_json(firstSheet, { defval: '', raw: true });
                     if (!rows.length) {
                         showToast('A planilha está vazia.', 'warning');
                         return;
