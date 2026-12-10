@@ -633,7 +633,8 @@
                                 <table class="w-full text-left text-xs">
                                     <thead class="bg-navy-900 text-white uppercase text-[11px]">
                                         <tr>
-                                            <th class="px-3.5 py-2.5">Nº Guia</th>
+                                            <th class="px-3.5 py-2.5">Nº Guia Prestador</th>
+                                            <th class="px-3.5 py-2.5">Guia Operadora / Senha</th>
                                             <th class="px-3.5 py-2.5">Beneficiário</th>
                                             <th class="px-3.5 py-2.5">Carteirinha</th>
                                             <th class="px-3.5 py-2.5">Data</th>
@@ -682,17 +683,6 @@
                         <table class="w-full text-left text-xs">
                             <thead class="bg-navy-900 text-white uppercase text-[11px]">
                                 <tr>
-                                    <th class="px-3.5 py-2.5">Nº Guia Prestador</th>
-                                    <th class="px-3.5 py-2.5">Guia Operadora / Senha</th>
-                                    <th class="px-3.5 py-2.5">Beneficiário</th>
-                                    <th class="px-3.5 py-2.5">Carteirinha</th>
-                                    <th class="px-3.5 py-2.5">Data</th>
-                                    <th class="px-3.5 py-2.5">Código / Itens</th>
-                                    <th class="px-3.5 py-2.5">Prestador</th>
-                                    <th class="px-3.5 py-2.5 text-right">Valor Total</th>
-                                </tr>
-                            </thead>
-                            <tbody id="guides-preview-tbody" class="divide-y divide-slate-200"></tbody>
                                     <th class="px-4 py-3">Competência</th>
                                     <th class="px-4 py-3">Registro ANS</th>
                                     <th class="px-4 py-3">Guias</th>
@@ -2106,8 +2096,7 @@
                     break;
                 }
             }
-
-            const headers = splitCsvLine(lines[headerIdx]).map((h, idx) => h || `COL_${idx + 1}`);
+            const headers = splitCsvLine(lines[headerIdx]).map((h, idx) => h.replace(/\s+/g, ' ').trim() || `COL_${idx + 1}`);
             const rows = [];
             for (let i = headerIdx + 1; i < lines.length; i++) {
                 const vals = splitCsvLine(lines[i]);
@@ -2116,6 +2105,7 @@
                 headers.forEach((h, idx) => {
                     obj[h] = vals[idx] !== undefined ? vals[idx] : '';
                 });
+                obj.__rawCells = vals;
                 rows.push(obj);
             }
             return rows;
@@ -2324,8 +2314,13 @@
                 const qtd = Math.max(1, parseInt(state.colMap.qtd ? r[state.colMap.qtd] : '1', 10) || 1);
                 let rawValCell = state.colMap.valor ? r[state.colMap.valor] : '';
                 if ((rawValCell === '' || rawValCell === null || rawValCell === undefined) && state.guideType !== 'consulta') {
-                    const fallbackValKey = Object.keys(r).find((k) => /VALOR|PRECO|TOTAL/i.test(k) && String(r[k] || '').trim() !== '');
-                    if (fallbackValKey) rawValCell = r[fallbackValKey];
+                    const fallbackValKey = Object.keys(r).find((k) => k !== '__rawCells' && /VALOR|AUTORIZADO|PRECO|TOTAL/i.test(k) && String(r[k] || '').trim() !== '');
+                    if (fallbackValKey) {
+                        rawValCell = r[fallbackValKey];
+                    } else if (Array.isArray(r.__rawCells)) {
+                        const decimalCell = r.__rawCells.find((c) => /^\s*(?:R\$\s*)?\d{1,3}(?:\.\d{3})*,\d{2}\s*$/.test(String(c || '')));
+                        if (decimalCell) rawValCell = decimalCell;
+                    }
                 }
                 const valTotal = parseMoney(rawValCell !== '' && rawValCell !== undefined ? rawValCell : (state.guideType === 'consulta' ? cfg.consultaValor : 0));
                 const valUnit = qtd > 0 ? (valTotal / qtd) : valTotal;
