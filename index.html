@@ -2441,12 +2441,11 @@
             const schemaVer = version.replace(/\./g, '_');
 
             const guiasXml = guides.map((g) => {
-                const tagGuiaOperadora = g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : '';
                 const guiaCbos = g.cbos || cfg.cbos;
                 if (guideType === 'consulta') {
                     const it = g.items[0] || { codProc: cfg.consultaTuss, valTotal: parseMoney(cfg.consultaValor) };
                     return `<ans:guiaConsulta>
-<ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador>${tagGuiaOperadora}</ans:cabecalhoConsulta>
+<ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoConsulta>
 <ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
 <ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado><ans:CNES>${cnes}</ans:CNES></ans:contratadoExecutante>
 <ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalExecutante>
@@ -2455,8 +2454,10 @@
 </ans:guiaConsulta>`;
                 }
 
-                const tagDadosAutorizacao = g.senha
-                    ? `\n<ans:dadosAutorizacao><ans:dataAutorizacao>${g.dataAtendimento}</ans:dataAutorizacao><ans:senha>${g.senha}</ans:senha></ans:dadosAutorizacao>`
+                // Padrão XSD ANS 4.03.00: <ans:numeroGuiaOperadora> pertence a <ans:dadosAutorizacao>, logo após <ans:cabecalhoGuia>
+                const hasAuthBlock = Boolean(g.numeroGuiaOperadora || g.senha);
+                const tagDadosAutorizacao = hasAuthBlock
+                    ? `\n<ans:dadosAutorizacao>${g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : ''}<ans:dataAutorizacao>${g.dataAtendimento}</ans:dataAutorizacao>${g.senha ? `<ans:senha>${g.senha}</ans:senha>` : ''}</ans:dadosAutorizacao>`
                     : '';
 
                 const procsXml = g.items.map((it, idx) => `<ans:procedimentoExecutado>
@@ -2473,7 +2474,7 @@
 
                 const tot = g.valorTotalGuia.toFixed(2);
                 return `<ans:guiaSP-SADT>
-<ans:cabecalhoGuia><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador>${tagGuiaOperadora}</ans:cabecalhoGuia>${tagDadosAutorizacao}
+<ans:cabecalhoGuia><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoGuia>${tagDadosAutorizacao}
 <ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
 <ans:dadosSolicitante><ans:contratadoSolicitante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado></ans:contratadoSolicitante><ans:nomeContratadoSolicitante>${nomeContratado}</ans:nomeContratadoSolicitante><ans:profissionalSolicitante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalSolicitante></ans:dadosSolicitante>
 <ans:dadosSolicitacao><ans:dataSolicitacao>${g.dataAtendimento}</ans:dataSolicitacao><ans:caraterAtendimento>1</ans:caraterAtendimento><ans:indicacaoClinica>${sanitizeXmlText(cfg.indicacaoClinica)}</ans:indicacaoClinica></ans:dadosSolicitacao>
