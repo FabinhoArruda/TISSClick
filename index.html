@@ -2403,11 +2403,13 @@
             for (let i = 0; i < guides.length; i += 100) {
                 const chunk = guides.slice(i, i + 100);
                 const loteNum = startLote + lots.length;
-                const xmlContent = buildTissXmlString(chunk, { ans, version, loteNum, cfg, guideType: state.guideType });
-                const fileName = `lote_tiss_${loteNum}_ans${ans}_v${version.replace(/\./g, '_')}.xml`;
+                const { xmlContent, hash } = buildTissXmlString(chunk, { ans, version, loteNum, cfg, guideType: state.guideType });
+                const paddedLote = String(loteNum).padStart(20, '0');
+                const fileName = `${paddedLote}_${hash}.XML`;
                 lots.push({
                     index: lots.length,
                     loteNum,
+                    hash,
                     fileName,
                     guidesCount: chunk.length,
                     totalValue: chunk.reduce((acc, g) => acc + g.valorTotalGuia, 0),
@@ -2454,10 +2456,10 @@
 </ans:guiaConsulta>`;
                 }
 
-                // Padrão XSD ANS 4.03.00: <ans:numeroGuiaOperadora> pertence a <ans:dadosAutorizacao>, logo após <ans:cabecalhoGuia>
+                // Baseado no XML aceito pelo convênio: <ans:dadosAutorizacao> com <ans:numeroGuiaOperadora> (sem <ans:dataAutorizacao>)
                 const hasAuthBlock = Boolean(g.numeroGuiaOperadora || g.senha);
                 const tagDadosAutorizacao = hasAuthBlock
-                    ? `\n<ans:dadosAutorizacao>${g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : ''}<ans:dataAutorizacao>${g.dataAtendimento}</ans:dataAutorizacao>${g.senha ? `<ans:senha>${g.senha}</ans:senha>` : ''}</ans:dadosAutorizacao>`
+                    ? `\n<ans:dadosAutorizacao>${g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : ''}${g.senha ? `<ans:senha>${g.senha}</ans:senha>` : ''}</ans:dadosAutorizacao>`
                     : '';
 
                 const procsXml = g.items.map((it, idx) => `<ans:procedimentoExecutado>
@@ -2507,9 +2509,12 @@ ${guiasXml}
             const concatValues = bodyWithoutHash.replace(/<[^>]+>/g, '').replace(/\s+/g, '');
             const hash = md5(concatValues);
 
-            return `${bodyWithoutHash}
+            return {
+                hash,
+                xmlContent: `${bodyWithoutHash}
 <ans:epilogo><ans:hash>${hash}</ans:hash></ans:epilogo>
-</ans:mensagemTISS>`;
+</ans:mensagemTISS>`
+            };
         }
 
         function renderLotsLists() {
@@ -2640,6 +2645,26 @@ ${guiasXml}
             });
         }
 
+        async function advanceNextLoteSequence(downloadedLoteNum) {
+            const nextLote = Math.max(1, Number(downloadedLoteNum || 0) + 1);
+            const currentSaved = Number(state.profile?.clinic_config?.proximoLote || 1);
+            if (nextLote <= currentSaved) return;
+
+            if ($('conv-lote-num')) $('conv-lote-num').value = nextLote;
+            if (!state.isDemo && state.profile?.id) {
+                const updatedCfg = {
+                    ...DEFAULT_CLINIC_CONFIG,
+                    ...(state.profile.clinic_config || {}),
+                    proximoLote: nextLote
+                };
+                state.profile.clinic_config = updatedCfg;
+                await supabaseClient
+                    .from('profiles')
+                    .update({ clinic_config: updatedCfg })
+                    .eq('id', state.profile.id);
+            }
+        }
+
         async function downloadSingleLot(lotIndex) {
             const allowed = await authorizeDownloadAndConsumeTrial();
             if (!allowed) return;
@@ -2656,6 +2681,7 @@ ${guiasXml}
 
             state.doneLotIndices.add(lotIndex);
             renderLotsLists();
+            await advanceNextLoteSequence(lot.loteNum);
             await recordBatchHistoryIfNeeded();
         }
 
@@ -2665,9 +2691,11 @@ ${guiasXml}
             if (!state.generatedLots.length) return;
 
             const zip = new JSZip();
+            let maxLoteNum = 0;
             state.generatedLots.forEach((l) => {
                 zip.file(l.fileName, l.xmlContent);
                 state.doneLotIndices.add(l.index);
+                if (l.loteNum > maxLoteNum) maxLoteNum = l.loteNum;
             });
             const blob = await zip.generateAsync({ type: 'blob' });
             const url = URL.createObjectURL(blob);
@@ -2678,6 +2706,7 @@ ${guiasXml}
             URL.revokeObjectURL(url);
 
             renderLotsLists();
+            await advanceNextLoteSequence(maxLoteNum);
             await recordBatchHistoryIfNeeded();
         }
 
