@@ -2307,14 +2307,30 @@
         }
 
         function normalizeIsoDate(raw) {
+            if (raw instanceof Date && !Number.isNaN(raw.getTime())) {
+                return raw.toISOString().slice(0, 10);
+            }
             const s = String(raw || '').trim();
-            const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+            // Suporte a data serial numérica do Excel (ex: 46328 -> 2026-11-02)
+            if (/^\d{5}(\.\d+)?$/.test(s)) {
+                const serial = Math.floor(Number(s));
+                if (serial > 20000 && serial < 90000) {
+                    const utcMs = Math.round((serial - 25569) * 86400 * 1000);
+                    const d = new Date(utcMs);
+                    if (!Number.isNaN(d.getTime())) return d.toISOString().slice(0, 10);
+                }
+            }
+            // Suporte a DD/MM/AAAA, DD-MM-AAAA ou DD.MM.AAAA (com ou sem hora)
+            const br = s.match(/^(\d{1,2})[\/\-\.](\d{1,2})[\/\-\.](\d{2,4})/);
             if (br) {
                 const yyyy = br[3].length === 2 ? `20${br[3]}` : br[3];
                 return `${yyyy}-${br[2].padStart(2, '0')}-${br[1].padStart(2, '0')}`;
             }
-            const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
-            if (iso) return `${iso[1]}-${iso[2]}-${iso[3]}`;
+            // Suporte a AAAA-MM-DD ou AAAA/MM/DD
+            const iso = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (iso) {
+                return `${iso[1]}-${iso[2].padStart(2, '0')}-${iso[3].padStart(2, '0')}`;
+            }
             return new Date().toISOString().slice(0, 10);
         }
 
@@ -2658,48 +2674,34 @@ ${prestadorXml}
             if (state.isDemo || !state.profile || state._batchRecordedForCurrent) return;
             state._batchRecordedForCurrent = true;
 
-            // Define a competência (MM/AAAA) com base na data de atendimento predominante das guias
-            const compCounts = {};
+            // Agrupa as guias pela competência real do mês de atendimento (MM/AAAA)
+            const compBuckets = new Map();
             state.processedGuides.forEach((g) => {
                 const iso = String(g.dataAtendimento || '').trim();
                 const m = iso.match(/^(\d{4})-(\d{2})-\d{2}/);
-                if (m) {
-                    const key = `${m[2]}/${m[1]}`;
-                    compCounts[key] = (compCounts[key] || 0) + 1;
-                }
+                const now = new Date();
+                const key = m ? `${m[2]}/${m[1]}` : `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+                const bucket = compBuckets.get(key) || { guiasCount: 0, totalValue: 0 };
+                bucket.guiasCount += 1;
+                bucket.totalValue += Number(g.valorTotalGuia || 0);
+                compBuckets.set(key, bucket);
             });
-            const sortedComps = Object.entries(compCounts).sort((a, b) => b[1] - a[1]);
-            const now = new Date();
-            const monthKey = sortedComps[0]?.[0] || `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
 
-            const totalVal = state.processedGuides.reduce((acc, g) => acc + g.valorTotalGuia, 0);
-            await supabaseClient.from('billing_batches').insert({
+            const totalGuidesAll = Math.max(1, state.processedGuides.length);
+            const totalLotsAll = Math.max(1, state.generatedLots.length);
+            const ansVal = $('conv-registro-ans')?.value || '';
+
+            const inserts = Array.from(compBuckets.entries()).map(([monthKey, b]) => ({
                 user_id: state.profile.id,
                 month_key: monthKey,
-                registro_ans: $('conv-registro-ans')?.value || '',
-                guias_count: state.processedGuides.length,
-                lots_count: state.generatedLots.length,
-                total_value: totalVal
-            });
-        }
+                registro_ans: ansVal,
+                guias_count: b.guiasCount,
+                lots_count: Math.max(1, Math.round((b.guiasCount / totalGuidesAll) * totalLotsAll)),
+                total_value: Number(b.totalValue.toFixed(2))
+            }));
 
-        async function advanceNextLoteSequence(downloadedLoteNum) {
-            const nextLote = Math.max(1, Number(downloadedLoteNum || 0) + 1);
-            const currentSaved = Number(state.profile?.clinic_config?.proximoLote || 1);
-            if (nextLote <= currentSaved) return;
-
-            if ($('conv-lote-num')) $('conv-lote-num').value = nextLote;
-            if (!state.isDemo && state.profile?.id) {
-                const updatedCfg = {
-                    ...DEFAULT_CLINIC_CONFIG,
-                    ...(state.profile.clinic_config || {}),
-                    proximoLote: nextLote
-                };
-                state.profile.clinic_config = updatedCfg;
-                await supabaseClient
-                    .from('profiles')
-                    .update({ clinic_config: updatedCfg })
-                    .eq('id', state.profile.id);
+            if (inserts.length > 0) {
+                await supabaseClient.from('billing_batches').insert(inserts);
             }
         }
 
@@ -2761,6 +2763,15 @@ ${prestadorXml}
         // 9. HISTÓRICO DE FATURAMENTOS & PLANOS / BOLETOS ASAAS
         let pendingDeleteBatchId = null;
 
+        function formatCompetenceLabel(monthKey) {
+            const m = String(monthKey || '').trim().match(/^(\d{2})\/(\d{4})$/);
+            if (!m) return monthKey || '-';
+            const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+            const idx = Number(m[1]) - 1;
+            const shortName = names[idx] || m[1];
+            return `${shortName}/${m[2]} (${m[1]}/${m[2]})`;
+        }
+
         function renderHistoryMonthlyChart(list) {
             const container = $('history-chart-container');
             const badge = $('history-chart-badge');
@@ -2799,11 +2810,11 @@ ${prestadorXml}
                         ${series.map((item) => {
                             const pct = Math.max(8, Math.round((item.totalValue / maxVal) * 100));
                             return `
-                                <div class="flex-1 min-w-[74px] h-full flex flex-col items-center justify-end gap-1.5 group">
+                                <div class="flex-1 min-w-[84px] h-full flex flex-col items-center justify-end gap-1.5 group">
                                     <span class="font-mono text-[11px] font-extrabold text-navy-900 whitespace-nowrap">${formatBRL(item.totalValue)}</span>
                                     <div class="w-full max-w-[64px] rounded-t-xl bg-gradient-to-t from-navy-900 via-navy-800 to-gold-500 shadow-sm group-hover:brightness-110 transition-all relative flex items-start justify-center pt-1.5"
                                          style="height: ${pct}%;"
-                                         title="Competência ${item.monthKey}: ${formatBRL(item.totalValue)} (${item.guiasCount} guias)">
+                                         title="Competência ${formatCompetenceLabel(item.monthKey)}: ${formatBRL(item.totalValue)} (${item.guiasCount} guias)">
                                         <span class="font-mono text-[10px] font-bold text-white/95">${item.guiasCount}g</span>
                                     </div>
                                 </div>
@@ -2812,8 +2823,8 @@ ${prestadorXml}
                     </div>
                     <div class="min-w-[320px] flex items-center gap-3 sm:gap-5 px-2 pt-2">
                         ${series.map((item) => `
-                            <div class="flex-1 min-w-[74px] text-center">
-                                <p class="font-mono text-xs font-extrabold text-navy-900">${item.monthKey}</p>
+                            <div class="flex-1 min-w-[84px] text-center">
+                                <p class="font-mono text-xs font-extrabold text-navy-900">${formatCompetenceLabel(item.monthKey)}</p>
                                 <p class="text-[10px] text-slate-500">${item.guiasCount} guias</p>
                             </div>
                         `).join('')}
@@ -2858,7 +2869,7 @@ ${prestadorXml}
                     const isConfirming = pendingDeleteBatchId === b.id;
                     return `
                         <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${b.month_key}</td>
+                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${formatCompetenceLabel(b.month_key)}</td>
                             <td class="px-4 py-3 font-mono">${b.registro_ans || '-'}</td>
                             <td class="px-4 py-3 font-mono">${b.guias_count}</td>
                             <td class="px-4 py-3 font-mono">${b.lots_count}</td>
