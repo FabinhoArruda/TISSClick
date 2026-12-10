@@ -2335,6 +2335,7 @@
                 const dataExec = normalizeIsoDate(state.colMap.data ? r[state.colMap.data] : '');
                 const codProc = (state.colMap.codigo ? String(r[state.colMap.codigo] || '') : '').replace(/\D/g, '') || (state.guideType === 'consulta' ? cfg.consultaTuss : '50000470');
                 const descProc = sanitizeXmlText(state.colMap.descricao ? r[state.colMap.descricao] : '') || cfg.descricaoPadrao;
+                const qtd = Math.max(1, parseInt(String(state.colMap.qtd ? r[state.colMap.qtd] : '1').replace(/\D/g, ''), 10) || 1);
                 // Extração blindada do valor monetário (lê a coluna mapeada e valida se realmente contém valor > 0)
                 let rawValCell = state.colMap.valor ? r[state.colMap.valor] : '';
                 const hasPositiveAmount = (v) => {
