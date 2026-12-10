@@ -2456,10 +2456,10 @@
 </ans:guiaConsulta>`;
                 }
 
-                // Baseado no XML aceito pelo convênio: <ans:dadosAutorizacao> com <ans:numeroGuiaOperadora> (sem <ans:dataAutorizacao>)
+                // XSD oficial ANS 4.03.00: <ans:dadosAutorizacao> exige <ans:numeroGuiaOperadora> + <ans:dataAutorizacao> (+ <ans:senha> opcional)
                 const hasAuthBlock = Boolean(g.numeroGuiaOperadora || g.senha);
                 const tagDadosAutorizacao = hasAuthBlock
-                    ? `\n<ans:dadosAutorizacao>${g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : ''}${g.senha ? `<ans:senha>${g.senha}</ans:senha>` : ''}</ans:dadosAutorizacao>`
+                    ? `\n<ans:dadosAutorizacao>${g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : ''}<ans:dataAutorizacao>${g.dataAtendimento}</ans:dataAutorizacao>${g.senha ? `<ans:senha>${g.senha}</ans:senha>` : ''}</ans:dadosAutorizacao>`
                     : '';
 
                 const procsXml = g.items.map((it, idx) => `<ans:procedimentoExecutado>
@@ -2489,15 +2489,14 @@ ${procsXml}
 </ans:guiaSP-SADT>`;
             }).join('\n');
 
-            const bodyWithoutHash = `<?xml version="1.0" encoding="ISO-8859-1"?>
-<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/tissV${schemaVer}.xsd">
-<ans:cabecalho>
+            const cabecalhoXml = `<ans:cabecalho>
 <ans:identificacaoTransacao><ans:tipoTransacao>ENVIO_LOTE_GUIAS</ans:tipoTransacao><ans:sequencialTransacao>${loteNum}</ans:sequencialTransacao><ans:dataRegistroTransacao>${dataRegistro}</ans:dataRegistroTransacao><ans:horaRegistroTransacao>${horaRegistro}</ans:horaRegistroTransacao></ans:identificacaoTransacao>
 <ans:origem><ans:identificacaoPrestador><ans:CNPJ>${cnpj}</ans:CNPJ></ans:identificacaoPrestador></ans:origem>
 <ans:destino><ans:registroANS>${ans}</ans:registroANS></ans:destino>
 <ans:Padrao>${version}</ans:Padrao>
-</ans:cabecalho>
-<ans:prestadorParaOperadora>
+</ans:cabecalho>`;
+
+            const prestadorXml = `<ans:prestadorParaOperadora>
 <ans:loteGuias>
 <ans:numeroLote>${loteNum}</ans:numeroLote>
 <ans:guiasTISS>
@@ -2506,12 +2505,24 @@ ${guiasXml}
 </ans:loteGuias>
 </ans:prestadorParaOperadora>`;
 
-            const concatValues = bodyWithoutHash.replace(/<[^>]+>/g, '').replace(/\s+/g, '');
+            // Cálculo oficial ANS do Hash MD5: concatena exatamente os valores textuais de <ans:cabecalho> + <ans:prestadorParaOperadora>
+            // (preservando os espaços internos de nomes/descrições e ignorando quebras/indentação entre tags)
+            const extractLeafValues = (xmlFragment) => {
+                const matches = xmlFragment.match(/>([^<]+)</g) || [];
+                return matches
+                    .map((m) => m.slice(1, -1))
+                    .filter((txt) => txt.trim().length > 0)
+                    .join('');
+            };
+            const concatValues = extractLeafValues(cabecalhoXml) + extractLeafValues(prestadorXml);
             const hash = md5(concatValues);
 
             return {
                 hash,
-                xmlContent: `${bodyWithoutHash}
+                xmlContent: `<?xml version="1.0" encoding="ISO-8859-1"?>
+<ans:mensagemTISS xmlns:ans="http://www.ans.gov.br/padroes/tiss/schemas" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.ans.gov.br/padroes/tiss/schemas http://www.ans.gov.br/padroes/tiss/schemas/tissV${schemaVer}.xsd">
+${cabecalhoXml}
+${prestadorXml}
 <ans:epilogo><ans:hash>${hash}</ans:hash></ans:epilogo>
 </ans:mensagemTISS>`
             };
