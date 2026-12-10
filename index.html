@@ -494,14 +494,33 @@
                 </div>
 
                 <!-- Área de Upload de Planilha -->
-                <div class="w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-navy-900 transition p-8 text-center space-y-3">
+                <div class="w-full bg-white rounded-2xl border-2 border-dashed border-slate-300 hover:border-navy-900 transition p-7 text-center space-y-4">
                     <div class="w-12 h-12 rounded-2xl bg-navy-900 text-gold-400 flex items-center justify-center mx-auto shadow">
                         <i data-lucide="upload-cloud" class="w-6 h-6"></i>
                     </div>
                     <div>
                         <h3 class="text-base font-extrabold text-navy-900">Arraste ou selecione a planilha do convênio</h3>
-                        <p class="text-xs text-slate-500 mt-1">Aceita <strong>.CSV</strong>, <strong>.XLSX</strong> e <strong>.XLS</strong> • Processamento 100% na memória (LGPD)</p>
+                        <p class="text-xs text-slate-500 mt-1">Aceita <strong>.CSV</strong>, <strong>.XLSX</strong> e <strong>.XLS</strong> • Leitura pelo <strong>título da coluna</strong> (qualquer ordem) • 100% LGPD</p>
                     </div>
+
+                    <!-- Guia de Colunas Recomendadas (Sem ordem fixa) -->
+                    <div class="max-w-3xl mx-auto text-left rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2 text-xs">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="font-extrabold text-navy-900">Estrutura recomendada na planilha (a ordem das colunas não importa):</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">Identificação automática pelo título</span>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] text-slate-600">
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                                <p class="font-bold text-navy-900 mb-1">Campos essenciais na planilha:</p>
+                                <p>• <strong>Guia</strong> (Nº da Guia / Guia Operadora)<br>• <strong>Matrícula / Carteirinha</strong> e <strong>Beneficiário</strong><br>• <strong>Data / Atendimento</strong>, <strong>Cód. Procedimento (TUSS)</strong><br>• <strong>Qtd</strong> e <strong>Valor Autorizado / Valor Total</strong></p>
+                            </div>
+                            <div class="bg-white rounded-xl p-2.5 border border-slate-200/80">
+                                <p class="font-bold text-navy-900 mb-1">Opcionais (completados por <em>Minha Clínica</em>):</p>
+                                <p>• <strong>Senha</strong> (preenche autorização quando existir)<br>• <strong>Procedimento</strong> (descrição) e <strong>Executante / Prestador</strong><br>• <strong>CBO</strong> e <strong>Status</strong> (filtra canceladas/glosadas)<br>• CNPJ, CNES, Conselho e Indicação Clínica vêm do cadastro</p>
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="flex flex-wrap items-center justify-center gap-2.5 pt-1">
                         <label class="gold-btn px-5 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer inline-flex items-center gap-2">
                             <i data-lucide="file-plus" class="w-4 h-4"></i>
@@ -663,6 +682,17 @@
                         <table class="w-full text-left text-xs">
                             <thead class="bg-navy-900 text-white uppercase text-[11px]">
                                 <tr>
+                                    <th class="px-3.5 py-2.5">Nº Guia Prestador</th>
+                                    <th class="px-3.5 py-2.5">Guia Operadora / Senha</th>
+                                    <th class="px-3.5 py-2.5">Beneficiário</th>
+                                    <th class="px-3.5 py-2.5">Carteirinha</th>
+                                    <th class="px-3.5 py-2.5">Data</th>
+                                    <th class="px-3.5 py-2.5">Código / Itens</th>
+                                    <th class="px-3.5 py-2.5">Prestador</th>
+                                    <th class="px-3.5 py-2.5 text-right">Valor Total</th>
+                                </tr>
+                            </thead>
+                            <tbody id="guides-preview-tbody" class="divide-y divide-slate-200"></tbody>
                                     <th class="px-4 py-3">Competência</th>
                                     <th class="px-4 py-3">Registro ANS</th>
                                     <th class="px-4 py-3">Guias</th>
@@ -2048,36 +2078,70 @@
         }
 
         function autoDetectColumns() {
-            const findHeader = (keywords) => {
-                return state.headers.find((h) => {
-                    const norm = h.toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
-                    return keywords.some((k) => norm.includes(k));
-                }) || '';
+            const normalizeHeader = (str) => String(str || '')
+                .toUpperCase()
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/[^A-Z0-9\s]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+
+            const normalizedHeaders = state.headers.map((h) => ({ raw: h, norm: normalizeHeader(h) }));
+
+            const findHeader = (exactOrPriorityKeywords, excludeKeywords = []) => {
+                for (const kw of exactOrPriorityKeywords) {
+                    const exact = normalizedHeaders.find((h) =>
+                        h.norm === kw && !excludeKeywords.some((ex) => h.norm.includes(ex))
+                    );
+                    if (exact) return exact.raw;
+                }
+                for (const kw of exactOrPriorityKeywords) {
+                    const partial = normalizedHeaders.find((h) =>
+                        h.norm.includes(kw) && !excludeKeywords.some((ex) => h.norm.includes(ex))
+                    );
+                    if (partial) return partial.raw;
+                }
+                return '';
             };
 
+            const guiaBaseCol = findHeader(
+                ['NUMERO GUIA PRESTADOR', 'GUIA PRESTADOR', 'NUMERO DA GUIA', 'NUMERO GUIA', 'N GUIA', 'GUIA'],
+                ['OPERADORA', 'VALIDADE', 'STATUS', 'TIPO']
+            );
+            const guiaOpCol = findHeader(
+                ['NUMERO GUIA OPERADORA', 'GUIA OPERADORA', 'GUIA AUTORIZACAO', 'NUMERO GUIA', 'GUIA'],
+                ['PRESTADOR', 'VALIDADE', 'STATUS', 'TIPO']
+            );
+
             state.colMap = {
-                guia: findHeader(['NUMERO GUIA', 'GUIA', 'SENHA', 'AUTORIZACAO']),
-                beneficiario: findHeader(['BENEFICIARIO', 'PACIENTE', 'NOME']),
-                carteirinha: findHeader(['MATRICULA', 'CARTEIRA', 'CARTEIRINHA', 'BENEF']),
-                data: findHeader(['DATA', 'ATENDIMENTO', 'EXECUCAO', 'REALIZACAO']),
-                codigo: findHeader(['CODIGO', 'TUSS', 'PROCEDIMENTO COD']),
-                descricao: findHeader(['PROCEDIMENTO', 'DESCRICAO', 'SERVICO']),
-                qtd: findHeader(['QTD', 'QUANTIDADE', 'SESSOES']),
-                valor: findHeader(['VALOR AUTORIZADO', 'VALOR TOTAL', 'VALOR', 'PRECO']),
-                prestador: findHeader(['PRESTADOR', 'PROFISSIONAL', 'MEDICO', 'TERAPEUTA']),
+                guia: guiaBaseCol || guiaOpCol,
+                guiaOperadora: guiaOpCol || guiaBaseCol,
+                senha: findHeader(['SENHA AUTORIZACAO', 'NUMERO SENHA', 'SENHA'], ['VALIDADE']),
+                beneficiario: findHeader(['BENEFICIARIO', 'NOME BENEFICIARIO', 'PACIENTE', 'NOME PACIENTE']),
+                carteirinha: findHeader(['MATRICULA', 'NUMERO CARTEIRA', 'CARTEIRINHA', 'CARTEIRA', 'CODIGO BENEFICIARIO']),
+                data: findHeader(['ATENDIMENTO', 'DATA ATENDIMENTO', 'DATA EXECUCAO', 'DATA REALIZACAO', 'DATA PROCEDIMENTO', 'DATA'], ['VALIDADE', 'EMISSAO', 'NASCIMENTO', 'CADASTRO']),
+                codigo: findHeader(['COD PROCEDIMENTO', 'CODIGO PROCEDIMENTO', 'CODIGO TUSS', 'TUSS', 'CODIGO'], ['BENEFICIARIO', 'OPERADORA', 'PRESTADOR', 'ANS']),
+                descricao: findHeader(['PROCEDIMENTO', 'DESCRICAO PROCEDIMENTO', 'DESCRICAO', 'SERVICO', 'EXAME'], ['COD', 'CODIGO']),
+                qtd: findHeader(['QTD', 'QUANTIDADE', 'QTDE', 'SESSOES']),
+                valor: findHeader(['VALOR AUTORIZADO', 'VALOR TOTAL', 'VALOR PROCEDIMENTO', 'VALOR PAGO', 'VALOR', 'PRECO']),
+                prestador: findHeader(['EXECUTANTE', 'PROFISSIONAL EXECUTANTE', 'PRESTADOR', 'PROFISSIONAL', 'MEDICO', 'TERAPEUTA'], ['GUIA', 'CNPJ', 'CODIGO']),
+                cbos: findHeader(['CBOS', 'CBO']),
                 status: findHeader(['STATUS', 'SITUACAO', 'ESTADO'])
             };
 
             const labels = {
-                guia: 'Nº da Guia',
+                guia: 'Nº Guia Prestador',
+                guiaOperadora: 'Nº Guia Operadora',
+                senha: 'Senha Autorização',
                 beneficiario: 'Beneficiário',
-                carteirinha: 'Carteirinha',
+                carteirinha: 'Carteirinha / Matrícula',
                 data: 'Data Atendimento',
                 codigo: 'Código TUSS',
                 descricao: 'Procedimento',
                 qtd: 'Quantidade',
                 valor: 'Valor Total',
-                prestador: 'Prestador',
+                prestador: 'Executante / Prestador',
+                cbos: 'CBO-S (Opcional)',
                 status: 'Status'
             };
 
@@ -2161,6 +2225,9 @@
             filteredRows.forEach((r) => {
                 const rawGuia = state.colMap.guia ? String(r[state.colMap.guia] || '').trim() : '';
                 const guiaNum = rawGuia.replace(/\D/g, '') || String(Date.now()).slice(-6) + String(autoSeq++).padStart(2, '0');
+                const rawGuiaOp = state.colMap.guiaOperadora ? String(r[state.colMap.guiaOperadora] || '').trim() : '';
+                const guiaOperadoraNum = rawGuiaOp.replace(/\D/g, '') || guiaNum;
+                const senhaAuth = sanitizeXmlText(state.colMap.senha ? String(r[state.colMap.senha] || '').trim() : '');
                 const benef = sanitizeXmlText(state.colMap.beneficiario ? r[state.colMap.beneficiario] : 'BENEFICIARIO') || 'BENEFICIARIO';
                 const cart = (state.colMap.carteirinha ? String(r[state.colMap.carteirinha] || '') : '').replace(/\D/g, '') || '0000000000000000';
                 const dataExec = normalizeIsoDate(state.colMap.data ? r[state.colMap.data] : '');
@@ -2170,6 +2237,7 @@
                 const valTotal = parseMoney(state.colMap.valor ? r[state.colMap.valor] : (state.guideType === 'consulta' ? cfg.consultaValor : 0));
                 const valUnit = qtd > 0 ? (valTotal / qtd) : valTotal;
                 const prestador = sanitizeXmlText(state.colMap.prestador ? r[state.colMap.prestador] : '') || sanitizeXmlText(cfg.profissionalNome);
+                const rowCbos = (state.colMap.cbos ? String(r[state.colMap.cbos] || '') : '').replace(/\D/g, '').slice(0, 6) || cfg.cbos;
 
                 const item = { dataExec, codProc, descProc, qtd, valUnit, valTotal };
 
@@ -2181,10 +2249,13 @@
                     const key = dupMode === 'keep' ? `${guiaNum}_${autoSeq++}` : guiaNum;
                     guidesMap.set(key, {
                         numeroGuia: guiaNum,
+                        numeroGuiaOperadora: guiaOperadoraNum,
+                        senha: senhaAuth,
                         beneficiario: benef,
                         carteirinha: cart,
                         dataAtendimento: dataExec,
                         prestador,
+                        cbos: rowCbos,
                         items: [item]
                     });
                 }
@@ -2242,17 +2313,23 @@
             const schemaVer = version.replace(/\./g, '_');
 
             const guiasXml = guides.map((g) => {
+                const tagGuiaOperadora = g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : '';
+                const guiaCbos = g.cbos || cfg.cbos;
                 if (guideType === 'consulta') {
                     const it = g.items[0] || { codProc: cfg.consultaTuss, valTotal: parseMoney(cfg.consultaValor) };
                     return `<ans:guiaConsulta>
-<ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoConsulta>
+<ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador>${tagGuiaOperadora}</ans:cabecalhoConsulta>
 <ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
 <ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado><ans:CNES>${cnes}</ans:CNES></ans:contratadoExecutante>
-<ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${cfg.cbos}</ans:CBOS></ans:profissionalExecutante>
+<ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalExecutante>
 <ans:indicacaoAcidente>9</ans:indicacaoAcidente>
 <ans:dadosAtendimento><ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento><ans:tipoConsulta>${cfg.consultaTipo}</ans:tipoConsulta><ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:valorProcedimento>${it.valTotal.toFixed(2)}</ans:valorProcedimento></ans:procedimento></ans:dadosAtendimento>
 </ans:guiaConsulta>`;
                 }
+
+                const tagDadosAutorizacao = g.senha
+                    ? `\n<ans:dadosAutorizacao><ans:dataAutorizacao>${g.dataAtendimento}</ans:dataAutorizacao><ans:senha>${g.senha}</ans:senha></ans:dadosAutorizacao>`
+                    : '';
 
                 const procsXml = g.items.map((it, idx) => `<ans:procedimentoExecutado>
 <ans:sequencialItem>${idx + 1}</ans:sequencialItem>
@@ -2268,9 +2345,9 @@
 
                 const tot = g.valorTotalGuia.toFixed(2);
                 return `<ans:guiaSP-SADT>
-<ans:cabecalhoGuia><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoGuia>
+<ans:cabecalhoGuia><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador>${tagGuiaOperadora}</ans:cabecalhoGuia>${tagDadosAutorizacao}
 <ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
-<ans:dadosSolicitante><ans:contratadoSolicitante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado></ans:contratadoSolicitante><ans:nomeContratadoSolicitante>${nomeContratado}</ans:nomeContratadoSolicitante><ans:profissionalSolicitante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${cfg.cbos}</ans:CBOS></ans:profissionalSolicitante></ans:dadosSolicitante>
+<ans:dadosSolicitante><ans:contratadoSolicitante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado></ans:contratadoSolicitante><ans:nomeContratadoSolicitante>${nomeContratado}</ans:nomeContratadoSolicitante><ans:profissionalSolicitante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${cfg.conselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${sanitizeXmlText(cfg.numeroConselho)}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalSolicitante></ans:dadosSolicitante>
 <ans:dadosSolicitacao><ans:dataSolicitacao>${g.dataAtendimento}</ans:dataSolicitacao><ans:caraterAtendimento>1</ans:caraterAtendimento><ans:indicacaoClinica>${sanitizeXmlText(cfg.indicacaoClinica)}</ans:indicacaoClinica></ans:dadosSolicitacao>
 <ans:dadosExecutante><ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado></ans:contratadoExecutante><ans:CNES>${cnes}</ans:CNES></ans:dadosExecutante>
 <ans:dadosAtendimento><ans:tipoAtendimento>03</ans:tipoAtendimento><ans:indicacaoAcidente>9</ans:indicacaoAcidente><ans:regimeAtendimento>01</ans:regimeAtendimento></ans:dadosAtendimento>
@@ -2355,12 +2432,13 @@ ${guiasXml}
             if (!tbody) return;
             const q = ($('guides-search-input')?.value || '').toLowerCase();
             const list = state.processedGuides.filter((g) =>
-                !q || g.numeroGuia.includes(q) || g.beneficiario.toLowerCase().includes(q) || g.carteirinha.includes(q)
+                !q || g.numeroGuia.includes(q) || (g.numeroGuiaOperadora || '').includes(q) || (g.senha || '').toLowerCase().includes(q) || g.beneficiario.toLowerCase().includes(q) || g.carteirinha.includes(q)
             ).slice(0, 150);
 
             tbody.innerHTML = list.map((g) => `
                 <tr class="hover:bg-slate-50">
                     <td class="px-3.5 py-2 font-mono font-bold text-navy-900">${g.numeroGuia}</td>
+                    <td class="px-3.5 py-2 font-mono text-xs text-indigo-800 font-semibold">${g.numeroGuiaOperadora || '-'}${g.senha ? ` <span class="text-slate-400">•</span> <span class="text-slate-600">Senha: ${g.senha}</span>` : ''}</td>
                     <td class="px-3.5 py-2 font-semibold">${g.beneficiario}</td>
                     <td class="px-3.5 py-2 font-mono text-slate-600">${g.carteirinha}</td>
                     <td class="px-3.5 py-2 font-mono">${g.dataAtendimento}</td>
