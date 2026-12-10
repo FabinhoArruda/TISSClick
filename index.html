@@ -2762,6 +2762,7 @@ ${prestadorXml}
 
         // 9. HISTÓRICO DE FATURAMENTOS & PLANOS / BOLETOS ASAAS
         let pendingDeleteBatchId = null;
+        let editingCompBatchId = null;
 
         function formatCompetenceLabel(monthKey) {
             const m = String(monthKey || '').trim().match(/^(\d{2})\/(\d{4})$/);
@@ -2835,12 +2836,48 @@ ${prestadorXml}
 
         function requestDeleteBillingBatch(batchId) {
             pendingDeleteBatchId = batchId;
+            editingCompBatchId = null;
             renderBillingHistoryRows(state._cachedBillingHistory || []);
         }
 
         function cancelDeleteBillingBatch() {
             pendingDeleteBatchId = null;
             renderBillingHistoryRows(state._cachedBillingHistory || []);
+        }
+
+        function startEditBillingBatchComp(batchId) {
+            editingCompBatchId = batchId;
+            pendingDeleteBatchId = null;
+            renderBillingHistoryRows(state._cachedBillingHistory || []);
+        }
+
+        function cancelEditBillingBatchComp() {
+            editingCompBatchId = null;
+            renderBillingHistoryRows(state._cachedBillingHistory || []);
+        }
+
+        async function saveEditBillingBatchComp(batchId) {
+            if (state.isDemo || !state.profile) return;
+            const isoMonth = $(`edit-comp-input-${batchId}`)?.value || '';
+            const m = isoMonth.match(/^(\d{4})-(\d{2})$/);
+            if (!m) {
+                showToast('Selecione o mês e ano da competência.', 'warning');
+                return;
+            }
+            const newMonthKey = `${m[2]}/${m[1]}`;
+            const { error } = await supabaseClient
+                .from('billing_batches')
+                .update({ month_key: newMonthKey })
+                .eq('id', batchId)
+                .eq('user_id', state.profile.id);
+
+            editingCompBatchId = null;
+            if (error) {
+                showToast('Erro ao atualizar competência: ' + error.message, 'error');
+                return;
+            }
+            showToast(`Competência alterada para ${formatCompetenceLabel(newMonthKey)}!`, 'success');
+            await loadBillingHistory();
         }
 
         async function confirmDeleteBillingBatch(batchId) {
@@ -2867,9 +2904,28 @@ ${prestadorXml}
                 ? `<tr><td colspan="7" class="px-4 py-6 text-center text-slate-500">Nenhuma remessa faturada ainda.</td></tr>`
                 : list.map((b) => {
                     const isConfirming = pendingDeleteBatchId === b.id;
+                    const isEditingComp = editingCompBatchId === b.id;
+                    const mParts = String(b.month_key || '').match(/^(\d{2})\/(\d{4})$/);
+                    const defaultMonthIso = mParts ? `${mParts[2]}-${mParts[1]}` : new Date().toISOString().slice(0, 7);
+
                     return `
                         <tr class="hover:bg-slate-50">
-                            <td class="px-4 py-3 font-mono font-bold text-navy-900">${formatCompetenceLabel(b.month_key)}</td>
+                            <td class="px-4 py-3 font-mono font-bold text-navy-900">
+                                ${isEditingComp ? `
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <input id="edit-comp-input-${b.id}" type="month" value="${defaultMonthIso}"
+                                            class="px-2 py-1 rounded-lg border border-slate-300 text-xs font-mono text-navy-900 bg-white">
+                                        <button type="button" onclick="window.saveEditBillingBatchComp('${b.id}')"
+                                            class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-extrabold cursor-pointer">
+                                            Salvar
+                                        </button>
+                                        <button type="button" onclick="window.cancelEditBillingBatchComp()"
+                                            class="px-2 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer">
+                                            Cancelar
+                                        </button>
+                                    </span>
+                                ` : formatCompetenceLabel(b.month_key)}
+                            </td>
                             <td class="px-4 py-3 font-mono">${b.registro_ans || '-'}</td>
                             <td class="px-4 py-3 font-mono">${b.guias_count}</td>
                             <td class="px-4 py-3 font-mono">${b.lots_count}</td>
@@ -2888,10 +2944,16 @@ ${prestadorXml}
                                         </button>
                                     </span>
                                 ` : `
-                                    <button type="button" onclick="window.requestDeleteBillingBatch('${b.id}')"
-                                        class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold cursor-pointer">
-                                        Excluir
-                                    </button>
+                                    <span class="inline-flex items-center gap-1.5">
+                                        <button type="button" onclick="window.startEditBillingBatchComp('${b.id}')"
+                                            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy-900 border border-slate-300 text-[11px] font-bold cursor-pointer">
+                                            Editar Comp.
+                                        </button>
+                                        <button type="button" onclick="window.requestDeleteBillingBatch('${b.id}')"
+                                            class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-[11px] font-bold cursor-pointer">
+                                            Excluir
+                                        </button>
+                                    </span>
                                 `}
                             </td>
                         </tr>
@@ -3461,6 +3523,9 @@ ${prestadorXml}
             copySampleXml,
             closeDownloadLockModal,
             loadBillingHistory,
+            startEditBillingBatchComp,
+            cancelEditBillingBatchComp,
+            saveEditBillingBatchComp,
             requestDeleteBillingBatch,
             cancelDeleteBillingBatch,
             confirmDeleteBillingBatch,
