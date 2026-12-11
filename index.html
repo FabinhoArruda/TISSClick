@@ -2625,6 +2625,7 @@ ${prestadorXml}
         async function refreshCurrentMonthQuota() {
             if (state.isDemo || !state.profile?.id) return 0;
             const now = new Date();
+            // Renova automaticamente no dia 1º de cada mês calendário (MM/AAAA)
             const currentMonthKey = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
             const { data } = await supabaseClient
                 .from('billing_batches')
@@ -2635,6 +2636,22 @@ ${prestadorXml}
             const used = (data || []).reduce((acc, row) => acc + Number(row.guias_count || 0), 0);
             state._currentMonthGuiasUsed = used;
             return used;
+        }
+
+        async function hasOverdueInvoices() {
+            if (state.isDemo || !state.profile?.id) return false;
+            const { data } = await supabaseClient
+                .from('invoices')
+                .select('id, status, due_date')
+                .eq('user_id', state.profile.id)
+                .neq('status', 'Pago');
+
+            const now = new Date();
+            return (data || []).some((inv) => {
+                if (inv.status === 'Vencido') return true;
+                const dueObj = parseAnyDueDateToDateObj(inv.due_date);
+                return Boolean(dueObj && dueObj < now);
+            });
         }
 
         async function authorizeDownloadAndConsumeTrial() {
@@ -2651,7 +2668,22 @@ ${prestadorXml}
                 return true;
             }
 
-            // Se o cliente já possui assinatura ativa, aplica a trava de franquia mensal do plano
+            // Bloqueio imediato em caso de fatura vencida (falta de pagamento)
+            if (await hasOverdueInvoices()) {
+                if (state.profile?.access_granted) {
+                    await supabaseClient.from('profiles').update({ access_granted: false }).eq('id', state.profile.id);
+                    state.profile.access_granted = false;
+                    updateHeaderAndBillingUI();
+                }
+                $('lock-modal-title').textContent = 'Faturamento bloqueado: fatura em atraso';
+                $('lock-modal-desc').innerHTML = 'Identificamos uma cobrança vencida em aberto para sua clínica. Regularize via <strong>Pix ou Boleto</strong> na aba <strong>Planos e Boletos</strong> para liberar imediatamente sua franquia mensal.';
+                $('lock-primary-btn').textContent = 'Regularizar Fatura Agora';
+                $('lock-primary-btn').onclick = () => { closeDownloadLockModal(); switchAppTab('billing'); };
+                $('download-lock-modal')?.classList.remove('hidden');
+                return false;
+            }
+
+            // Se o cliente já possui assinatura ativa, aplica a trava de franquia mensal do plano (renovada todo dia 1º)
             if (state.profile?.access_granted) {
                 const plan = PRICING_PLANS[state.profile.plan_code] || PRICING_PLANS.pro;
                 const usedInMonth = await refreshCurrentMonthQuota();
@@ -2661,7 +2693,7 @@ ${prestadorXml}
                 if (projectedTotal > plan.limit) {
                     const remaining = Math.max(0, plan.limit - usedInMonth);
                     $('lock-modal-title').textContent = `Limite mensal do plano ${plan.name} atingido`;
-                    $('lock-modal-desc').innerHTML = `Seu plano atual permite até <strong>${plan.limit.toLocaleString('pt-BR')} guias/mês</strong> (você já utilizou <strong>${usedInMonth.toLocaleString('pt-BR')}</strong> neste mês e possui <strong>${remaining.toLocaleString('pt-BR')}</strong> disponíveis; este lote tem <strong>${state.processedGuides.length.toLocaleString('pt-BR')} guias</strong>). Faça upgrade para liberar seu faturamento imediatamente.`;
+                    $('lock-modal-desc').innerHTML = `Seu plano atual permite até <strong>${plan.limit.toLocaleString('pt-BR')} guias/mês</strong> (renova todo dia 1º; você já utilizou <strong>${usedInMonth.toLocaleString('pt-BR')}</strong> neste mês e possui <strong>${remaining.toLocaleString('pt-BR')}</strong> disponíveis; este lote tem <strong>${state.processedGuides.length.toLocaleString('pt-BR')} guias</strong>). Faça upgrade para liberar seu faturamento imediatamente.`;
                     $('lock-primary-btn').textContent = 'Fazer Upgrade de Plano Agora';
                     $('lock-primary-btn').onclick = () => { closeDownloadLockModal(); switchAppTab('billing'); openUpgradeModal(); };
                     $('download-lock-modal')?.classList.remove('hidden');
