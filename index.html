@@ -126,8 +126,8 @@
 
         <!-- Navbar Superior -->
         <header class="w-full bg-navy-950/95 backdrop-blur border-b border-gold-400/20 sticky top-0 z-40">
-            <div class="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-wrap items-center justify-between gap-4">
-                <a href="#" onclick="window.switchLandingTab('home'); return false;" class="flex items-center gap-3">
+            <div class="w-full px-4 sm:px-8 lg:px-12 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <a href="#" onclick="window.switchLandingTab('home'); return false;" class="flex items-center gap-3 order-1 shrink-0">
                     <img src="/TISSCLICK-LOGO.jpg" alt="Logo TissClick"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                         class="w-10 h-10 rounded-full object-cover border border-gold-400/80 shadow-lg shrink-0">
@@ -140,7 +140,18 @@
                     </div>
                 </a>
 
-                <nav class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                <div class="flex items-center gap-2 sm:gap-2.5 order-2 lg:order-3 shrink-0">
+                    <button type="button" onclick="window.openAuthModal('login')"
+                        class="px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-gold-400/45 text-gold-300 hover:bg-gold-400/10 text-xs font-bold transition cursor-pointer whitespace-nowrap">
+                        Entrar
+                    </button>
+                    <button type="button" onclick="window.openAuthModal('signup')"
+                        class="gold-btn px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer whitespace-nowrap">
+                        1º Faturamento Grátis
+                    </button>
+                </div>
+
+                <nav class="order-3 lg:order-2 w-full lg:w-auto flex flex-wrap items-center justify-center gap-1.5 sm:gap-2 text-xs font-semibold pt-2.5 lg:pt-0 border-t border-white/10 lg:border-t-0">
                     <button type="button" data-landing-tab="home" onclick="window.switchLandingTab('home')"
                         class="landing-tab-btn px-3.5 py-2 rounded-xl bg-navy-800 text-gold-300 border border-gold-400/40 font-extrabold transition cursor-pointer">
                         Início
@@ -153,21 +164,10 @@
                         class="landing-tab-btn px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 border border-transparent transition cursor-pointer">
                         Planos e Preços
                     </button>
-                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20TissClick" target="_blank" rel="noopener" class="hidden sm:inline-block px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 transition">
+                    <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Quero%20saber%20mais%20sobre%20o%20TissClick" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl text-blue-100/80 hover:text-gold-300 transition">
                         Suporte WhatsApp
                     </a>
                 </nav>
-
-                <div class="flex items-center gap-2.5">
-                    <button type="button" onclick="window.openAuthModal('login')"
-                        class="px-4 py-2.5 rounded-xl border border-gold-400/45 text-gold-300 hover:bg-gold-400/10 text-xs font-bold transition cursor-pointer">
-                        Entrar
-                    </button>
-                    <button type="button" onclick="window.openAuthModal('signup')"
-                        class="gold-btn px-4 py-2.5 rounded-xl text-xs font-extrabold transition cursor-pointer">
-                        1º Faturamento Grátis
-                    </button>
-                </div>
             </div>
         </header>
 
@@ -376,7 +376,7 @@
                     <div>
                         <div class="flex items-center gap-2">
                             <span class="text-lg font-black tracking-tight">Tiss<span class="text-gold-400">Click</span></span>
-                            <span id="header-plan-badge" class="px-2 py-0.5 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 font-mono text-[10px] font-bold">Pro</span>
+                            <span id="header-plan-badge" class="px-2.5 py-0.5 rounded-full bg-gold-400/15 border border-gold-400/40 text-gold-300 font-mono text-[10px] font-bold">Pro • R$ 916,98/ano</span>
                         </div>
                         <p id="header-clinic-name" class="text-[11px] text-blue-200/80 truncate max-w-[240px] sm:max-w-md">Minha Clínica</p>
                     </div>
@@ -3040,9 +3040,17 @@ ${prestadorXml}
             const p = state.profile;
             if (!p) return;
             const plan = PRICING_PLANS[p.plan_code] || PRICING_PLANS.pro;
-            const cycleLabel = p.billing_cycle === 'monthly' ? 'Mensal' : 'Anual (15% OFF)';
+            const isMonthly = p.billing_cycle === 'monthly';
+            const cycleLabel = isMonthly ? 'Mensal' : 'Anual (15% OFF)';
+            const contractedValue = Number(p.monthly_price) > 0
+                ? Number(p.monthly_price)
+                : (isMonthly ? plan.monthly : plan.annual);
+            const valueSuffix = isMonthly ? '/mês' : '/ano';
+            const contractedPriceLabel = `${formatBRL(contractedValue)}${valueSuffix}`;
 
-            if ($('header-plan-badge')) $('header-plan-badge').textContent = plan.name.replace('TissClick ', '');
+            if ($('header-plan-badge')) {
+                $('header-plan-badge').textContent = `${plan.name.replace('TissClick ', '')} • ${contractedPriceLabel}`;
+            }
             if ($('header-clinic-name')) $('header-clinic-name').textContent = p.name || 'Minha Clínica';
 
             const pill = $('header-access-pill');
@@ -3073,8 +3081,8 @@ ${prestadorXml}
             if (p.access_granted) {
                 bPill.textContent = 'Assinatura Ativa ✓';
                 bPill.className = 'px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold';
-                bPlan.textContent = `${plan.name} • ${cycleLabel}`;
-                bMsg.innerHTML = `Seu acesso está ativo com franquia de até <strong>${plan.limit.toLocaleString('pt-BR')} guias/mês</strong> (SP/SADT e Consulta).`;
+                bPlan.textContent = `${plan.name} • ${cycleLabel} • Valor Contratado: ${contractedPriceLabel}`;
+                bMsg.innerHTML = `Seu acesso está ativo no plano <strong>${plan.name}</strong> (<strong>${contractedPriceLabel}</strong> — ${cycleLabel}) com franquia de até <strong>${plan.limit.toLocaleString('pt-BR')} guias/mês</strong> (SP/SADT e Consulta).`;
 
                 if (quotaMeter) {
                     quotaMeter.classList.remove('hidden');
@@ -3096,8 +3104,8 @@ ${prestadorXml}
                 quotaMeter?.classList.add('hidden');
                 bPill.textContent = '1º Faturamento Grátis Disponível';
                 bPill.className = 'px-3 py-1 rounded-full bg-blue-100 text-navy-900 text-xs font-extrabold';
-                bPlan.textContent = 'Período de Teste Gratuito';
-                bMsg.innerHTML = 'Você ainda não utilizou seu <strong>1º faturamento completo grátis</strong>. Vá até <strong>Faturar Guias</strong> para testar sem custo, ou escolha seu plano antecipadamente quando desejar.';
+                bPlan.textContent = `Período de Teste Gratuito • Plano Pré-selecionado: ${plan.name} (${contractedPriceLabel})`;
+                bMsg.innerHTML = `Você ainda não utilizou seu <strong>1º faturamento completo grátis</strong>. Vá até <strong>Faturar Guias</strong> para testar sem custo, ou ative agora seu plano <strong>${plan.name}</strong> (<strong>${contractedPriceLabel}</strong> — ${cycleLabel}).`;
                 bBox.innerHTML = `
                     <button type="button" onclick="window.switchAppTab('converter')" class="gold-btn px-4 py-2.5 rounded-xl text-xs font-extrabold cursor-pointer">
                         Ir para Faturar Guias
@@ -3110,8 +3118,8 @@ ${prestadorXml}
                 quotaMeter?.classList.add('hidden');
                 bPill.textContent = 'Teste Grátis Concluído • Escolha seu Plano';
                 bPill.className = 'px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold';
-                bPlan.textContent = `${plan.name} • ${cycleLabel}`;
-                bMsg.innerHTML = 'Você já concluiu seu <strong>1º faturamento gratuito</strong>! Escolha o plano ideal para sua clínica e gere o Boleto/Pix com vencimento em até <strong>5 dias</strong> para liberar downloads ilimitados.';
+                bPlan.textContent = `${plan.name} • ${cycleLabel} • Valor: ${contractedPriceLabel}`;
+                bMsg.innerHTML = `Você já concluiu seu <strong>1º faturamento gratuito</strong>! Ative seu plano <strong>${plan.name}</strong> (<strong>${contractedPriceLabel}</strong> — ${cycleLabel}) gerando o Boleto/Pix com vencimento em até <strong>5 dias</strong> para liberar downloads ilimitados.`;
                 bBox.innerHTML = `
                     <button type="button" onclick="window.openUpgradeModal()" class="gold-btn px-5 py-3 rounded-xl text-xs font-extrabold cursor-pointer">
                         Escolher Plano e Gerar Boleto
