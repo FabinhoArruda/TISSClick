@@ -105,7 +105,7 @@
                     <a href="#" class="px-4 py-2 rounded-full bg-navy-800/80 border border-blue-400/30 text-white transition">Início</a>
                     <a href="#modalidades" class="px-4 py-2 rounded-full hover:text-gold-300 transition">Como Funciona</a>
                     <a href="#planos-publicos" class="px-4 py-2 rounded-full hover:text-gold-300 transition">Planos e Preços</a>
-                    <a href="https://wa.me/5511998073886" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full hover:text-gold-300 transition">Suporte WhatsApp</a>
+                    <a href="https://wa.me/5511940421706" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-full hover:text-gold-300 transition">Suporte WhatsApp</a>
                 </nav>
 
                 <div class="flex items-center gap-2.5">
@@ -234,7 +234,7 @@
                 <div>
                     <strong class="text-white">TissClick</strong> — Inteligência em Faturamento XML TISS • Padrão ANS 04.03.00
                 </div>
-                <div>Suporte Comercial & Técnico: <strong class="text-gold-300">(11) 99807-3886</strong> • tissclick.com.br</div>
+                <div>Suporte Comercial & Técnico: <strong class="text-gold-300">(11) 94042-1706</strong> • tissclick.com.br</div>
             </div>
         </footer>
     </div>
@@ -439,7 +439,7 @@
                             <button type="button" onclick="verifyLotsAgainstBackendXsd()" class="px-4 py-2 rounded-xl bg-navy-950 hover:bg-navy-900 text-gold-300 text-xs font-extrabold cursor-pointer">
                                 Validar XSD Oficial (Backend)
                             </button>
-                            <button type="button" id="btn-demo-mark-test" onclick="markDemoLotsAsTestApproved()" class="hidden px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold cursor-pointer">
+                            <button type="button" id="btn-demo-mark-test-hist" onclick="markDemoLotsAsTestApproved()" class="hidden px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 border border-amber-300 text-xs font-extrabold cursor-pointer">
                                 Marcar como Arquivo de Teste (Demo)
                             </button>
                             <button type="button" onclick="runCriticalTissAuditTests()" class="px-3.5 py-2 rounded-xl border border-slate-300 hover:bg-slate-50 text-xs font-extrabold text-navy-950 cursor-pointer">
@@ -556,16 +556,16 @@
                             <thead class="bg-slate-50 text-navy-950 font-extrabold">
                                 <tr>
                                     <th class="px-3 py-2.5 text-left">Data</th>
-                <!-- Painel de Resultados da Suíte de Testes (90 Cenários) -->
-                <div id="audit-tests-card" class="hidden bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-                    <div class="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                            <h3 class="text-base font-black text-navy-950">Suíte de Verificação Técnica & Conformidade (90 Cenários)</h3>
-                            <p id="audit-tests-summary" class="text-xs text-slate-600">Executando...</p>
-                        </div>
-                        <button type="button" onclick="$('audit-tests-card').classList.add('hidden')" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs font-bold cursor-pointer">Fechar</button>
+                                    <th class="px-3 py-2.5 text-left">Competência</th>
+                                    <th class="px-3 py-2.5 text-left">ANS</th>
+                                    <th class="px-3 py-2.5 text-left">Modalidade / Lote</th>
+                                    <th class="px-3 py-2.5 text-left">Guias</th>
+                                    <th class="px-3 py-2.5 text-left">Valor</th>
+                                </tr>
+                            </thead>
+                            <tbody id="billing-history-tbody" class="divide-y divide-slate-100 bg-white"></tbody>
+                        </table>
                     </div>
-                    <div id="audit-tests-list" class="max-h-96 overflow-y-auto space-y-1.5 text-xs"></div>
                 </div>
             </section>
 
@@ -665,6 +665,25 @@
                             <button type="button" id="cycle-monthly-btn" onclick="setBillingCycle('monthly')" class="px-3 py-1.5 rounded-lg bg-navy-950 text-gold-300 cursor-pointer">Mensal</button>
                             <button type="button" id="cycle-yearly-btn" onclick="setBillingCycle('yearly')" class="px-3 py-1.5 rounded-lg text-slate-700 cursor-pointer">Anual (-15%)</button>
                         </div>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
+                        <div class="flex flex-wrap items-center gap-3">
+                            <label class="font-extrabold text-navy-950">Dia de vencimento Asaas:
+                                <select id="asaas-preferred-due-day" class="ml-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-mono font-bold">
+                                    <option value="5">Dia 5</option>
+                                    <option value="10" selected>Dia 10</option>
+                                    <option value="15">Dia 15</option>
+                                    <option value="20">Dia 20</option>
+                                    <option value="25">Dia 25</option>
+                                </select>
+                            </label>
+                            <label class="font-extrabold text-navy-950">Organização:
+                                <select id="asaas-organization-select" class="ml-1.5 px-3 py-1.5 rounded-xl border border-slate-300 bg-white font-semibold">
+                                    <option value="">Resolver automaticamente</option>
+                                </select>
+                            </label>
+                        </div>
+                        <span id="asaas-org-access-badge" class="font-mono text-[11px] text-slate-600">Status RLS: aguardando sessão</span>
                     </div>
                     <div id="app-plans-grid" class="grid sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
                 </div>
@@ -983,7 +1002,9 @@
             tussCatalogCache: {},
             tussCatalogMeta: { synced: false, version: 'Contingência Local (10 códigos)', updatedAt: null },
             operatorRules: [],
-            activeSupportSessionId: null
+            activeSupportSessionId: null,
+            organizations: [],
+            organization: null
         };
 
         // =====================================================================
@@ -1344,6 +1365,19 @@
 
         function renderPlanosTab() {
             renderPlansCards('app-plans-grid', false);
+            const orgSel = $('asaas-organization-select');
+            if (orgSel) {
+                orgSel.innerHTML = '<option value="">Resolver automaticamente</option>' +
+                    (state.organizations || []).map((o) => `<option value="${escapeHtml(o.id)}">${escapeHtml(o.name)} (${escapeHtml(o.plan_code)})</option>`).join('');
+                if (state.organization?.id) orgSel.value = state.organization.id;
+            }
+            if ($('asaas-preferred-due-day') && state.organization?.preferred_due_day) {
+                $('asaas-preferred-due-day').value = String(state.organization.preferred_due_day);
+            }
+            if ($('asaas-org-access-badge')) {
+                const ok = state.organization?.access_granted ?? state.profile?.access_granted;
+                $('asaas-org-access-badge').textContent = ok ? 'Acesso Organização: ATIVO' : 'Acesso Organização: PENDENTE';
+            }
             const invContainer = $('invoices-list');
             if (!invContainer) return;
             if (!state.invoices || state.invoices.length === 0) {
@@ -1371,8 +1405,10 @@
                 return;
             }
             try {
+                const preferredDueDay = Number($('asaas-preferred-due-day')?.value || state.organization?.preferred_due_day || 10);
+                const organizationId = $('asaas-organization-select')?.value || state.organization?.id || undefined;
                 const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
-                    body: { planCode, billingCycle: state.billingCycle }
+                    body: { planCode, billingCycle: state.billingCycle, preferredDueDay, organizationId }
                 });
                 if (error) throw error;
                 showToast('Cobrança gerada no Asaas! A ativação ocorre automaticamente após confirmação do webhook.', 'success');
@@ -3970,6 +4006,16 @@
                         options: { data: { clinic_name: clinicName } }
                     });
                     if (error) throw error;
+                    try {
+                        await supabaseClient.functions.invoke('notify-new-signup', {
+                            body: {
+                                name: clinicName || email,
+                                email,
+                                plan_code: state.profile?.plan_code || 'pro',
+                                billing_cycle: state.billingCycle === 'yearly' ? 'annual' : 'monthly'
+                            }
+                        });
+                    } catch (_) { /* não bloqueia o cadastro */ }
                     closeAuthModal();
                     await enterAuthenticatedApp(data.user, { clinic_name: clinicName, email });
                 } else {
@@ -4041,8 +4087,17 @@
                 state.profile = prof || { id: user.id, ...fallbackProfile, role: 'user' };
                 const { data: hist } = await supabaseClient.from('billing_batches').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(100);
                 state.billingHistory = hist || [];
-                const { data: invs } = await supabaseClient.from('invoices').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20);
-                state.invoices = invs || [];
+                const { data: orgs } = await supabaseClient.from('organizations').select('id, name, plan_code, billing_cycle, preferred_due_day, access_granted, suspended_reason').eq('owner_user_id', user.id).order('created_at', { ascending: true });
+                state.organizations = orgs || [];
+                state.organization = state.organizations[0] || null;
+                const orgIds = state.organizations.map((o) => o.id);
+                if (orgIds.length > 0) {
+                    const { data: pays } = await supabaseClient.from('asaas_payments').select('*').in('organization_id', orgIds).order('created_at', { ascending: false }).limit(20);
+                    state.invoices = pays || [];
+                } else {
+                    const { data: invs } = await supabaseClient.from('invoices').select('*').eq('user_id', user.id).order('created_at', { ascending: false }).limit(20);
+                    state.invoices = invs || [];
+                }
                 state.pendingHistoryQueue = loadPersistedPendingHistoryQueueForUser(user.id);
                 await reconcilePendingQuotaConfirmations({ silentIfEmpty: true });
                 await flushPendingHistoryQueue({ silentIfEmpty: true });
