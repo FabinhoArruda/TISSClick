@@ -748,6 +748,15 @@
                     Não tem conta? Cadastre sua clínica grátis
                 </button>
             </div>
+            <!-- Configuração Rápida da Chave Pública Supabase (quando ausente) -->
+            <div id="auth-supabase-setup-box" class="hidden pt-4 border-t border-red-200 space-y-2 text-xs">
+                <p class="font-extrabold text-red-700">Configuração Supabase Pendente</p>
+                <p class="text-slate-600">Cole a <strong>anon / publishable key</strong> do projeto <code>bswhndioaonvsasnyxfx</code> (nunca use <code>service_role</code>):</p>
+                <input type="text" id="auth-supabase-anon-input" placeholder="sb_publishable_... ou eyJ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 font-mono text-[11px]">
+                <button type="button" onclick="saveSupabaseKeyFromModal()" class="w-full py-2 rounded-xl bg-navy-950 text-gold-300 font-extrabold cursor-pointer">
+                    Salvar Chave Pública & Conectar
+                </button>
+            </div>
         </div>
     </div>
 
@@ -3989,7 +3998,27 @@
             $('auth-submit-btn').textContent = mode === 'register' ? 'Criar Conta & Testar 1º Lote Grátis' : 'Acessar Plataforma';
             $('auth-toggle-btn').textContent = mode === 'register' ? 'Já tem conta? Fazer login' : 'Não tem conta? Cadastre sua clínica grátis';
             $('auth-clinic-field').classList.toggle('hidden', mode !== 'register');
+            $('auth-supabase-setup-box')?.classList.toggle('hidden', SUPABASE_CONFIG_STATUS.valid);
             $('auth-modal').classList.remove('hidden');
+        }
+
+        function saveSupabaseKeyFromModal() {
+            const key = String($('auth-supabase-anon-input')?.value || '').trim();
+            const check = validateSupabaseRuntimeConfig({ url: DEFAULT_SUPABASE_URL, anonKey: key });
+            if (!check.valid) {
+                showToast(check.reason, 'error');
+                return;
+            }
+            try {
+                localStorage.setItem('tissclick_runtime_supabase_cfg', JSON.stringify({
+                    url: DEFAULT_SUPABASE_URL,
+                    anonKey: key
+                }));
+                showToast('Chave pública Supabase salva! Recarregando para conectar...', 'success');
+                setTimeout(() => window.location.reload(), 600);
+            } catch (_) {
+                showToast('Não foi possível salvar no navegador.', 'error');
+            }
         }
 
         function closeAuthModal() { $('auth-modal').classList.add('hidden'); }
