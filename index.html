@@ -2902,7 +2902,7 @@ function validateGuidesBeforeXml(guides, cfg) {
 <ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado><ans:CNES>${cnes}</ans:CNES></ans:contratadoExecutante>
 <ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${guiaConselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${guiaNumConselho}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalExecutante>
 <ans:indicacaoAcidente>9</ans:indicacaoAcidente>
-<ans:dadosAtendimento><ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento><ans:tipoConsulta>${cfg.consultaTipo}</ans:tipoConsulta><ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:valorProcedimento>${it.valTotal.toFixed(2)}</ans:valorProcedimento></ans:procedimento></ans:dadosAtendimento>
+<ans:dadosAtendimento><ans:regimeAtendimento>01</ans:regimeAtendimento><ans:coberturaEspecial>00</ans:coberturaEspecial><ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento><ans:tipoConsulta>${cfg.consultaTipo || '1'}</ans:tipoConsulta><ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:valorProcedimento>${it.valTotal.toFixed(2)}</ans:valorProcedimento></ans:procedimento></ans:dadosAtendimento>
 </ans:guiaConsulta>`;
                 }
 
