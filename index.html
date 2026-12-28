@@ -2721,7 +2721,7 @@
                 const guiaOperadoraNum = rawGuiaOp.replace(/\D/g, '') || guiaNum;
                 const senhaAuth = sanitizeXmlText(state.colMap.senha ? String(r[state.colMap.senha] || '').trim() : '');
                 const benef = sanitizeXmlText(state.colMap.beneficiario ? r[state.colMap.beneficiario] : 'BENEFICIARIO') || 'BENEFICIARIO';
-                const cart = (state.colMap.carteirinha ? String(r[state.colMap.carteirinha] || '') : '').replace(/\D/g, '') || '0000000000000000';
+                const cart = (state.colMap.carteirinha ? String(r[state.colMap.carteirinha] || '') : '').replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || '0000000000000000';
                 const dataExec = normalizeIsoDate(state.colMap.data ? r[state.colMap.data] : '');
                 const codProc = (state.colMap.codigo ? String(r[state.colMap.codigo] || '') : '').replace(/\D/g, '') || (state.guideType === 'consulta' ? cfg.consultaTuss : '50000470');
                 const descProc = sanitizeXmlText(state.colMap.descricao ? r[state.colMap.descricao] : '') || cfg.descricaoPadrao;
