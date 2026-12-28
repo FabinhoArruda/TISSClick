@@ -2694,7 +2694,57 @@
             }
             return new Date().toISOString().slice(0, 10);
         }
+// Lista dos CBO-S mais comuns em clínicas/consultórios (pode adicionar outros quando precisar)
+const VALID_CBOS_SET = new Set([
+    '225133', // Médico Psiquiatra
+    '251510', // Psicólogo Clínico
+    '251515', // Psicólogo Educacional
+    '251520', // Psicólogo Hospitalar
+    '251530', // Psicólogo Social
+    '251545', // Neuropsicólogo
+    '223605', // Fisioterapeuta Geral
+    '223625', // Fisioterapeuta Respiratória
+    '223630', // Fisioterapeuta Neurofuncional
+    '223635', // Fisioterapeuta Traumato-ortopédica
+    '223810', // Fonoaudiólogo Geral
+    '223905', // Terapeuta Ocupacional
+    '223710', // Nutricionista
+    '225125', // Médico Clínico
+    '225124', // Médico Pediatra
+    '225120', // Médico Cardiologista
+    '225250', // Médico Ginecologista e Obstetra
+    '225270', // Médico Ortopedista
+    '225112'  // Médico Neurologista
+]);
 
+function validateGuidesBeforeXml(guides, cfg) {
+    const warnings = [];
+    const seenInvalidCbos = new Set();
+    let missingCart = 0;
+    let missingTuss = 0;
+
+    guides.forEach((g) => {
+        const cbos = String(g.cbos || cfg.cbos || '').replace(/\D/g, '');
+        if (!/^\d{6}$/.test(cbos) || !VALID_CBOS_SET.has(cbos)) {
+            if (!seenInvalidCbos.has(cbos || 'VAZIO')) {
+                seenInvalidCbos.add(cbos || 'VAZIO');
+                warnings.push(`CBO-S inválido ou não reconhecido: "${cbos || 'vazio'}" (ex.: 225133 = Psiquiatria, 251510 = Psicologia).`);
+            }
+        }
+        if (!g.carteirinha || /^0+$/.test(g.carteirinha)) missingCart++;
+        const firstCod = String(g.items?.[0]?.codProc || '').replace(/\D/g, '');
+        if (!/^\d{8}$/.test(firstCod)) missingTuss++;
+    });
+
+    if (missingCart > 0) warnings.push(`${missingCart} guia(s) estão com a carteirinha vazia ou zerada.`);
+    if (missingTuss > 0) warnings.push(`${missingTuss} guia(s) estão com código TUSS fora do padrão de 8 dígitos.`);
+
+    // Exibe toast de alerta na tela se encontrar qualquer problema
+    if (warnings.length > 0) {
+        showToast('Atenção antes de enviar: ' + warnings.join(' | '), 'warning');
+    }
+    return warnings;
+}
         function processAndGenerateLots() {
             const ans = $('conv-registro-ans')?.value.replace(/\D/g, '') || '';
             if (ans.length !== 6) {
@@ -2785,6 +2835,7 @@
             }));
 
             state.processedGuides = guides;
+            validateGuidesBeforeXml(guides, cfg);
             state.doneLotIndices = new Set();
             state._batchRecordedForCurrent = false;
 
