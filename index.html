@@ -3754,87 +3754,6 @@ ${prestadorXml}
             $('boleto-modal')?.classList.add('hidden');
         }
 
-        function openCancelAccountModal() {
-            if (state.isDemo) {
-                showToast('Você está no modo demonstração. Basta clicar em Sair no topo.', 'info');
-                return;
-            }
-            if ($('cancel-account-reason')) $('cancel-account-reason').value = '';
-            $('cancel-account-modal')?.classList.remove('hidden');
-            safeIcons();
-        }
-
-        function closeCancelAccountModal() {
-            $('cancel-account-modal')?.classList.add('hidden');
-        }
-
-        async function confirmCancelOrDeleteAccount(e) {
-            e?.preventDefault?.();
-            if (state.isDemo || !state.profile) return;
-
-            const mode = document.querySelector('input[name="cancel-account-mode"]:checked')?.value || 'cancel_subscription';
-            const reason = ($('cancel-account-reason')?.value || '').trim();
-            const btn = $('confirm-cancel-account-btn');
-            if (btn) {
-                btn.disabled = true;
-                btn.textContent = 'Processando...';
-            }
-
-            try {
-                const clinicSnapshot = {
-                    user_id: state.profile.id,
-                    name: state.profile.name || 'Clínica',
-                    email: state.profile.email || state.user?.email || '',
-                    whatsapp: state.profile.whatsapp || '',
-                    cnpj: state.profile.clinic_config?.cnpj || '',
-                    plan_code: state.profile.plan_code || 'pro',
-                    billing_cycle: state.profile.billing_cycle || 'annual',
-                    action_type: mode,
-                    reason
-                };
-
-                // 1. Dispara notificação por e-mail para o administrador
-                try {
-                    await supabaseClient.functions.invoke('notify-account-cancellation', {
-                        body: clinicSnapshot
-                    });
-                } catch (_) {}
-
-                // 2. Executa o cancelamento da assinatura ou exclusão definitiva
-                if (mode === 'delete_account') {
-                    await supabaseClient.from('billing_batches').delete().eq('user_id', state.profile.id);
-                    await supabaseClient.from('invoices').delete().eq('user_id', state.profile.id);
-                    await supabaseClient.from('profiles').delete().eq('id', state.profile.id);
-                } else {
-                    await supabaseClient.from('profiles').update({
-                        access_granted: false,
-                        support_access_until: null,
-                        clinic_config: {
-                            ...(state.profile.clinic_config || {}),
-                            canceledAt: new Date().toISOString(),
-                            cancelReason: reason
-                        }
-                    }).eq('id', state.profile.id);
-                }
-
-                closeCancelAccountModal();
-                showToast(
-                    mode === 'delete_account'
-                        ? 'Sua conta foi excluída e nossa equipe foi notificada.'
-                        : 'Assinatura cancelada com sucesso. Nenhuma nova cobrança será gerada.',
-                    'success'
-                );
-                await logoutUser();
-            } catch (err) {
-                showToast('Erro ao processar solicitação: ' + (err.message || 'tente novamente.'), 'error');
-            } finally {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = 'Confirmar Encerramento';
-                }
-            }
-        }
-
         // 10. PAINEL DO ADMINISTRADOR (GESTÃO DE CLIENTES, ALERTAS E VENCIMENTOS)
         async function loadAdminClinics() {
             if (state.profile?.role !== 'admin') return;
@@ -4072,20 +3991,6 @@ ${prestadorXml}
                         </tr>
                     `;
                 }).join('');
-        }
-
-        function openCancelAccountModal() {
-            if (state.isDemo) {
-                showToast('Você está no Modo Demonstração.', 'info');
-                return;
-            }
-            if ($('cancel-reason-input')) $('cancel-reason-input').value = '';
-            $('cancel-account-modal')?.classList.remove('hidden');
-            safeIcons();
-        }
-
-        function closeCancelAccountModal() {
-            $('cancel-account-modal')?.classList.add('hidden');
         }
 
         async function confirmCancelOrDeleteAccount() {
@@ -4367,6 +4272,25 @@ ${prestadorXml}
         }
 
         // 11. EXPOSIÇÃO GLOBAL E INICIALIZAÇÃO
+        async function adminMarkInvoicePaid(invId) {
+    const { error } = await supabaseClient
+        .from('invoices')
+        .update({ status: 'Pago' })
+        .eq('id', invId);
+    if (error) {
+        showToast('Erro ao dar baixa na fatura: ' + error.message, 'error');
+        return;
+    }
+    if (state.adminManagingClinicId) {
+        await supabaseClient
+            .from('profiles')
+            .update({ access_granted: true })
+            .eq('id', state.adminManagingClinicId);
+    }
+    showToast('Fatura baixada como Paga e acesso da clínica liberado!', 'success');
+    await loadAdminClinics();
+    renderAdminInvoicesModalRows();
+}
         Object.assign(window, {
             state,
             switchLandingTab,
