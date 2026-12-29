@@ -4188,7 +4188,9 @@ ${prestadorXml}
             }
             $('admin-edit-clinic-modal')?.classList.remove('hidden');
         }
-
+        function closeAdminEditModal() {
+    $('admin-edit-clinic-modal')?.classList.add('hidden');
+}
         async function saveAdminEditClinic(e) {
             e.preventDefault();
             const id = $('edit-clinic-id').value;
@@ -4379,7 +4381,6 @@ ${prestadorXml}
             closeBoletoModal,
             openCancelAccountModal,
             closeCancelAccountModal,
-            confirmCancelOrDeleteAccount,
             copyInputText,
             maskBrDate,
             loadAdminClinics,
@@ -4396,8 +4397,6 @@ ${prestadorXml}
             adminCreateManualInvoice,
             enterSupportSession,
             exitSupportSession,
-            openCancelAccountModal,
-            closeCancelAccountModal,
             confirmCancelOrDeleteAccount
         });
 
