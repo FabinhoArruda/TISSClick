@@ -4247,10 +4247,17 @@ ${prestadorXml}
             });
 
             if (error || data?.error) {
-                showToast(data?.error || error?.message || 'Erro ao gerar cobrança no Asaas.', 'error');
+                let detail = data?.error || error?.message || 'Erro ao gerar cobrança no Asaas.';
+                try {
+                    if (error?.context && typeof error.context.json === 'function') {
+                        const ctxBody = await error.context.json();
+                        if (ctxBody?.error) detail = ctxBody.error;
+                    }
+                } catch (_) {}
+                showToast(detail, 'error');
                 return;
             }
-
+            
             showToast('Cobrança gerada no Asaas e registrada!', 'success');
             await loadAdminClinics();
             renderAdminInvoicesModalRows();
