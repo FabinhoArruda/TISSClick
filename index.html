@@ -715,7 +715,7 @@
             ====================================================== -->
             <section id="tab-clinic" class="hidden app-tab-panel w-full space-y-6">
                 <!-- Resumo Reclinado após Salvar -->
-            <div id="clinic-saved-summary" class="w-full bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+             <div id="clinic-saved-summary" class="w-full bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
     <div class="space-y-1.5">
         <div class="flex flex-wrap items-center gap-2">
             <span id="clinic-summary-badge" class="px-2.5 py-0.5 rounded-full bg-navy-900 text-gold-300 text-[11px] font-extrabold">
@@ -727,14 +727,7 @@
             CNPJ: - • CNES: - • 0 profissional(is) • 0 convênio(s)
         </p>
     </div>
-    <button type="button" id="btn-configurar-clinica" onclick="window.toggleClinicConfigCollapse()"
-        class="gold-btn px-5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 cursor-pointer shrink-0">
-        <i data-lucide="settings" class="w-4 h-4"></i>
-        <span id="btn-configurar-clinica-label">Configurar clínica</span>
-    </button>
-</div>
-
-<form id="clinic-config-form" onsubmit="window.saveClinicConfig(event)" class="hidden w-full bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+    <button type="button" id="btn-configurar-clinica" onclick="window.toggleClinicConfigCollapse(false)"
         class="gold-btn px-5 py-2.5 rounded-xl text-xs font-extrabold flex items-center gap-2 cursor-pointer shrink-0">
         <i data-lucide="settings" class="w-4 h-4"></i>
         <span>Configurar clínica</span>
