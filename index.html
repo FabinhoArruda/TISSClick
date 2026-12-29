@@ -4283,24 +4283,39 @@ ${prestadorXml}
                 `).join('');
         }
 
-        async function adminUpdateInvoiceDue(invId) {
+      async function adminUpdateInvoiceDue(invId) {
             const newDue = $(`inv-due-${invId}`)?.value || '';
-            if (!brDateToIso(newDue)) {
+            const dueIso = brDateToIso(newDue);
+            if (!dueIso) {
                 showToast('Informe uma data válida no formato dd/mm/aaaa.', 'warning');
                 return;
             }
-            await supabaseClient.from('invoices').update({ due_date: newDue, status: 'Em Aberto' }).eq('id', invId);
-            showToast(`Vencimento atualizado para ${newDue}!`, 'success');
-            await loadAdminClinics();
-            renderAdminInvoicesModalRows();
-        }
 
-        async function adminMarkInvoicePaid(invId) {
-            await supabaseClient.from('invoices').update({ status: 'Pago' }).eq('id', invId);
-            if (state.adminManagingClinicId) {
-                await supabaseClient.from('profiles').update({ access_granted: true }).eq('id', state.adminManagingClinicId);
+            const inv = state.adminInvoices.find((i) => i.id === invId);
+            if (inv?.asaas_payment_id) {
+                const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
+                    body: {
+                        action: 'update_due',
+                        asaas_payment_id: inv.asaas_payment_id,
+                        due_date: dueIso,
+                    },
+                });
+                if (error || data?.error) {
+                    showToast(data?.error || error?.message || 'Falha ao atualizar vencimento no Asaas.', 'error');
+                    return;
+                }
+            } else {
+                const { error } = await supabaseClient
+                    .from('invoices')
+                    .update({ due_date: newDue, status: 'Em Aberto' })
+                    .eq('id', invId);
+                if (error) {
+                    showToast('Erro ao atualizar vencimento: ' + error.message, 'error');
+                    return;
+                }
             }
-            showToast('Fatura baixada como Paga e acesso da clínica liberado!', 'success');
+
+            showToast(`Vencimento atualizado para ${newDue}!`, 'success');
             await loadAdminClinics();
             renderAdminInvoicesModalRows();
         }
@@ -4309,22 +4324,29 @@ ${prestadorXml}
             const c = state.adminClinics.find((x) => x.id === state.adminManagingClinicId);
             if (!c) return;
             const dueBr = $('admin-new-inv-due')?.value || getFutureBrDate(5);
-            if (!brDateToIso(dueBr)) {
+            const dueIso = brDateToIso(dueBr);
+            if (!dueIso) {
                 showToast('Informe a data de vencimento no formato dd/mm/aaaa.', 'warning');
                 return;
             }
-            const plan = PRICING_PLANS[c.plan_code] || PRICING_PLANS.pro;
-            const val = c.billing_cycle === 'monthly' ? plan.monthly : plan.annual;
-            const comp = `${dueBr.slice(3, 5)}/${dueBr.slice(6, 10)}`;
 
-            await supabaseClient.from('invoices').insert({
-                user_id: c.id,
-                comp,
-                due_date: dueBr,
-                value: val,
-                status: 'Em Aberto'
+            const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
+                body: {
+                    target_user_id: c.id,
+                    plan_code: c.plan_code || 'pro',
+                    billing_cycle: c.billing_cycle || 'annual',
+                    due_date: dueIso,
+                    issue_lead_days: 10,
+                    allow_replace: true,
+                },
             });
-            showToast('Fatura registrada com sucesso!', 'success');
+
+            if (error || data?.error) {
+                showToast(data?.error || error?.message || 'Erro ao gerar cobrança no Asaas.', 'error');
+                return;
+            }
+
+            showToast('Cobrança gerada no Asaas e registrada!', 'success');
             await loadAdminClinics();
             renderAdminInvoicesModalRows();
         }
