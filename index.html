@@ -2894,17 +2894,17 @@ function validateGuidesBeforeXml(guides, cfg) {
                 const guiaNumConselho = sanitizeXmlText(matchedProf?.numeroConselho || cfg.numeroConselho);
                 const guiaCbos = g.cbos || matchedProf?.cbos || cfg.cbos;
 
-                if (guideType === 'consulta') {
-                    const it = g.items[0] || { codProc: cfg.consultaTuss, valTotal: parseMoney(cfg.consultaValor) };
-                    return `<ans:guiaConsulta>
+if (guideType === 'consulta') {
+    const it = g.items[0] || { codProc: cfg.consultaTuss, valTotal: parseMoney(cfg.consultaValor) };
+    return `<ans:guiaConsulta>
 <ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoConsulta>
 <ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
 <ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado><ans:CNES>${cnes}</ans:CNES></ans:contratadoExecutante>
 <ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${guiaConselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${guiaNumConselho}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalExecutante>
 <ans:indicacaoAcidente>9</ans:indicacaoAcidente>
 <ans:dadosAtendimento><ans:saudeOcupacional>1</ans:saudeOcupacional><ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento><ans:tipoConsulta>${cfg.consultaTipo}</ans:tipoConsulta><ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:valorProcedimento>${it.valTotal.toFixed(2)}</ans:valorProcedimento></ans:procedimento></ans:dadosAtendimento>
-                }
-
+</ans:guiaConsulta>`;
+}
                 const hasAuthBlock = Boolean(g.numeroGuiaOperadora || g.senha);
                 const tagDadosAutorizacao = hasAuthBlock
                     ? `\n<ans:dadosAutorizacao>${g.numeroGuiaOperadora ? `<ans:numeroGuiaOperadora>${g.numeroGuiaOperadora}</ans:numeroGuiaOperadora>` : ''}<ans:dataAutorizacao>${g.dataAtendimento}</ans:dataAutorizacao>${g.senha ? `<ans:senha>${g.senha}</ans:senha>` : ''}</ans:dadosAutorizacao>`
