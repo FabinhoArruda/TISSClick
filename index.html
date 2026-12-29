@@ -16,7 +16,7 @@
     <meta property="og:title" content="TissClick • Inteligência em Faturamento XML TISS">
     <meta property="og:description" content="Converta planilhas de convênio em lotes XML TISS (ANS 4.03.00) validados em segundos. 1º faturamento grátis.">
     <meta property="og:url" content="https://tissclick.com.br/">
-    <meta property="og:image" content="https://tissclick.com.br/TISSCLICK-SYMBOL.jpg">
+    <meta property="og:image" content="https://tissclick.com.br/TISSCLICK-SYMBOL.png">
 
     <!-- Dados Estruturados Google (Logo & Organização) -->
     <script type="application/ld+json">
@@ -25,7 +25,7 @@
       "@type": "Organization",
       "name": "TissClick",
       "url": "https://tissclick.com.br/",
-      "logo": "https://tissclick.com.br/TISSCLICK-SYMBOL.jpg",
+      "logo": "https://tissclick.com.br/TISSCLICK-SYMBOL.png",
       "contactPoint": {
         "@type": "ContactPoint",
         "telephone": "+55-11-99807-3886",
@@ -128,7 +128,7 @@
         <header class="w-full bg-navy-950/95 backdrop-blur border-b border-gold-400/20 sticky top-0 z-40">
             <div class="w-full px-4 sm:px-8 lg:px-12 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <a href="#" onclick="window.switchLandingTab('home'); return false;" class="flex items-center gap-3 order-1 shrink-0">
-                    <img src="/TISSCLICK-SYMBOL.jpg" alt="Logo TissClick"
+                    <img src="/TISSCLICK-SYMBOL.png" alt="Logo TissClick"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                         class="w-10 h-10 rounded-full object-cover border border-gold-400/80 shadow-lg shrink-0">
                     <div style="display:none" class="w-10 h-10 rounded-full bg-navy-900 border border-gold-400/70 items-center justify-center shadow-lg">
@@ -331,7 +331,7 @@
         <!-- Rodapé -->
         <footer class="w-full bg-navy-950 text-blue-200/75 px-4 sm:px-8 lg:px-12 py-6 border-t border-gold-400/20 text-xs flex flex-col sm:flex-row items-center justify-between gap-3">
             <div><strong class="text-white">TissClick</strong> • Plataforma SaaS de Faturamento XML TISS (ANS 4.03.00)</div>
-            <div>WhatsApp Suporte & Comercial: <a href="https://wa.me/5511940421706" target="_blank" rel="noopener" class="text-gold-300 font-bold hover:underline">(11) 94042-1706</a></div>
+            <div>WhatsApp Suporte & Comercial: <a href="https://wa.me/5511998073886" target="_blank" rel="noopener" class="text-gold-300 font-bold hover:underline">(11) 998073-8866</a></div>
         </footer>
     </div>
 
@@ -367,7 +367,7 @@
         <header class="w-full bg-navy-950 text-white border-b border-gold-400/25 sticky top-0 z-30">
             <div class="w-full px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <img src="/TISSCLICK-SYMBOL.jpg" alt="Logo TissClick"
+                    <img src="/TISSCLICK-SYMBOL.png" alt="Logo TissClick"
                         onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
                         class="w-9 h-9 rounded-full object-cover border border-gold-400/80 shrink-0">
                     <div style="display:none" class="w-9 h-9 rounded-full bg-navy-900 border border-gold-400/70 items-center justify-center">
@@ -607,6 +607,17 @@
                                     class="px-4 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-gold-300 text-xs font-extrabold flex items-center gap-2 cursor-pointer">
                                     <i data-lucide="archive" class="w-4 h-4"></i>
                                     <span>Baixar Todos (.ZIP)</span>
+                                </button>
+                            </div>
+
+                      <div id="post-batch-cta-banner" class="hidden rounded-2xl bg-navy-950 text-white border border-gold-400/45 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div class="space-y-0.5">
+                                    <p class="text-xs font-extrabold text-gold-300">Gostou do TissClick? Se deseja fechar seu plano, clique aqui</p>
+                                    <p class="text-[11px] text-blue-100/80">Escolha plano (Mensal ou Anual) e a melhor data de vencimento; o boleto é emitido 10 dias antes.</p>
+                                </div>
+                                <button type="button" onclick="window.openUpgradeModal()"
+                                    class="gold-btn px-4 py-2.5 rounded-xl text-xs font-extrabold shrink-0 cursor-pointer">
+                                    Escolher plano e data
                                 </button>
                             </div>
 
@@ -1187,7 +1198,7 @@
                     class="w-full gold-btn py-3 rounded-xl text-xs font-extrabold cursor-pointer">
                     Criar minha conta agora
                 </button>
-                <a href="https://wa.me/5511940421706?text=Ol%C3%A1!%20Testei%20o%20TissClick%20e%20quero%20informa%C3%A7%C3%B5es%20sobre%20valores%20da%20ferramenta"
+                <a href="https://wa.me/5511998073886?text=Ol%C3%A1!%20Testei%20o%20TissClick%20e%20quero%20informa%C3%A7%C3%B5es%20sobre%20valores%20da%20ferramenta"
                     target="_blank" rel="noopener"
                     class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold flex items-center justify-center gap-2">
                     <i data-lucide="message-circle" class="w-4 h-4"></i>
@@ -1833,11 +1844,16 @@
             const cycle = state.upgradeCycle || 'annual';
             const price = cycle === 'annual' ? plan.annual : plan.monthly;
 
-            await supabaseClient.from('profiles').update({
+            const { error: updatePlanError } = await supabaseClient.from('profiles').update({
                 plan_code: planCode,
                 billing_cycle: cycle,
                 monthly_price: price
             }).eq('id', state.profile.id);
+
+            if (updatePlanError) {
+                showToast('Não foi possível salvar o plano escolhido: ' + updatePlanError.message, 'error');
+                return;
+            }
 
             state.profile.plan_code = planCode;
             state.profile.billing_cycle = cycle;
@@ -1919,8 +1935,8 @@
                         whatsapp,
                         access_granted: false,
                         first_batch_used: Boolean(usedTrial),
-                        plan_code: 'null',
-                        billing_cycle: 'null',
+                        plan_code: null,
+                        billing_cycle: null,
                         monthly_price: 0,
                         clinic_config: clinicConfig
                     };
@@ -3035,6 +3051,11 @@ ${prestadorXml}
         }
 
         function renderLotsLists() {
+            const ctaBanner = $('post-batch-cta-banner');
+            if (ctaBanner) {
+                const showCta = Boolean(state.profile && state.profile.role !== 'admin' && !state.profile.access_granted);
+                ctaBanner.classList.toggle('hidden', !showCta);
+            }
             const pendingList = $('pending-lots-list');
             const doneList = $('done-lots-list');
             const doneWrapper = $('done-lots-wrapper');
@@ -3673,31 +3694,6 @@ ${prestadorXml}
         }
 
         async function generateAsaasCharge(allowReplace = false) {
-            if (state.isDemo || !state.profile) return;
-            const dueBr = $('billing-due-input')?.value || getFutureBrDate(5);
-            const dueIso = brDateToIso(dueBr);
-            showToast('Gerando Boleto e Pix...', 'info');
-
-            const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
-                body: {
-                    plan_code: state.profile.plan_code || 'pro',
-                    billing_cycle: state.profile.billing_cycle || 'annual',
-                    due_date: dueIso || undefined,
-                    allow_replace: allowReplace
-                }
-            });
-
-            if (error || data?.error) {
-                showToast(data?.error || error?.message || 'Erro ao gerar cobrança.', 'error');
-                return;
-            }
-
-            await loadClinicInvoices();
-            if (state.invoices.length > 0) {
-                openBoletoModal(state.invoices[0].id);
-            }
-            showToast('Boleto e Pix prontos!', 'success');
-        }
 
         function openBoletoModal(invoiceId) {
             const inv = state.invoices.find((i) => i.id === invoiceId);
@@ -3732,7 +3728,7 @@ ${prestadorXml}
         }
 
         async function confirmCancelOrDeleteAccount(e) {
-            e.preventDefault();
+            e?.preventDefault?.();
             if (state.isDemo || !state.profile) return;
 
             const mode = document.querySelector('input[name="cancel-account-mode"]:checked')?.value || 'cancel_subscription';
