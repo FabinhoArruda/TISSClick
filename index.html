@@ -4176,17 +4176,26 @@ ${prestadorXml}
         function openAdminEditModal(clinicId) {
             const c = state.adminClinics.find((x) => x.id === clinicId);
             if (!c) return;
-            $('edit-clinic-id').value = c.id;
-            $('edit-clinic-name').value = c.name || '';
-            $('edit-clinic-cnpj').value = c.clinic_config?.cnpj || '';
-            $('edit-clinic-whatsapp').value = c.whatsapp || '';
-            $('edit-clinic-plan').value = c.plan_code || 'pro';
-            $('edit-clinic-cycle').value = c.billing_cycle || 'annual';
-            if ($('edit-clinic-due-day')) {
+            const idEl = $('edit-clinic-id');
+            const nameEl = $('edit-clinic-name');
+            const cnpjEl = $('edit-clinic-cnpj');
+            const waEl = $('edit-clinic-whatsapp');
+            const planEl = $('edit-clinic-plan');
+            const cycleEl = $('edit-clinic-cycle');
+            const dayEl = $('edit-clinic-due-day');
+
+            if (idEl) idEl.value = c.id;
+            if (nameEl) nameEl.value = c.name || '';
+            if (cnpjEl) cnpjEl.value = c.clinic_config?.cnpj || '';
+            if (waEl) waEl.value = c.whatsapp || '';
+            if (planEl) planEl.value = c.plan_code || 'pro';
+            if (cycleEl) cycleEl.value = c.billing_cycle || 'annual';
+            if (dayEl) {
                 const rawDay = c.clinic_config?.preferredBillingDay ?? c.preferred_due_day ?? '';
-                $('edit-clinic-due-day').value = rawDay;
+                dayEl.value = rawDay;
             }
             $('admin-edit-clinic-modal')?.classList.remove('hidden');
+            safeIcons();
         }
         function closeAdminEditModal() {
     $('admin-edit-clinic-modal')?.classList.add('hidden');
