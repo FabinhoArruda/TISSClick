@@ -1358,17 +1358,7 @@
                     <label class="font-bold text-navy-900">Nome / Razão Social</label>
                     <input id="edit-clinic-name" type="text" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
                 </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="space-y-1">
-                        <label class="font-bold text-navy-900">CNPJ / CPF</label>
-                        <input id="edit-clinic-cnpj" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 font-mono">
-                    </div>
-                    <div class="space-y-1">
-                        <label class="font-bold text-navy-900">WhatsApp</label>
-                        <input id="edit-clinic-whatsapp" type="text" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300">
-                    </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="space-y-1">
                         <label class="font-bold text-navy-900">Plano</label>
                         <select id="edit-clinic-plan" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
@@ -1385,6 +1375,11 @@
                             <option value="annual">Anual (15% OFF)</option>
                             <option value="monthly">Mensal</option>
                         </select>
+                    </div>
+                    <div class="space-y-1">
+                        <label class="font-bold text-navy-900">Dia Preferencial (1–28)</label>
+                        <input id="edit-clinic-due-day" type="number" min="1" max="28" placeholder="Ex: 10"
+                            class="w-full px-3 py-2.5 rounded-xl border border-slate-300 font-mono bg-white">
                     </div>
                 </div>
                 <div class="pt-2 flex justify-end gap-2">
@@ -4187,11 +4182,11 @@ ${prestadorXml}
             $('edit-clinic-whatsapp').value = c.whatsapp || '';
             $('edit-clinic-plan').value = c.plan_code || 'pro';
             $('edit-clinic-cycle').value = c.billing_cycle || 'annual';
+            if ($('edit-clinic-due-day')) {
+                const rawDay = c.clinic_config?.preferredBillingDay ?? c.preferred_due_day ?? '';
+                $('edit-clinic-due-day').value = rawDay;
+            }
             $('admin-edit-clinic-modal')?.classList.remove('hidden');
-        }
-
-        function closeAdminEditModal() {
-            $('admin-edit-clinic-modal')?.classList.add('hidden');
         }
 
         async function saveAdminEditClinic(e) {
@@ -4202,9 +4197,20 @@ ${prestadorXml}
             const planCode = $('edit-clinic-plan').value;
             const cycle = $('edit-clinic-cycle').value;
             const plan = PRICING_PLANS[planCode] || PRICING_PLANS.pro;
-            const updatedCfg = { ...(c.clinic_config || {}), razaoSocial: $('edit-clinic-name').value.trim(), cnpj: $('edit-clinic-cnpj').value.replace(/\D/g, '') };
 
-            await supabaseClient.from('profiles').update({
+            const rawDay = Number($('edit-clinic-due-day')?.value || '');
+            const preferredBillingDay = Number.isFinite(rawDay) && rawDay >= 1 && rawDay <= 28
+                ? Math.floor(rawDay)
+                : null;
+
+            const updatedCfg = {
+                ...(c.clinic_config || {}),
+                razaoSocial: $('edit-clinic-name').value.trim(),
+                cnpj: $('edit-clinic-cnpj').value.replace(/\D/g, ''),
+                preferredBillingDay,
+            };
+
+            const { error } = await supabaseClient.from('profiles').update({
                 name: $('edit-clinic-name').value.trim(),
                 whatsapp: $('edit-clinic-whatsapp').value.trim(),
                 plan_code: planCode,
@@ -4213,8 +4219,13 @@ ${prestadorXml}
                 clinic_config: updatedCfg
             }).eq('id', id);
 
+            if (error) {
+                showToast('Erro ao atualizar cadastro: ' + error.message, 'error');
+                return;
+            }
+
             closeAdminEditModal();
-            showToast('Cadastro da clínica atualizado!', 'success');
+            showToast('Cadastro e data preferencial atualizados!', 'success');
             loadAdminClinics();
         }
 
