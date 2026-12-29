@@ -3693,7 +3693,53 @@ ${prestadorXml}
                 }).join('');
         }
 
+      function computeIssueDateMinusDays(dueBr, leadDays = 10) {
+            const iso = brDateToIso(dueBr);
+            if (!iso) return null;
+            const [y, m, d] = iso.split('-').map(Number);
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            dt.setUTCDate(dt.getUTCDate() - leadDays);
+            return `${String(dt.getUTCDate()).padStart(2, '0')}/${String(dt.getUTCMonth() + 1).padStart(2, '0')}/${dt.getUTCFullYear()}`;
+        }
+
         async function generateAsaasCharge(allowReplace = false) {
+            if (state.isDemo || !state.profile) return;
+            const dueBr = ($('billing-due-input')?.value || '').trim() || getFutureBrDate(5);
+            const dueIso = brDateToIso(dueBr);
+            if (!dueIso) {
+                showToast('Informe uma data de vencimento válida (dd/mm/aaaa).', 'warning');
+                return;
+            }
+
+            const issuePreviewBr = computeIssueDateMinusDays(dueBr, 10);
+            showToast(`Gerando Boleto e Pix (emissão prevista 10 dias antes: ${issuePreviewBr})...`, 'info');
+
+            const { data, error } = await supabaseClient.functions.invoke('create-asaas-charge', {
+                body: {
+                    plan_code: state.profile.plan_code || 'pro',
+                    billing_cycle: state.profile.billing_cycle || 'annual',
+                    due_date: dueIso,
+                    issue_lead_days: 10,
+                    charge_policy: 'market_default',
+                    allow_replace: allowReplace
+                }
+            });
+
+            if (error || data?.error) {
+                showToast(data?.error || error?.message || 'Erro ao gerar cobrança.', 'error');
+                return;
+            }
+
+            await loadClinicInvoices();
+            if (state.invoices.length > 0) {
+                openBoletoModal(state.invoices[0].id);
+            }
+            if (data?.email_sent === false) {
+                showToast('Boleto e Pix prontos, mas o envio por e-mail não foi confirmado.', 'warning');
+            } else {
+                showToast('Boleto e Pix prontos!', 'success');
+            }
+        }
 
         function openBoletoModal(invoiceId) {
             const inv = state.invoices.find((i) => i.id === invoiceId);
