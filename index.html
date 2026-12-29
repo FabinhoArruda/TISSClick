@@ -3170,21 +3170,41 @@ ${prestadorXml}
             `).join('');
         }
 
-        async function refreshCurrentMonthQuota() {
-            if (state.isDemo || !state.profile?.id) return 0;
-            const now = new Date();
-            // Renova automaticamente no dia 1º de cada mês calendário (MM/AAAA)
-            const currentMonthKey = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
-            const { data } = await supabaseClient
-                .from('billing_batches')
-                .select('guias_count')
-                .eq('user_id', state.profile.id)
-                .eq('month_key', currentMonthKey);
+        async function getActiveQuotaStartIso() {
+    if (state.isDemo || !state.profile?.id) return null;
+    const { data } = await supabaseClient
+        .from('invoices')
+        .select('paid_at, created_at')
+        .eq('user_id', state.profile.id)
+        .eq('status', 'Pago')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
 
-            const used = (data || []).reduce((acc, row) => acc + Number(row.guias_count || 0), 0);
-            state._currentMonthGuiasUsed = used;
-            return used;
-        }
+    return data?.paid_at || data?.created_at || null;
+}
+
+async function refreshCurrentMonthQuota() {
+    if (state.isDemo || !state.profile?.id) return 0;
+    const sinceIso = await getActiveQuotaStartIso();
+    let query = supabaseClient
+        .from('billing_batches')
+        .select('guias_count, created_at, month_key')
+        .eq('user_id', state.profile.id);
+
+    if (sinceIso) {
+        query = query.gte('created_at', sinceIso);
+    } else {
+        const now = new Date();
+        const currentMonthKey = `${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
+        query = query.eq('month_key', currentMonthKey);
+    }
+
+    const { data } = await query;
+    const used = (data || []).reduce((acc, row) => acc + Number(row.guias_count || 0), 0);
+    state._currentMonthGuiasUsed = used;
+    return used;
+}
 
         async function hasOverdueInvoices() {
             if (state.isDemo || !state.profile?.id) return false;
@@ -3251,24 +3271,41 @@ ${prestadorXml}
             }
 
             if (!state.profile?.first_batch_used) {
-                const rawDoc = String(state.profile?.clinic_config?.cnpj || '').replace(/\D/g, '');
-                await supabaseClient.from('profiles').update({
-                    first_batch_used: true,
-                    last_batch_guias: state.processedGuides.length
-                }).eq('id', state.profile.id);
-                if (rawDoc) {
-                    await supabaseClient.from('used_free_trials').upsert({
-                        cnpj_cpf: rawDoc,
-                        user_id: state.profile.id,
-                        guias_count: state.processedGuides.length
-                    });
-                }
-                state.profile.first_batch_used = true;
-                state.profile.last_batch_guias = state.processedGuides.length;
-                updateHeaderAndBillingUI();
-                showToast('1º faturamento gratuito utilizado com sucesso! XML liberado.', 'success');
-                return true;
-            }
+    const rawDoc = String(state.profile?.clinic_config?.cnpj || '').replace(/\D/g, '');
+    if (rawDoc) {
+        const { data: existingTrial } = await supabaseClient
+            .from('used_free_trials')
+            .select('cnpj_cpf')
+            .eq('cnpj_cpf', rawDoc)
+            .maybeSingle();
+        if (existingTrial) {
+            state.profile.first_batch_used = true;
+            updateHeaderAndBillingUI();
+            $('lock-modal-title').textContent = 'Seu 1º faturamento grátis já foi utilizado';
+            $('lock-modal-desc').textContent = 'Escolha seu plano na aba Planos e Boletos para gerar seu boleto/Pix (vencimento em até 5 dias) e liberar downloads ilimitados.';
+            $('lock-primary-btn').textContent = 'Escolher Plano e Gerar Boleto';
+            $('lock-primary-btn').onclick = () => { closeDownloadLockModal(); switchAppTab('billing'); openUpgradeModal(); };
+            $('download-lock-modal')?.classList.remove('hidden');
+            return false;
+        }
+    }
+    await supabaseClient.from('profiles').update({
+        first_batch_used: true,
+        last_batch_guias: state.processedGuides.length
+    }).eq('id', state.profile.id);
+    if (rawDoc) {
+        await supabaseClient.from('used_free_trials').upsert({
+            cnpj_cpf: rawDoc,
+            user_id: state.profile.id,
+            guias_count: state.processedGuides.length
+        });
+    }
+    state.profile.first_batch_used = true;
+    state.profile.last_batch_guias = state.processedGuides.length;
+    updateHeaderAndBillingUI();
+    showToast('1º faturamento gratuito utilizado com sucesso! XML liberado.', 'success');
+    return true;
+}
 
             $('lock-modal-title').textContent = 'Seu 1º faturamento grátis já foi utilizado';
             $('lock-modal-desc').textContent = 'Escolha seu plano na aba Planos e Boletos para gerar seu boleto/Pix (vencimento em até 5 dias) e liberar downloads ilimitados.';
@@ -4336,7 +4373,7 @@ ${prestadorXml}
         async function adminMarkInvoicePaid(invId) {
     const { error } = await supabaseClient
         .from('invoices')
-        .update({ status: 'Pago' })
+        .update({ status: 'Pago', paid_at: new Date().toISOString() })
         .eq('id', invId);
     if (error) {
         showToast('Erro ao dar baixa na fatura: ' + error.message, 'error');
@@ -4419,7 +4456,14 @@ ${prestadorXml}
             exitSupportSession,
             confirmCancelOrDeleteAccount
         });
+function openCancelAccountModal() {
+    $('cancel-account-modal')?.classList.remove('hidden');
+    safeIcons();
+}
 
+function closeCancelAccountModal() {
+    $('cancel-account-modal')?.classList.add('hidden');
+}
         window.addEventListener('DOMContentLoaded', async () => {
             renderLandingPlans();
             safeIcons();
