@@ -735,7 +735,7 @@
 </div>
 
                 <!-- Formulário Expandido -->
-                <form id="clinic-config-form" onsubmit="window.saveClinicConfig(event)" class="w-full bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
+              <form id="clinic-config-form" onsubmit="window.saveClinicConfig(event)" class="hidden w-full bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-6">
                     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
                         <div>
                             <h2 class="text-lg font-black text-navy-900">Configuração Padrão da Clínica</h2>
@@ -2076,14 +2076,29 @@
             }
         }
 
-        function toggleClinicConfigCollapse(collapse) {
-            const formEl = $('clinic-config-form');
-            const summaryEl = $('clinic-saved-summary');
-            if (!formEl || !summaryEl) return;
-            formEl.classList.toggle('hidden', Boolean(collapse));
-            summaryEl.classList.toggle('hidden', !collapse);
-            safeIcons();
-        }
+  function toggleClinicConfigCollapse(collapse) {
+    const formEl = $('clinic-config-form');
+    const summaryEl = $('clinic-saved-summary');
+    const badgeEl = $('clinic-summary-badge');
+    const btnLabel = $('btn-configurar-clinica')?.querySelector('span');
+    if (!formEl || !summaryEl) return;
+
+    const isCollapsed = Boolean(collapse);
+    formEl.classList.toggle('hidden', isCollapsed);
+    summaryEl.classList.remove('hidden');
+
+    if (badgeEl && !isCollapsed) {
+        badgeEl.textContent = 'Editando';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold';
+    } else if (badgeEl && state.profile?.clinic_config?.cnpj) {
+        badgeEl.textContent = 'Configurado ✓';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-extrabold';
+    }
+    if (btnLabel) {
+        btnLabel.textContent = isCollapsed ? 'Configurar clínica' : 'Ocultar campos';
+    }
+    safeIcons();
+}
 
         function renderClinicProfessionalsList() {
             const container = $('clinic-professionals-list');
