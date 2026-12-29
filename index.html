@@ -2690,6 +2690,56 @@ function validateGuidesBeforeXml(guides, cfg) {
     }
     return warnings;
 }
+        function validateConsultaPreflight(guides, ans, cfg, colMap, rawRows) {
+    const blockers = [];
+    const warnings = [];
+
+    const ansClean = String(ans || '').replace(/\D/g, '');
+    if (!/^\d{6}$/.test(ansClean)) {
+        blockers.push('registroANS inválido ou ausente (exige 6 dígitos).');
+    }
+
+    const cnpjClean = String(cfg?.cnpj || '').replace(/\D/g, '');
+    if (!/^\d{14}$/.test(cnpjClean)) {
+        blockers.push('cnpjContratado ausente ou inválido (exige 14 dígitos em Minha Clínica).');
+    }
+
+    const hasSenhaNaPlanilha = Boolean(
+        colMap?.senha && rawRows.some((r) => String(r[colMap.senha] || '').trim() !== '')
+    );
+    if (hasSenhaNaPlanilha) {
+        warnings.push('Planilha contém coluna/valor de senha de autorização (ex.: GNDI/NotreDame); alguns portais exigem envio em SP/SADT quando há senha.');
+    }
+
+    if (!cfg?.saudeOcupacional) {
+        warnings.push('saudeOcupacional não definido; aplicando padrão "1" com aviso.');
+    }
+    if (!cfg?.consultaTipo) {
+        warnings.push('tipoConsulta não definido; aplicando padrão "1" com aviso.');
+    }
+
+    let missingCart = 0;
+    let missingData = 0;
+    let missingCod = 0;
+    let missingValor = 0;
+
+    guides.forEach((g) => {
+        const cart = String(g.carteirinha || '').trim();
+        if (!cart || /^0+$/.test(cart)) missingCart++;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(String(g.dataAtendimento || ''))) missingData++;
+        const cod = String(g.items?.[0]?.codProc || '').replace(/\D/g, '');
+        if (!/^\d{8}$/.test(cod)) missingCod++;
+        const val = Number(g.valorTotalGuia || 0);
+        if (!(val > 0)) missingValor++;
+    });
+
+    if (missingCart > 0) blockers.push(`${missingCart} guia(s) sem numeroCarteira.`);
+    if (missingData > 0) blockers.push(`${missingData} guia(s) sem dataAtendimento válida.`);
+    if (missingCod > 0) blockers.push(`${missingCod} guia(s) sem codigoProcedimento (TUSS 8 dígitos).`);
+    if (missingValor > 0) blockers.push(`${missingValor} guia(s) sem valorProcedimento maior que zero.`);
+
+    return { blockers, warnings };
+}
         function processAndGenerateLots() {
             const ans = $('conv-registro-ans')?.value.replace(/\D/g, '') || '';
             if (ans.length !== 6) {
@@ -2781,6 +2831,14 @@ function validateGuidesBeforeXml(guides, cfg) {
 
             state.processedGuides = guides;
             validateGuidesBeforeXml(guides, cfg);
+            if (state.guideType === 'consulta') {
+                const preflight = validateConsultaPreflight(guides, ans, cfg, state.colMap, filteredRows);
+                preflight.warnings.forEach((w) => showToast(`Consulta (aviso): ${w}`, 'warning'));
+                if (preflight.blockers.length > 0) {
+                    showToast(`Bloqueio de pré-voo (Guia de Consulta): ${preflight.blockers.join(' | ')}`, 'error');
+                    return;
+                }
+            }
             state.doneLotIndices = new Set();
             state._batchRecordedForCurrent = false;
 
@@ -2839,15 +2897,44 @@ function validateGuidesBeforeXml(guides, cfg) {
                 const guiaNumConselho = sanitizeXmlText(matchedProf?.numeroConselho || cfg.numeroConselho);
                 const guiaCbos = g.cbos || matchedProf?.cbos || cfg.cbos;
 
-if (guideType === 'consulta') {
+                if (guideType === 'consulta') {
     const it = g.items[0] || { codProc: cfg.consultaTuss, valTotal: parseMoney(cfg.consultaValor) };
+    const codProcConsulta = String(it.codProc || cfg.consultaTuss || '').replace(/\D/g, '');
+    const valorProcConsulta = Number(it.valTotal || 0).toFixed(2);
+    const saudeOcupacional = sanitizeXmlText(cfg.saudeOcupacional || '1') || '1';
+    const tipoConsulta = sanitizeXmlText(g.tipoConsulta || cfg.consultaTipo || '1') || '1';
+    const ufConsulta = sanitizeXmlText(cfg.uf || '35') || '35';
     return `<ans:guiaConsulta>
-<ans:cabecalhoConsulta><ans:registroANS>${ans}</ans:registroANS><ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador></ans:cabecalhoConsulta>
-<ans:dadosBeneficiario><ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira><ans:atendimentoRN>N</ans:atendimentoRN></ans:dadosBeneficiario>
-<ans:contratadoExecutante><ans:cnpjContratado>${cnpj}</ans:cnpjContratado><ans:CNES>${cnes}</ans:CNES></ans:contratadoExecutante>
-<ans:profissionalExecutante><ans:nomeProfissional>${g.prestador}</ans:nomeProfissional><ans:conselhoProfissional>${guiaConselho}</ans:conselhoProfissional><ans:numeroConselhoProfissional>${guiaNumConselho}</ans:numeroConselhoProfissional><ans:UF>${cfg.uf}</ans:UF><ans:CBOS>${guiaCbos}</ans:CBOS></ans:profissionalExecutante>
+<ans:cabecalhoConsulta>
+<ans:registroANS>${ans}</ans:registroANS>
+<ans:numeroGuiaPrestador>${g.numeroGuia}</ans:numeroGuiaPrestador>
+</ans:cabecalhoConsulta>
+<ans:dadosBeneficiario>
+<ans:numeroCarteira>${g.carteirinha}</ans:numeroCarteira>
+<ans:atendimentoRN>N</ans:atendimentoRN>
+</ans:dadosBeneficiario>
+<ans:contratadoExecutante>
+<ans:cnpjContratado>${cnpj}</ans:cnpjContratado>
+<ans:CNES>${cnes}</ans:CNES>
+</ans:contratadoExecutante>
+<ans:profissionalExecutante>
+<ans:nomeProfissional>${g.prestador}</ans:nomeProfissional>
+<ans:conselhoProfissional>${guiaConselho}</ans:conselhoProfissional>
+<ans:numeroConselhoProfissional>${guiaNumConselho}</ans:numeroConselhoProfissional>
+<ans:UF>${ufConsulta}</ans:UF>
+<ans:CBOS>${guiaCbos}</ans:CBOS>
+</ans:profissionalExecutante>
 <ans:indicacaoAcidente>9</ans:indicacaoAcidente>
-<ans:dadosAtendimento><ans:saudeOcupacional>1</ans:saudeOcupacional><ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento><ans:tipoConsulta>${cfg.consultaTipo}</ans:tipoConsulta><ans:procedimento><ans:codigoTabela>22</ans:codigoTabela><ans:codigoProcedimento>${it.codProc}</ans:codigoProcedimento><ans:valorProcedimento>${it.valTotal.toFixed(2)}</ans:valorProcedimento></ans:procedimento></ans:dadosAtendimento>
+<ans:dadosAtendimento>
+<ans:saudeOcupacional>${saudeOcupacional}</ans:saudeOcupacional>
+<ans:dataAtendimento>${g.dataAtendimento}</ans:dataAtendimento>
+<ans:tipoConsulta>${tipoConsulta}</ans:tipoConsulta>
+<ans:procedimento>
+<ans:codigoTabela>22</ans:codigoTabela>
+<ans:codigoProcedimento>${codProcConsulta}</ans:codigoProcedimento>
+<ans:valorProcedimento>${valorProcConsulta}</ans:valorProcedimento>
+</ans:procedimento>
+</ans:dadosAtendimento>
 </ans:guiaConsulta>`;
 }
                 const hasAuthBlock = Boolean(g.numeroGuiaOperadora || g.senha);
