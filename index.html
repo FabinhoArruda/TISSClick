@@ -810,6 +810,15 @@
                                 <input id="cfg-consulta-tuss" type="text" value="10101012" class="px-2 py-2.5 rounded-xl border border-slate-300 font-mono">
                                 <input id="cfg-consulta-valor" type="text" value="120.00" class="px-2 py-2.5 rounded-xl border border-slate-300 font-mono">
                             </div>
+                            <div class="space-y-1">
+    <label class="font-bold text-navy-900">Saúde Ocupacional (Consulta)</label>
+    <select id="cfg-saude-ocupacional" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white">
+        <option value="1" selected>1 - Não se aplica / Padrão</option>
+        <option value="2">2 - Admissional</option>
+        <option value="3">3 - Demissional</option>
+        <option value="4">4 - Periódico</option>
+    </select>
+</div>
                         </div>
                     </div>
 
@@ -1446,15 +1455,16 @@
             cnes: '0000000',
             registroAns: '',
             profissionalNome: 'Profissional Solicitante',
-            conselho: '09',
+            conselho: '',
             numeroConselho: '00000',
             uf: '35',
-            cbos: '251510',
-            indicacaoClinica: 'Atendimento ambulatorial conforme prescricao.',
-            descricaoPadrao: 'Sessao de Terapia Individual',
+            cbos: '000000',
+            indicacaoClinica: '',
+            descricaoPadrao: '',
             consultaTipo: '1',
-            consultaTuss: '10101012',
-            consultaValor: '120.00',
+            consultaTuss: '',
+            consultaValor: '',
+            saudeOcupacional: '1',
             proximoLote: 1,
             customOperators: [],
             professionals: []
@@ -2037,7 +2047,8 @@
             if ($('cfg-desc-proc')) $('cfg-desc-proc').value = cfg.descricaoPadrao || '';
             if ($('cfg-consulta-tipo')) $('cfg-consulta-tipo').value = cfg.consultaTipo || '1';
             if ($('cfg-consulta-tuss')) $('cfg-consulta-tuss').value = cfg.consultaTuss || '10101012';
-            if ($('cfg-consulta-valor')) $('cfg-consulta-valor').value = cfg.consultaValor || '120.00';
+            if ($('cfg-consulta-valor')) $('cfg-consulta-valor').value = cfg.consultaValor || '';
+            if ($('cfg-saude-ocupacional')) $('cfg-saude-ocupacional').value = cfg.saudeOcupacional || '1';
 
             state._clinicProfessionals = Array.isArray(cfg.professionals) ? [...cfg.professionals] : [];
             state._clinicCustomOperators = Array.isArray(cfg.customOperators) ? [...cfg.customOperators] : [];
@@ -2195,6 +2206,7 @@
                 consultaTipo: $('cfg-consulta-tipo').value,
                 consultaTuss: $('cfg-consulta-tuss').value.replace(/\D/g, ''),
                 consultaValor: $('cfg-consulta-valor').value.trim(),
+                saudeOcupacional: $('cfg-saude-ocupacional')?.value || '1',
                 professionals: state._clinicProfessionals || [],
                 customOperators: updatedOps
             };
@@ -2711,7 +2723,8 @@ function validateGuidesBeforeXml(guides, cfg) {
         warnings.push('Planilha contém coluna/valor de senha de autorização (ex.: GNDI/NotreDame); alguns portais exigem envio em SP/SADT quando há senha.');
     }
 
-    if (!cfg?.saudeOcupacional) {
+    const saudeOcupacionalVal = String(cfg?.saudeOcupacional ?? '').trim();
+    if (!saudeOcupacionalVal) {
         warnings.push('saudeOcupacional não definido; aplicando padrão "1" com aviso.');
     }
     if (!cfg?.consultaTipo) {
