@@ -4202,11 +4202,15 @@ ${prestadorXml}
 }
         async function saveAdminEditClinic(e) {
             e.preventDefault();
-            const id = $('edit-clinic-id').value;
+            const id = $('edit-clinic-id')?.value;
             const c = state.adminClinics.find((x) => x.id === id);
             if (!c) return;
-            const planCode = $('edit-clinic-plan').value;
-            const cycle = $('edit-clinic-cycle').value;
+
+            const nameVal = ($('edit-clinic-name')?.value || c.name || '').trim();
+            const cnpjVal = ($('edit-clinic-cnpj')?.value ?? c.clinic_config?.cnpj ?? '').replace(/\D/g, '');
+            const whatsappVal = ($('edit-clinic-whatsapp')?.value ?? c.whatsapp ?? '').trim();
+            const planCode = $('edit-clinic-plan')?.value || c.plan_code || 'pro';
+            const cycle = $('edit-clinic-cycle')?.value || c.billing_cycle || 'annual';
             const plan = PRICING_PLANS[planCode] || PRICING_PLANS.pro;
 
             const rawDay = Number($('edit-clinic-due-day')?.value || '');
@@ -4216,14 +4220,14 @@ ${prestadorXml}
 
             const updatedCfg = {
                 ...(c.clinic_config || {}),
-                razaoSocial: $('edit-clinic-name').value.trim(),
-                cnpj: $('edit-clinic-cnpj').value.replace(/\D/g, ''),
+                razaoSocial: nameVal,
+                cnpj: cnpjVal,
                 preferredBillingDay,
             };
 
             const { error } = await supabaseClient.from('profiles').update({
-                name: $('edit-clinic-name').value.trim(),
-                whatsapp: $('edit-clinic-whatsapp').value.trim(),
+                name: nameVal,
+                whatsapp: whatsappVal,
                 plan_code: planCode,
                 billing_cycle: cycle,
                 monthly_price: cycle === 'monthly' ? plan.monthly : plan.annual,
@@ -4237,7 +4241,7 @@ ${prestadorXml}
 
             closeAdminEditModal();
             showToast('Cadastro e data preferencial atualizados!', 'success');
-            loadAdminClinics();
+            await loadAdminClinics();
         }
 
         function openAdminInvoicesModal(clinicId) {
