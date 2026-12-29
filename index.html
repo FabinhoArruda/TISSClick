@@ -1444,7 +1444,14 @@
         // 1. CONFIGURAÇÃO SUPABASE
         const SUPABASE_URL = 'https://bswhndioaonvsasnyxfx.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_fPCfgR3BBHsOaBQot9mZbg_CsJwaKnd';
-        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+        const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+    auth: {
+        persistSession: true,
+        autoRefreshToken: true,
+        detectSessionInUrl: true,
+        storageKey: 'tissclick-auth-token'
+    }
+});
 
         // 2. TABELA DE PLANOS OFICIAL
         const PRICING_PLANS = {
@@ -1957,10 +1964,57 @@
             }
         }
 
-        async function loadUserProfile(userId) {
-            const { data } = await supabaseClient.from('profiles').select('*').eq('id', userId).single();
-            if (data) state.profile = data;
-        }
+        async function loadUserProfile(userId, fallbackUser = null) {
+    const { data, error } = await supabaseClient
+        .from('profiles')
+        .select('*')
+        .eq('id', userId)
+        .maybeSingle();
+
+    if (data) {
+        state.profile = data;
+        return;
+    }
+
+    if (error) {
+        console.warn('Falha ao carregar perfil:', error.message);
+    }
+
+    if (fallbackUser && !state.profile) {
+        state.profile = {
+            id: fallbackUser.id,
+            role: 'clinic',
+            email: fallbackUser.email || '',
+            name: fallbackUser.email || 'Minha Clínica',
+            access_granted: false,
+            first_batch_used: false,
+            clinic_config: { ...DEFAULT_CLINIC_CONFIG }
+        };
+    }
+}
+
+async function restoreSessionIfAny(session) {
+    if (!session?.user) return;
+    state.isDemo = false;
+    state.user = session.user;
+    await loadUserProfile(session.user.id, session.user);
+    if ($('app-view')?.classList.contains('hidden')) {
+        enterAppView();
+    }
+}
+
+supabaseClient.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_OUT') {
+        state.user = null;
+        state.profile = null;
+        $('app-view')?.classList.add('hidden');
+        $('landing-view')?.classList.remove('hidden');
+        return;
+    }
+    if (session?.user && (event === 'INITIAL_SESSION' || event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
+        await restoreSessionIfAny(session);
+    }
+});
 
         function startDemoMode() {
             state.isDemo = true;
@@ -4371,11 +4425,9 @@ ${prestadorXml}
             safeIcons();
             try {
                 const { data: { session } } = await supabaseClient.auth.getSession();
-                if (session?.user) {
-                    state.user = session.user;
-                    await loadUserProfile(session.user.id);
-                    enterAppView();
-                }
+if (session?.user) {
+    await restoreSessionIfAny(session);
+}
             } catch (_) {}
         });
     </script>
